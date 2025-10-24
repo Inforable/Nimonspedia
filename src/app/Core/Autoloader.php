@@ -6,8 +6,7 @@ class Autoloader
     private $namespaces = [];
 
     // Ctor
-    private function __construct()
-    {
+    private function __construct() {
         $this->appPath = __DIR__ . '/..';
         $this->addNamespace('Base\\', $this->appPath . '/Base');
         $this->addNamespace('Core\\', $this->appPath . '/Core');
@@ -17,16 +16,14 @@ class Autoloader
         $this->addNamespace('View\\', $this->appPath . '/View');
     }
 
-    public static function getInstance()
-    {
+    public static function getInstance() {
         if (self::$instance === null) {
             self::$instance = new self();
         }
         return self::$instance;
     }
 
-    public function register()
-    {
+    public function register() {
         require_once $this->appPath . '/Base/Controller.php';
         require_once $this->appPath . '/Base/Model.php';
 
@@ -34,15 +31,13 @@ class Autoloader
         return $this;
     }
 
-    public function addNamespace($namespace, $path)
-    {
+    public function addNamespace($namespace, $path) {
         $namespace = trim($namespace, '\\') . '\\';
         $this->namespaces[$namespace] = rtrim($path, '/\\');
         return $this;
     }
 
-    public function loadClass($className)
-    {
+    public function loadClass($className) {
         // Cek Kelas dengan Namespace
         foreach ($this->namespaces as $namespace => $path) {
             if (strpos($className, $namespace) === 0) {
@@ -77,13 +72,11 @@ class Autoloader
         return false;
     }
 
-    public function getAppPath()
-    {
+    public function getAppPath() {
         return $this->appPath;
     }
 
-    public function getNamespaces()
-    {
+    public function getNamespaces() {
         return $this->namespaces;
     }
 }

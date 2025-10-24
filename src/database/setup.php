@@ -2,7 +2,6 @@
 // Load Database Configuration
 require_once __DIR__ . '/../config/database.php';
 
-// Database setup hanya bisa dijalankan via CLI untuk keamanan
 if (php_sapi_name() !== 'cli') {
     http_response_code(403);
     echo "<!DOCTYPE html><html><body>";
