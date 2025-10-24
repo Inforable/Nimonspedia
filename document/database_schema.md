@@ -1,6 +1,6 @@
 ```mermaid    
     erDiagram
-        user {
+        users {
             int user_id PK
             string email UK
             string password
@@ -11,7 +11,7 @@
             datetime created_at
             datetime updated_at
         }
-        store {
+        stores {
             int store_id PK
             int user_id FK, UK
             string store_name UK
@@ -21,7 +21,7 @@
             datetime created_at
             datetime updated_at
         }
-        product {
+        products {
             int product_id PK
             int store_id FK
             string product_name
@@ -33,7 +33,7 @@
             datetime updated_at
             datetime deleted_at
         }
-        cart_item {
+        cart_items {
             int cart_item_id PK
             int buyer_id FK
             int product_id FK
@@ -41,15 +41,15 @@
             datetime created_at
             datetime updated_at
         }
-        category {
+        categories {
             int category_id PK
             string name
         }
-        category_item {
+        category_items {
             int category_id PK, FK
             int product_id PK, FK
         }
-        order {
+        orders {
             int order_id PK
             int buyer_id FK
             int store_id FK
@@ -71,14 +71,14 @@
             int subtotal
         }
 
-        user ||--|| store : "owns"
-        user ||--o{ cart_item : "has"
-        user ||--o{ order : "places"
-        store ||--o{ product : "sells"
-        store ||--o{ order : "receives"
-        product ||--o{ cart_item : "is_in"
-        product ||--o{ order_items : "is_in"
-        product }o--o{ category_item : "has"
-        category }o--o{ category_item : "categorizes"
-        "order" ||--o{ order_Items : "contains"
+        users ||--|| stores : "owns"
+        users ||--o{ cart_items : "has"
+        users ||--o{ orders : "places"
+        stores ||--o{ products : "sells"
+        stores ||--o{ orders : "receives"
+        products ||--o{ cart_items : "is_in"
+        products ||--o{ order_items : "is_in"
+        products }o--o{ category_items : "has"
+        categories }o--o{ category_items : "categorizes"
+        orders ||--o{ order_items : "contains"
 ```
