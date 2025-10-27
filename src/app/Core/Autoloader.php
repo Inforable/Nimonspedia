@@ -7,13 +7,15 @@ class Autoloader
 
     // Ctor
     private function __construct() {
-        $this->appPath = __DIR__ . '/..';
+        $this->appPath = dirname(__DIR__);
         $this->addNamespace('Base\\', $this->appPath . '/Base');
         $this->addNamespace('Core\\', $this->appPath . '/Core');
+        $this->addNamespace('Exception\\', $this->appPath . '/Exception');
         $this->addNamespace('Controller\\', $this->appPath . '/Controller');
         $this->addNamespace('Model\\', $this->appPath . '/Model');
         $this->addNamespace('Middleware\\', $this->appPath . '/Middleware');
-        $this->addNamespace('View\\', $this->appPath . '/View');
+        $this->addNamespace('Service\\', $this->appPath . '/Service');
+        $this->addNamespace('Validator\\', $this->appPath . '/Validator');
     }
 
     public static function getInstance() {
@@ -24,9 +26,6 @@ class Autoloader
     }
 
     public function register() {
-        require_once $this->appPath . '/Base/Controller.php';
-        require_once $this->appPath . '/Base/Model.php';
-
         spl_autoload_register([$this, 'loadClass']);
         return $this;
     }
@@ -56,9 +55,11 @@ class Autoloader
             $this->appPath . '/Base/' . $className . '.php',
             $this->appPath . '/Core/' . $className . '.php',
             $this->appPath . '/Controller/' . $className . '.php',
+            $this->appPath . '/Exception/' . $className . '.php',
             $this->appPath . '/Model/' . $className . '.php',
             $this->appPath . '/Middleware/' . $className . '.php',
-            $this->appPath . '/View/' . $className . '.php',
+            $this->appPath . '/Service/' . $className . '.php',
+            $this->appPath . '/Validator/' . $className . '.php',
         ];
 
         // Load File
