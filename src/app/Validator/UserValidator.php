@@ -2,6 +2,13 @@
 
 class UserValidator
 {
+    private $userModel;
+
+    // Ctor
+    public function __construct(User $userModel) {
+        $this->userModel = $userModel;
+    }
+
     // Validate Login Data
     public function validateLogin($data) {
         $errors = [];
@@ -40,6 +47,13 @@ class UserValidator
         // Email format
         if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Invalid email format';
+        }
+
+        // Check if email already exists
+        if (empty($errors['email']) && !empty($data['email'])) {
+            if ($this->userModel->findByEmail($data['email'])) {
+                $errors['email'] = 'Email is already registered';
+            }
         }
 
         // Password confirmation
