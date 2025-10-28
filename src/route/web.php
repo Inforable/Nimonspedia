@@ -9,13 +9,13 @@ $router->get('/', function() {
 $router->get('/login', 'AuthController@loginForm')->middleware('guest');
 
 // Submit Login Form
-$router->post('/login', 'AuthController@login')->middleware(['guest', 'csrf', 'rate-limit:login,5,300']);
+$router->post('/login', 'AuthController@login')->middleware(['guest', 'csrf']);
 
 // Register Form
 $router->get('/register', 'AuthController@registerForm')->middleware('guest');
 
 // Submit Register Form
-$router->post('/register', 'AuthController@register')->middleware(['guest', 'csrf', 'rate-limit:register,3,600']);
+$router->post('/register', 'AuthController@register')->middleware(['guest', 'csrf']);
 
 // Logout
 $router->post('/logout', 'AuthController@logout')->middleware(['auth', 'csrf']);
