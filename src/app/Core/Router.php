@@ -1,9 +1,14 @@
 <?php
 
+namespace Core;
+
+use Core\Container;
+use Exception;
+
 class Router
 {
-    protected $routes = [];
-    protected $container;
+    private $routes = [];
+    private Container $container;
     private $lastRoute;
 
     // Ctor
@@ -48,7 +53,6 @@ class Router
         if ($route) {
             return $this->executeRoute($route);
         }
-
         $this->handleNotFound();
     }
 
@@ -66,14 +70,23 @@ class Router
         $middlewares = $route['middlewares'] ?? [];
 
         $coreLogic = function() use ($handler) {
-            list($controllerName, $methodName) = explode('@', $handler);
-
-            $controller = $this->container->get($controllerName);
-
-            if (method_exists($controller, $methodName)) {
-                return $controller->$methodName();
+            // Check if handler is a closure
+            if (is_callable($handler)) {
+                return $handler();
             }
-            throw new Exception("Method {$methodName} tidak ditemukan di {$controllerName}");
+            
+            // Check if handler is a controller method string
+            if (is_string($handler) && strpos($handler, '@') !== false) {
+                list($controllerName, $methodName) = explode('@', $handler);
+
+                $controller = $this->container->get($controllerName);
+
+                if (method_exists($controller, $methodName)) {
+                    return $controller->$methodName();
+                }
+                throw new Exception("Method {$methodName} tidak ditemukan di {$controllerName}");
+            }
+            throw new Exception("Handler tidak valid: " . print_r($handler, true));
         };
 
         $pipeline = array_reduce(
@@ -89,13 +102,24 @@ class Router
     private function createMiddlewareLayer() {
         return function ($next, $middlewareName) {
             return function () use ($next, $middlewareName) {
+                // Separate middleware name and parameters
                 $parts = explode(':', $middlewareName);
                 $middlewareKey = $parts[0];
                 $params = array_slice($parts, 1);
 
                 $middlewareInstance = $this->container->get('AuthMiddleware');
                 
-                $handlerMethod = 'handle' . ucfirst($middlewareKey);
+                // Map middleware names to method names
+                $middlewareMap = [
+                    'auth' => 'handleAuth',
+                    'guest' => 'handleGuest',
+                    'seller' => 'handleSeller',
+                    'csrf' => 'handleCSRF',
+                    'rate-limit' => 'handleRateLimit',
+                    'security-headers' => 'handleSecurityHeaders'
+                ];
+                
+                $handlerMethod = $middlewareMap[$middlewareKey] ?? ('handle' . str_replace('-', '', ucwords($middlewareKey, '-')));
 
                 if (method_exists($middlewareInstance, $handlerMethod)) {
                     return $middlewareInstance->$handlerMethod($next, ...$params);
