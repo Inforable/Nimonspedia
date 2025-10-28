@@ -1,5 +1,9 @@
 <?php
 
+namespace Base;
+
+use Exception;
+
 abstract class Controller
 {
     protected $data = [];

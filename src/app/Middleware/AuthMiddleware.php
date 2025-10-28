@@ -1,5 +1,11 @@
 <?php
 
+namespace Middleware;
+
+use Service\AuthService;
+use Service\CSRFService;
+use Service\RateLimitService;
+
 class AuthMiddleware
 {
     private $authService;
@@ -14,7 +20,7 @@ class AuthMiddleware
     }
 
     // Cek Apakah User Sudah Login
-    public function handle($next) {
+    public function handleAuth($next) {
         if (!$this->authService->isLoggedIn()) {
             header("Location: /login");
             exit();
@@ -35,11 +41,6 @@ class AuthMiddleware
 
     // Cek Apakah User adalah Seller
     public function handleSeller($next) {
-        if (!$this->authService->isLoggedIn()) {
-            header("Location: /login");
-            exit();
-        }
-
         if (!$this->authService->isSeller()) {
             header("Location: /dashboard");
             exit();

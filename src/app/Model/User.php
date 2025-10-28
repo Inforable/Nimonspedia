@@ -1,5 +1,10 @@
 <?php
 
+namespace Model;
+
+use Base\Model;
+use PDO;
+
 class User extends Model
 {
     protected $table = 'users';

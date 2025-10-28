@@ -1,5 +1,9 @@
 <?php
 
+namespace Base;
+
+use PDO;
+
 abstract class Model
 {
     protected $table;
