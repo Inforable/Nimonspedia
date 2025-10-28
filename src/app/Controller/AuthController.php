@@ -1,12 +1,23 @@
 <?php
 
+namespace Controller;
+
+use Base\Controller;
+use Model\User;
+use Service\AuthService;
+use Service\CSRFService;
+use Service\LoggerService;
+use Validator\UserValidator;
+use Exception\ValidationException;
+use Exception;
+
 class AuthController extends Controller
 {
-    private $userModel;
-    private $authService;
-    private $validator;
-    private $csrfService;
-    private $logger;
+    private User $userModel;
+    private AuthService $authService;
+    private UserValidator $validator;
+    private CSRFService $csrfService;
+    private LoggerService $logger;
 
     // Ctor
     public function __construct(User $userModel, AuthService $authService, UserValidator $validator, CSRFService $csrfService, LoggerService $logger) {
@@ -19,8 +30,15 @@ class AuthController extends Controller
     
     // Menampilkan Halaman Form Login
     public function loginForm() {
+        $errorMessage = $this->authService->getFlashMessage('error');
+        $successMessage = $this->authService->getFlashMessage('success');
+        $oldInput = $this->authService->getFlashMessage('old_input') ?? [];
+
         $this->view('auth/login', [
-            '_token' => $this->csrfService->getToken()
+            '_token' => $this->csrfService->getToken(),
+            'errorMessage' => $errorMessage, 
+            'successMessage' => $successMessage,
+            'oldInput' => $oldInput
         ]);
     }
 
@@ -49,15 +67,16 @@ class AuthController extends Controller
 
             // Redirect berdasarkan Role
             if ($user['role'] === 'SELLER') {
-                $this->redirect('/seller/dashboard');
-            } else {
                 $this->redirect('/dashboard');
+            } else {
+                $this->redirect('/');
             }
 
         } catch (ValidationException $e) {
             $this->authService->setFlashMessage('error', $e->getMessage());
             $this->redirect('/login');
         } catch (Exception $e) {
+            // Write log error
             $this->logger->logError('Login failed', [
                 'email' => $_POST['email'] ?? 'unknown',
                 'error' => $e->getMessage(),
@@ -70,8 +89,16 @@ class AuthController extends Controller
 
     // Menampilkan Halaman Form Registrasi
     public function registerForm() {
+        $errorMessage = $this->authService->getFlashMessage('error');
+        $successMessage = $this->authService->getFlashMessage('success');
+        $oldInput = $this->authService->getFlashMessage('old_input') ?? [];
+
+        // 2. Mengirim data ke View
         $this->view('auth/register', [
-            '_token' => $this->csrfService->getToken()
+            '_token' => $this->csrfService->getToken(),
+            'errorMessage' => $errorMessage,
+            'successMessage' => $successMessage,
+            'oldInput' => $oldInput
         ]);
     }
 
@@ -105,6 +132,7 @@ class AuthController extends Controller
             $this->authService->setFlashMessage('error', $e->getMessage());
             $this->redirect('/register');
         } catch (Exception $e) {
+            // Write log error
             $this->logger->logError('Registration failed', [
                 'email' => $_POST['email'] ?? 'unknown',
                 'name' => $_POST['name'] ?? 'unknown',
@@ -120,7 +148,7 @@ class AuthController extends Controller
     public function dashboard() {
         $user = $this->authService->getCurrentUser();
         if ($user['role'] === 'SELLER') {
-            $this->redirect('/seller/dashboard');
+            $this->redirect('/dashboard');
         } else {
             $this->redirect('/');
         }
