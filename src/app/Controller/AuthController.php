@@ -69,7 +69,7 @@ class AuthController extends Controller
 
             // Redirect berdasarkan Role
             if ($user['role'] === 'SELLER') {
-                $this->redirect('/dashboard');
+                $this->redirect('/seller/dashboard');
             } else {
                 $this->redirect('/');
             }
@@ -158,7 +158,7 @@ class AuthController extends Controller
     public function dashboard() {
         $user = $this->authService->getCurrentUser();
         if ($user['role'] === 'SELLER') {
-            $this->redirect('/dashboard');
+            $this->redirect('/seller/dashboard');
         } else {
             $this->redirect('/');
         }
