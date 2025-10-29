@@ -1,67 +1,97 @@
 <?php
 
-// Start Session
+// enable error reporting untuk development
+// TODO: disable di production
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// start session
 session_start();
 
-// Autoloader
+// autoloader
 require_once __DIR__ . '/../app/Core/Autoloader.php';
-(new \Core\Autoloader())->register();
+$autoloader = Autoloader::getInstance()->register();
 
-// Make Container
-$container = new \Core\Container();
+// load database configuration
+require_once __DIR__ . '/../config/database.php';
 
-// Make Binding for Database
+// buat container untuk dependency injection
+$container = new Core\Container();
+
+// ============================================
+// BINDING DATABASE
+// ============================================
 $container->set('Database', function() {
-    $config = require __DIR__ . '/../config/database.php';
-
-    $dsn = "{$config['driver']}:host={$config['host']};port={$config['port']};dbname={$config['database']}";
-    try {
-        $pdo = new PDO ($dsn, $config['username'], $config['password'], $config['options']);
-        return $pdo;
-    } catch (PDOException $e) {
-        throw new Exception('Database connection failed: ' . $e->getMessage());
-    }
+    return Core\Database::getInstance()->getConnection();
 });
 
-// Make Binding for Services
+// ============================================
+// BINDING SERVICES
+// ============================================
 $container->set('AuthService', function() {
-    return new \Service\AuthService();
+    return new Service\AuthService();
 });
 
 $container->set('CSRFService', function() {
-    return new \Service\CSRFService();
+    return new Service\CSRFService();
 });
 
 $container->set('RateLimitService', function() {
-    return new \Service\RateLimitService();
+    return new Service\RateLimitService();
 });
 
 $container->set('LoggerService', function() {
-    return new \Service\LoggerService();
+    return new Service\LoggerService();
 });
 
-// Make Binding for Models & Validators
+// ============================================
+// BINDING MODELS
+// ============================================
 $container->set('User', function($c) {
-    return new \Model\User($c->get('Database'));
+    return new Model\User($c->get('Database'));
 });
 
+$container->set('Store', function($c) {
+    return new Model\Store($c->get('Database'));
+});
+
+$container->set('Product', function($c) {
+    return new Model\Product($c->get('Database'));
+});
+
+$container->set('Category', function($c) {
+    return new Model\Category($c->get('Database'));
+});
+
+$container->set('Order', function($c) {
+    return new Model\Order($c->get('Database'));
+});
+
+// ============================================
+// BINDING VALIDATORS
+// ============================================
 $container->set('UserValidator', function($c) {
-    return new \Validator\UserValidator($c->get('User'));
+    return new Validator\UserValidator($c->get('User'));
 });
 
-// Make Binding for Middleware
+// ============================================
+// BINDING MIDDLEWARE
+// ============================================
 $container->set('AuthMiddleware', function($c) {
-    return new \Middleware\AuthMiddleware(
+    return new Middleware\AuthMiddleware(
         $c->get('AuthService'),
         $c->get('CSRFService'),
         $c->get('RateLimitService')
     );
 });
 
+// ============================================
+// BINDING CONTROLLERS
+// ============================================
 
-// Make Binding for Controllers
-$container->set('AuthController', function($c) {
-    return new \Controller\AuthController(
+// auth controller
+$container->set('Controller\AuthController', function($c) {
+    return new Controller\AuthController(
         $c->get('User'),
         $c->get('AuthService'),
         $c->get('UserValidator'),
@@ -70,11 +100,63 @@ $container->set('AuthController', function($c) {
     );
 });
 
-// Make instance Router and inject Container
-$router = new \Core\Router($container);
+// store controlle
+$container->set('Controller\StoreController', function($c) {
+    return new Controller\StoreController(
+        $c->get('Store'),
+        $c->get('User'),
+        $c->get('Order')
+    );
+});
 
-// Load all route definitions from separate file
-require_once __DIR__ . '/../route/web.php';
+// product controller
+$container->set('Controller\ProductController', function($c) {
+    return new Controller\ProductController(
+        $c->get('Product'),
+        $c->get('Category'),
+        $c->get('Store')
+    );
+});
 
-// Run the Router
+// product discovery controller
+$container->set('Controller\ProductDiscoveryController', function($c) {
+    return new Controller\ProductDiscoveryController(
+        $c->get('Product'),
+        $c->get('Category'),
+        $c->get('Store')
+    );
+});
+
+// ============================================
+// BINDING ROUTER
+// ============================================
+$container->set('Router', function($c) {
+    return Core\Router::getInstance($c);
+});
+
+// dapatkan router instance
+$router = $container->get('Router');
+
+// ============================================
+// LOAD ROUTE DEFINITIONS
+// ============================================
+
+// cek apakah web.php ada (auth routes - Fayadh)
+$webRoutePath = __DIR__ . '/../../route/web.php';
+if (file_exists($webRoutePath)) {
+    require_once $webRoutePath;
+} else {
+    // fallback jika struktur berbeda
+    $webRoutePath = __DIR__ . '/../route/web.php';
+    if (file_exists($webRoutePath)) {
+        require_once $webRoutePath;
+    }
+}
+
+// load seller & public routes (Danen)
+require_once __DIR__ . '/../routes.php';
+
+// ============================================
+// DISPATCH ROUTER
+// ============================================
 $router->dispatch();

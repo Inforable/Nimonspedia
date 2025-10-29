@@ -12,16 +12,17 @@ class AuthMiddleware
     private $csrfService;
     private $rateLimitService;
 
-    // Ctor
+    // constructor
     public function __construct(AuthService $authService, CSRFService $csrfService, RateLimitService $rateLimitService) {
         $this->authService = $authService;
         $this->csrfService = $csrfService;
         $this->rateLimitService = $rateLimitService;
     }
 
-    // Cek Apakah User Sudah Login
+    // cek apakah user sudah login
     public function handleAuth($next) {
         if (!$this->authService->isLoggedIn()) {
+            $this->authService->setFlashMessage('error', 'Silakan Login Terlebih Dahulu');
             header("Location: /login");
             exit();
         }
@@ -29,34 +30,65 @@ class AuthMiddleware
         return $next();
     }
 
-    // Cek Apakah User Belum Login
+    // cek apakah user belum login (untuk halaman guest)
     public function handleGuest($next) {
         if ($this->authService->isLoggedIn()) {
-            header("Location: /dashboard");
+            // redirect berdasarkan role
+            $user = $this->authService->getCurrentUser();
+            if ($user['role'] === 'SELLER') {
+                header("Location: /seller/dashboard");
+            } else {
+                header("Location: /");
+            }
             exit();
         }
 
         return $next();
     }
 
-    // Cek Apakah User adalah Seller
+    // cek apakah user adalah seller
     public function handleSeller($next) {
+        if (!$this->authService->isLoggedIn()) {
+            $this->authService->setFlashMessage('error', 'Silakan Login Sebagai Seller');
+            header("Location: /login");
+            exit();
+        }
+
         if (!$this->authService->isSeller()) {
-            header("Location: /dashboard");
+            $this->authService->setFlashMessage('error', 'Akses Ditolak. Anda Bukan Seller.');
+            header("Location: /");
             exit();
         }
 
         return $next();
     }
 
-    // Verifikasi Token CSRF
+    // cek apakah user adalah buyer
+    public function handleBuyer($next) {
+        if (!$this->authService->isLoggedIn()) {
+            $this->authService->setFlashMessage('error', 'Silakan Login Terlebih Dahulu');
+            header("Location: /login");
+            exit();
+        }
+
+        if (!$this->authService->isBuyer()) {
+            $this->authService->setFlashMessage('error', 'Akses Ditolak. Anda Bukan Buyer.');
+            header("Location: /seller/dashboard");
+            exit();
+        }
+
+        return $next();
+    }
+
+    // verifikasi token CSRF
     public function handleCSRF($next) {
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        
         if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'])) {
             $token = $_POST['_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
 
             if (!$this->csrfService->verify($token)) {
-                $this->authService->setFlashMessage('error', 'Invalid security token. Please try again.');
+                $this->authService->setFlashMessage('error', 'Token Keamanan Tidak Valid. Silakan Coba Lagi.');
                 $referer = $_SERVER['HTTP_REFERER'] ?? '/';
                 header("Location: " . $referer);
                 exit();
@@ -66,11 +98,11 @@ class AuthMiddleware
         return $next();
     }
 
-    // Membatasi Jumlah Request
-    public function handleRateLimit($action, $maxAttempts = 5, $timeWindow = 300) {
+    // membatasi jumlah request (rate limiting)
+    public function handleRateLimit($action = 'default', $maxAttempts = 5, $timeWindow = 300) {
         return function($next) use ($action, $maxAttempts, $timeWindow) {
             if (!$this->rateLimitService->check($action, $maxAttempts, $timeWindow)) {
-                $this->authService->setFlashMessage('error', 'Too many attempts. Please try again later.');
+                $this->authService->setFlashMessage('error', 'Terlalu Banyak Percobaan. Silakan Coba Lagi Nanti.');
                 $referer = $_SERVER['HTTP_REFERER'] ?? '/';
                 header("Location: " . $referer);
                 exit();
@@ -80,22 +112,22 @@ class AuthMiddleware
         };
     }
 
-    // Security Headers
+    // security headers
     public function handleSecurityHeaders($next) {
-        // Prevent clickjacking
+        // prevent clickjacking
         header('X-Frame-Options: DENY');
         
-        // Prevent MIME type sniffing
+        // prevent MIME type sniffing
         header('X-Content-Type-Options: nosniff');
         
-        // XSS Protection
+        // xss protection
         header('X-XSS-Protection: 1; mode=block');
         
-        // Referrer Policy
+        // referrer policy
         header('Referrer-Policy: strict-origin-when-cross-origin');
         
-        // Content Security Policy
-        header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:;");
+        // content security policy
+        header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.quilljs.com; style-src 'self' 'unsafe-inline' https://cdn.quilljs.com; img-src 'self' data: https:;");
 
         return $next();
     }
