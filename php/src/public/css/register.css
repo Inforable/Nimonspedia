@@ -141,23 +141,33 @@ body {
     margin-bottom: 2px; 
 }
 
+.input-icon-wrapper {
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+
+.input-icon-wrapper input {
+    width: 100%;
+}
+
 .password-group {
     position: relative;
 }
 
 .password-toggle {
     position: absolute;
-    right: 0px;        
-    top: 0px;         
-    bottom: 0px;
-    width: 40px;      
-    display: flex; 
-    align-items: center; 
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    display: flex;
+    align-items: center;
     justify-content: center;
     color: #888;
     cursor: pointer;
     font-size: 15px; 
-    z-index: 2;
+    z-index: 5;
     transition: color 0.2s;
     background: transparent;
     border: none;

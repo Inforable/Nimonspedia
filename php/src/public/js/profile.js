@@ -29,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!button) return;
         
         const originalText = button.getAttribute('data-original-text') || button.textContent;
-        // Simpan teks asli jika belum ada
         if (!button.hasAttribute('data-original-text')) {
              button.setAttribute('data-original-text', originalText);
         }

@@ -87,6 +87,7 @@ class AuthController extends Controller
                 'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
             ]);
             $this->authService->setFlashMessage('error', $e->getMessage());
+            $this->authService->setFlashMessage('old_input', $loginData);
             $this->redirect('/login');
         }
     }
@@ -117,7 +118,7 @@ class AuthController extends Controller
                 'password' => $_POST['password'] ?? '',
                 'address' => $_POST['address'] ?? '',
                 'password_confirm' => $_POST['password_confirm'] ?? '',
-                'role' => $_POST['role'] ?? 'BUYER' // Ambil role dari form, default BUYER
+                'role' => $_POST['role'] ?? 'BUYER'
             ];
             
             // Validasi Input
@@ -127,8 +128,14 @@ class AuthController extends Controller
             $newUser = $this->userModel->createUser($userData);
             
             if ($newUser) {
-                $this->authService->setFlashMessage('success', 'Registration successful! Please login.');
-                $this->redirect('/login');
+                unset($newUser['password']);
+                $this->authService->loginUser($newUser);
+
+                if ($newUser['role'] === 'SELLER') {
+                    $this->redirect('/seller/dashboard');
+                } else {
+                    $this->redirect('/');
+                }
             } else {
                 throw new Exception('Registration failed due to an unknown error.');
             }
@@ -163,12 +170,18 @@ class AuthController extends Controller
 
     // Menampilkan Profile Page
     public function profile() {
-        $user = $this->authService->getCurrentUser();
-        
-        // Ambil semua jenis flash message yang mungkin ada
+        $userId = $this->authService->getCurrentUserId();
+
+        $user = $this->userModel->find($userId);
+
+        if (!$user) {
+            $this->authService->logout();
+            $this->redirect('/login');
+        }
+
         $successMessage = $this->authService->getFlashMessage('success');
         $errorMessage = $this->authService->getFlashMessage('error');
-        $errors_profile = $this->authService->getFlashMessage('errors_profile') ?? [];
+        $errors = $this->authService->getFlashMessage('errors') ?? [];
         $oldInput = $this->authService->getFlashMessage('old_input') ?? [];
 
         $this->view('auth/profile', [
@@ -176,7 +189,7 @@ class AuthController extends Controller
             '_token' => $this->csrfService->getToken(),
             'successMessage' => $successMessage,
             'errorMessage' => $errorMessage,
-            'errors_profile' => $errors_profile,
+            'errors' => $errors,
             'oldInput' => $oldInput
         ]);
     }
@@ -185,13 +198,13 @@ class AuthController extends Controller
     public function passwordForm() {
         $successMessage = $this->authService->getFlashMessage('success');
         $errorMessage = $this->authService->getFlashMessage('error');
-        $errors_password = $this->authService->getFlashMessage('errors_password') ?? [];
+        $errors = $this->authService->getFlashMessage('errors') ?? [];
 
         $this->view('auth/password', [
             '_token' => $this->csrfService->getToken(),
             'successMessage' => $successMessage,
             'errorMessage' => $errorMessage,
-            'errors_password' => $errors_password
+            'errors' => $errors
         ]);
     }
 
@@ -208,7 +221,7 @@ class AuthController extends Controller
             $this->validator->validateProfileUpdate($data);
 
             // Update di Database
-            $this->userModel->updateUser($userId, $data);
+            $this->userModel->update($userId, $data);
 
             // Update di Session
             $this->authService->updateUserSession($data);
@@ -216,7 +229,7 @@ class AuthController extends Controller
             $this->authService->setFlashMessage('success', 'Profile updated successfully.');
             $this->redirect('/profile');
         } catch (ValidationException $e) {
-            $this->authService->setFlashMessage('errors_profile', $e->getErrors()); // Key spesifik
+            $this->authService->setFlashMessage('errors', $e->getErrors());
             $this->authService->setFlashMessage('old_input', $_POST);
             $this->redirect('/profile');
         } catch (Exception $e) {
@@ -245,7 +258,7 @@ class AuthController extends Controller
             $this->authService->setFlashMessage('success', 'Password changed successfully.');
             $this->redirect('/profile/password');
         } catch (ValidationException $e) {
-            $this->authService->setFlashMessage('errors_password', $e->getErrors()); // Key spesifik
+            $this->authService->setFlashMessage('errors', $e->getErrors());
             $this->redirect('/profile/password');
         } catch (Exception $e) {
             $this->logger->logError('Password change failed', ['user_id' => $userId, 'error' => $e->getMessage()]);

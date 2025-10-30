@@ -1,13 +1,11 @@
 <?php
-// app/View/auth/profile.php
 
-// Ambil variabel dari Controller (profile() method)
 $user = $user ?? [];
 $_token = $_token ?? '';
 $successMessage = $successMessage ?? null;
-$errorMessage = $errorMessage ?? null; // Error umum
-$errors_profile = $errors_profile ?? []; // Error form profile
-$errors_password = $errors_password ?? []; // Error form password
+$errorMessage = $errorMessage ?? null;
+$errors = $errors ?? [];
+$errors_password = $errors_password ?? [];
 $oldInput = $oldInput ?? [];
 ?>
 
@@ -16,8 +14,7 @@ $oldInput = $oldInput ?? [];
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profile - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/profile.css"> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>Profile</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
@@ -38,12 +35,12 @@ $oldInput = $oldInput ?? [];
         <?php endif; ?>
 
         <div class="profile-box">
-            <h2>Edit Profile</h2>
+            <h2>Form Edit Profile</h2>
             <form id="profileForm" action="/profile/update" method="POST">
                 <input type="hidden" name="_token" value="<?php echo htmlspecialchars($_token); ?>">
                 
                 <div class="input-group">
-                    <label for="email">Email (Read-only)</label>
+                    <label for="email">Email</label>
                     <input type="email" id="email" name="email" 
                            value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>" readonly>
                 </div>
@@ -52,29 +49,29 @@ $oldInput = $oldInput ?? [];
                     <label for="name">Nama Lengkap</label>
                     <input type="text" id="name" name="name" 
                            value="<?php echo htmlspecialchars($oldInput['name'] ?? $user['name'] ?? ''); ?>" 
-                           class="<?php echo isset($errors_profile['name']) ? 'is-invalid' : ''; ?>" required>
-                    <?php if (isset($errors_profile['name'])): ?>
-                        <span class="error-message"><?php echo htmlspecialchars($errors_profile['name']); ?></span>
+                           class="<?php echo isset($errors['name']) ? 'is-invalid' : ''; ?>" required>
+                    <?php if (isset($errors['name'])): ?>
+                        <span class="error-message"><?php echo htmlspecialchars($errors['name']); ?></span>
                     <?php endif; ?>
                 </div>
 
                 <div class="input-group">
                     <label for="address">Alamat</label>
                     <textarea id="address" name="address" required 
-                              class="<?php echo isset($errors_profile['address']) ? 'is-invalid' : ''; ?>"
+                              class="<?php echo isset($errors['address']) ? 'is-invalid' : ''; ?>"
                               ><?php echo htmlspecialchars($oldInput['address'] ?? $user['address'] ?? ''); ?></textarea>
-                    <?php if (isset($errors_profile['address'])): ?>
-                        <span class="error-message"><?php echo htmlspecialchars($errors_profile['address']); ?></span>
+                    <?php if (isset($errors['address'])): ?>
+                        <span class="error-message"><?php echo htmlspecialchars($errors['address']); ?></span>
                     <?php endif; ?>
-                </div>
-
-                <div class="input-group" style="margin-top: 20px;">
-                    <a href="/profile/password" class="link-to-password">Ubah Password Anda</a>
-                </div>
-                
+                </div>               
                 <button type="submit" id="profileSubmitBtn" class="btn-submit">Simpan Perubahan</button>
             </form>
         </div>
+
+        <p style="text-align: center; margin-top: 20px;">
+            <a href="/profile/password">Ubah Password Anda</a>
+        </p>
+
     </div>
 
     <script src="/js/profile.js"></script>

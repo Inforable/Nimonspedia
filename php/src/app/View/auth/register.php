@@ -43,20 +43,27 @@ $oldInput = $oldInput ?? [];
                     </div>
 
                     <div class="input-group password-group">
-                        <label for="password">Password</label>
-                        <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" required>
-                        <i class="fas fa-eye password-toggle" id="passwordToggleIcon" onclick="togglePassword('password', 'passwordToggleIcon')"></i>
+                        <label for="password">Kata Sandi</label>
+                        
+                        <div class="input-icon-wrapper"> 
+                            <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" required
+                                class="<?php echo isset($errors['password']) ? 'is-invalid' : ''; ?>">
+                            <i class="fas fa-eye password-toggle" id="passwordToggleIcon" onclick="togglePassword('password', 'passwordToggleIcon')"></i>
+                        </div>
                         <?php if (isset($errors['password'])): ?>
-                             <span class="error-message"><?php echo htmlspecialchars($errors['password']); ?></span>
+                            <span class="error-message"><?php echo htmlspecialchars($errors['password']); ?></span>
                         <?php endif; ?>
                     </div>
 
                     <div class="input-group password-group">
-                        <label for="password_confirm">Konfirmasi Password</label>
-                        <input type="password" id="password_confirm" name="password_confirm" placeholder="Ulangi Password" required>
-                        <i class="fas fa-eye password-toggle" id="confirmPasswordToggleIcon" onclick="togglePassword('password_confirm', 'confirmPasswordToggleIcon')"></i>
+                        <label for="password_confirm">Konfirmasi Kata Sandi</label>
+                        <div class="input-icon-wrapper"> 
+                            <input type="password" id="password_confirm" name="password_confirm" placeholder="Ulangi Kata Sandi" required
+                                class="<?php echo isset($errors['password_confirm']) ? 'is-invalid' : ''; ?>">
+                            <i class="fas fa-eye password-toggle" id="confirmPasswordToggleIcon" onclick="togglePassword('password_confirm', 'confirmPasswordToggleIcon')"></i>
+                        </div>
                         <?php if (isset($errors['password_confirm'])): ?>
-                             <span class="error-message"><?php echo htmlspecialchars($errors['password_confirm']); ?></span>
+                            <span class="error-message"><?php echo htmlspecialchars($errors['password_confirm']); ?></span>
                         <?php endif; ?>
                     </div>
 

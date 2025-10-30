@@ -64,10 +64,12 @@ class User extends Model
 
     // Check current password
     public function checkCurrentPassword($userId, $plainPassword) {
-        $user = $this->find($userId);
-        if (!$user) {
-            return false;
-        }
+        $sql = "SELECT password FROM {$this->table} WHERE user_id = :id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $userId]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$user) return false;
         
         return $this->verifyPassword($plainPassword, $user['password']);
     }

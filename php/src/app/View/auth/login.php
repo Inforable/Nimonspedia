@@ -53,7 +53,7 @@ $emailInput = $oldInput['email'] ?? '';
 
                 <div class="input-group">
                     <i class="fas fa-envelope icon"></i>
-                    <input type="email" name="email" placeholder="Masukkan Email Anda" required
+                    <input type="email" name="email" placeholder="Masukkan Email" required
                            value="<?php echo htmlspecialchars($emailInput); ?>">
                     <?php if (isset($errors['email'])): ?>
                         <span class="error-message"><?php echo htmlspecialchars($errors['email']); ?></span>
@@ -62,7 +62,7 @@ $emailInput = $oldInput['email'] ?? '';
                 
                 <div class="input-group password-group">
                     <i class="fas fa-lock icon"></i>
-                    <input type="password" name="password" id="password" placeholder="Masukkan Kata Sandi" required>
+                    <input type="password" name="password" id="password" placeholder="Masukkan Password" required>
                     <i class="fas fa-eye password-toggle" id="passwordToggleIcon" onclick="togglePassword()"></i>
                     <?php if (isset($errors['password'])): ?>
                         <span class="error-message"><?php echo htmlspecialchars($errors['password']); ?></span>
