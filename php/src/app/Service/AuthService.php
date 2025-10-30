@@ -49,6 +49,13 @@ class AuthService
         ];
     }
 
+    // Update User Data in Session
+    public function updateUserSession($data) {
+        if (isset($data['name'])) {
+            $_SESSION['user_name'] = $data['name'];
+        }
+    }
+
     // Check if Current User is Seller
     public function isSeller() {
         return $this->isLoggedIn() && ($_SESSION['user_role'] ?? '') === 'SELLER';

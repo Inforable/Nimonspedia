@@ -26,6 +26,15 @@ $router->get('/dashboard', 'AuthController@dashboard')->middleware('auth');
 // Profile Page
 $router->get('/profile', 'AuthController@profile')->middleware('auth');
 
+// Update Profile
+$router->post('/profile/update', 'AuthController@updateProfile')->middleware(['auth', 'csrf']);
+
+// Change Password Page
+$router->get('/profile/password', 'AuthController@passwordForm')->middleware('auth');
+
+// Change Password
+$router->post('/profile/change-password', 'AuthController@changePassword')->middleware(['auth', 'csrf']);
+
 // Seller Dashboard
 $router->get('/seller/dashboard', function() {
     echo "<h1>Selamat Datang di Dashboard Seller!</h1>"; // Todo buat halaman dashboard seller
