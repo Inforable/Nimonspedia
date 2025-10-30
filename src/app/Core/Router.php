@@ -61,6 +61,20 @@ class Router
             return $this->routes[$method][$path];
         }
         
+        if (isset($this->routes[$method])) {
+            foreach ($this->routes[$method] as $pattern => $route) {
+                // Convert {id} to regex pattern
+                $regex = preg_replace('/\{[a-zA-Z0-9_]+\}/', '([^/]+)', $pattern);
+                $regex = '#^' . str_replace('/', '\/', $regex) . '$#';
+                
+                if (preg_match($regex, $path, $matches)) {
+                    array_shift($matches); // Remove full match
+                    $route['params'] = $matches; // Store parameters
+                    return $route;
+                }
+            }
+        }
+        
         return null;
     }
 
@@ -68,8 +82,9 @@ class Router
     private function executeRoute($route) {
         $handler = $route['handler'];
         $middlewares = $route['middlewares'] ?? [];
+        $params = $route['params'] ?? []; // Extract route parameters
 
-        $coreLogic = function() use ($handler) {
+        $coreLogic = function() use ($handler, $params) { // Pass params to closure
             // Check if handler is a closure
             if (is_callable($handler)) {
                 return $handler();
@@ -82,7 +97,8 @@ class Router
                 $controller = $this->container->get($controllerName);
 
                 if (method_exists($controller, $methodName)) {
-                    return $controller->$methodName();
+                    // Pass route parameters to controller method
+                    return $controller->$methodName(...$params);
                 }
                 throw new Exception("Method {$methodName} tidak ditemukan di {$controllerName}");
             }
