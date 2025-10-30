@@ -36,8 +36,28 @@ $container->set('RateLimitService', function() {
     return new \Service\RateLimitService();
 });
 
+$container->set('Order', function($c) {
+    return new \Model\Order($c->get('Database'));
+});
+
+$container->set('OrderItem', function($c) {
+    return new \Model\OrderItem($c->get('Database'));
+});
+
+$container->set('Product', function($c) {
+    return new \Model\Product($c->get('Database'));
+});
+
+$container->set('Category', function($c) {
+    return new \Model\Category($c->get('Database'));
+});
+
 $container->set('LoggerService', function() {
     return new \Service\LoggerService();
+});
+
+$container->set('CartItem', function($c) {
+    return new \Model\CartItem($c->get('Database'));
 });
 
 // Make Binding for Models & Validators
@@ -65,6 +85,65 @@ $container->set('AuthController', function($c) {
         $c->get('User'),
         $c->get('AuthService'),
         $c->get('UserValidator'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+$container->set('OrderController', function($c) {
+    return new \Controller\OrderController(
+        $c->get('Order'),
+        $c->get('OrderItem'),
+        $c->get('Product'),
+        $c->get('User'),
+        $c->get('AuthService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+
+$container->set('ProductController', function($c) {
+    return new \Controller\ProductController(
+        $c->get('Product'),
+        $c->get('Category'),
+        $c->get('AuthService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+
+$container->set('CartItemController', function($c) {
+    return new \Controller\CartItemController(
+        $c->get('CartItem'),
+        $c->get('Product'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+$container->set('CheckoutController', function($c) {
+    return new \Controller\CheckoutController(
+        $c->get('Order'),
+        $c->get('OrderItem'),
+        $c->get('Product'),
+        $c->get('User'),
+        $c->get('CartItem'),
+        $c->get('AuthService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+
+$container->set('OrderHistoryController', function($c) {
+    return new \Controller\OrderHistoryController(
+        $c->get('Order'),
+        $c->get('OrderItem'),
+        $c->get('Product'),
+        $c->get('User'),
+        $c->get('AuthService'),
         $c->get('CSRFService'),
         $c->get('LoggerService')
     );
