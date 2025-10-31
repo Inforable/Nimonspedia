@@ -11,44 +11,43 @@
     <div class="container">
         <!-- Page Header -->
         <div class="page-header">
-            <h1>📦 Order History</h1>
-            <p>Kelola dan lacak semua pesanan Anda</p>
+            <h1>Order History</h1>
         </div>
 
         <!-- Filter Tabs -->
         <div class="filter-tabs">
             <a href="/orders" class="filter-tab <?= !isset($_GET['status']) ? 'active' : '' ?>">
-                📋 All Orders
+                All Orders
                 <?php if (isset($statusCounts['all'])): ?>
                     <span class="tab-badge"><?= $statusCounts['all'] ?></span>
                 <?php endif; ?>
             </a>
             <a href="/orders?status=waiting_approval" class="filter-tab <?= ($_GET['status'] ?? '') === 'waiting_approval' ? 'active' : '' ?>">
-                ⏳ Waiting Approval
+                Waiting Approval
                 <?php if (isset($statusCounts['waiting_approval'])): ?>
                     <span class="tab-badge"><?= $statusCounts['waiting_approval'] ?></span>
                 <?php endif; ?>
             </a>
             <a href="/orders?status=approved" class="filter-tab <?= ($_GET['status'] ?? '') === 'approved' ? 'active' : '' ?>">
-                ✅ Approved
+                Approved
                 <?php if (isset($statusCounts['approved'])): ?>
                     <span class="tab-badge"><?= $statusCounts['approved'] ?></span>
                 <?php endif; ?>
             </a>
             <a href="/orders?status=on_delivery" class="filter-tab <?= ($_GET['status'] ?? '') === 'on_delivery' ? 'active' : '' ?>">
-                🚚 On Delivery
+                On Delivery
                 <?php if (isset($statusCounts['on_delivery'])): ?>
                     <span class="tab-badge"><?= $statusCounts['on_delivery'] ?></span>
                 <?php endif; ?>
             </a>
             <a href="/orders?status=received" class="filter-tab <?= ($_GET['status'] ?? '') === 'received' ? 'active' : '' ?>">
-                📥 Received
+                Received
                 <?php if (isset($statusCounts['received'])): ?>
                     <span class="tab-badge"><?= $statusCounts['received'] ?></span>
                 <?php endif; ?>
             </a>
             <a href="/orders?status=rejected" class="filter-tab <?= ($_GET['status'] ?? '') === 'rejected' ? 'active' : '' ?>">
-                ❌ Rejected
+                Rejected
                 <?php if (isset($statusCounts['rejected'])): ?>
                     <span class="tab-badge"><?= $statusCounts['rejected'] ?></span>
                 <?php endif; ?>
@@ -59,10 +58,10 @@
         <?php if (empty($orders)): ?>
             <!-- Empty State -->
             <div class="empty-state">
-                <div class="empty-icon">🛒</div>
+                <div class="empty-icon"></div>
                 <h3>Belum Ada Pesanan</h3>
                 <p>Anda belum memiliki riwayat pesanan. Mulai belanja sekarang!</p>
-                <a href="/products" class="btn-shop">🛍️ Mulai Belanja</a>
+                <a href="/products" class="btn-shop">Mulai Belanja</a>
             </div>
         <?php else: ?>
             <?php foreach ($orders as $order): ?>
@@ -90,7 +89,7 @@
                         <div class="order-meta">
                             <span class="order-id">Order #<?= $order['order_id'] ?></span>
                             <span class="order-date">
-                                📅 <?= date('d M Y, H:i', strtotime($order['created_at'])) ?>
+                                 <?= date('d M Y, H:i', strtotime($order['created_at'])) ?>
                             </span>
                         </div>
                         <span class="status-badge status-<?= $order['status'] ?>">
@@ -132,7 +131,7 @@
                     <?php if ($order['status'] === 'rejected'): ?>
                         <div class="refund-info">
                             <div class="refund-amount">
-                                💰 Dana Dikembalikan: Rp <?= number_format($order['total_price'], 0, ',', '.') ?>
+                                Dana Dikembalikan: Rp <?= number_format($order['total_price'], 0, ',', '.') ?>
                             </div>
                             <div class="refund-reason">
                                 <strong>Alasan Penolakan:</strong><br>
@@ -144,7 +143,7 @@
                     <!-- Delivery Alert (for overdue delivery) -->
                     <?php if ($isDeliveryOverdue): ?>
                         <div class="delivery-alert">
-                            <strong>⚠️ Waktu Pengiriman Terlampaui</strong><br>
+                            <strong>Waktu Pengiriman Terlampaui</strong><br>
                             Estimasi pengiriman: <?= date('d M Y, H:i', strtotime($order['delivery_time'])) ?><br>
                             Silakan konfirmasi jika barang sudah diterima.
                         </div>
@@ -157,11 +156,11 @@
                         </div>
                         <div class="order-actions">
                             <button class="btn btn-detail" onclick="showOrderDetail(<?= htmlspecialchars(json_encode($order), ENT_QUOTES) ?>)">
-                                📄 Detail Order
+                                Detail Order
                             </button>
                             <?php if ($isDeliveryOverdue): ?>
                                 <button class="btn btn-confirm" onclick="confirmDelivery(<?= $order['order_id'] ?>)">
-                                    ✅ Konfirmasi Diterima
+                                    Konfirmasi Diterima
                                 </button>
                             <?php endif; ?>
                         </div>

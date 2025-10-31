@@ -3,7 +3,7 @@
 
 /* Order History Page Specific Styles */
 body {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--bg-secondary);
     min-height: 100vh;
     padding: 20px;
 }
@@ -15,17 +15,15 @@ body {
 
 /* Header */
 .page-header {
-    background: white;
+    background: none;
     border-radius: 16px;
-    padding: 30px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    padding: 15px;
+    margin-bottom: 10px;
 }
 
 .page-header h1 {
-    font-size: 28px;
-    color: #667eea;
-    margin-bottom: 10px;
+    font-size: 34px;
+    color: var(--text-primary);
 }
 
 .page-header p {
@@ -36,9 +34,9 @@ body {
 /* Filter Tabs */
 .filter-tabs {
     background: white;
-    border-radius: 16px;
+    border-radius: 16px 16px 0 0;
     padding: 20px;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
     display: flex;
     gap: 10px;
@@ -51,7 +49,7 @@ body {
     border-radius: 8px;
     background: white;
     color: #666;
-    font-weight: 600;
+    font-weight: 400;
     font-size: 14px;
     cursor: pointer;
     transition: all 0.3s;
@@ -62,14 +60,14 @@ body {
 }
 
 .filter-tab:hover {
-    border-color: #667eea;
-    color: #667eea;
+    border-color: #00a860;
+    color: #00a860;
 }
 
 .filter-tab.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-color: #667eea;
+    background: rgba(1, 238, 135, 0.325);
+    color: #00a860;
+    border-color: #00a860;
 }
 
 .tab-badge {
@@ -86,9 +84,8 @@ body {
 /* Order Card */
 .order-card {
     background: white;
-    border-radius: 16px;
     padding: 25px;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
     transition: all 0.3s;
 }
@@ -225,7 +222,7 @@ body {
 
 .item-price {
     font-weight: 600;
-    color: #667eea;
+    color: var(--text-primary);
     white-space: nowrap;
 }
 
@@ -243,12 +240,13 @@ body {
 
 .order-total {
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 400;
     color: #333;
 }
 
 .total-amount {
-    color: #667eea;
+    color: var(--text-primary);
+    font-weight: 700;
     font-size: 20px;
 }
 
@@ -272,12 +270,12 @@ body {
 }
 
 .btn-detail {
-    background: #667eea;
+    background: var(--text-primary);
     color: white;
 }
 
 .btn-detail:hover {
-    background: #5568d3;
+    background: #02824b;
     transform: translateY(-1px);
 }
 
@@ -293,7 +291,6 @@ body {
 /* Refund Info */
 .refund-info {
     background: #fff3e0;
-    border-left: 4px solid #ff9800;
     padding: 15px;
     border-radius: 8px;
     margin-top: 15px;
@@ -399,7 +396,7 @@ body {
 
 .detail-section h3 {
     font-size: 16px;
-    color: #667eea;
+    color: var(--text-primary);
     margin-bottom: 12px;
     font-weight: 700;
 }
@@ -456,7 +453,7 @@ body {
 }
 
 .btn-shop {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--text-primary) 0%, #764ba2 100%);
     color: white;
     padding: 12px 30px;
     border-radius: 8px;
@@ -487,7 +484,7 @@ body {
     width: 50px;
     height: 50px;
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #667eea;
+    border-top: 4px solid var(--text-primary);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }

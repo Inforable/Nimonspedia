@@ -3,7 +3,7 @@
 
 /* Seller Orders Page Specific Styles */
 body {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--bg-secondary);
     color: #2c3e50;
     min-height: 100vh;
     padding: 20px;

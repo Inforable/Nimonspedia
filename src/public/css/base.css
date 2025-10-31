@@ -2,11 +2,9 @@
 /* CSS Variables */
 :root {
     /* Colors */
-    --primary-color: #667eea;
-    --primary-dark: #5568d3;
-    --primary-light: #764ba2;
-    --primary-bg: rgba(102, 126, 234, 0.1);
-    --primary-shadow: rgba(102, 126, 234, 0.4);
+    --primary-color: #00a860;
+    --primary-bg: white;
+    --primary-shadow: rgba(150, 150, 150, 0.4);
     
     --success-color: #28a745;
     --success-light: #d4edda;
@@ -17,13 +15,13 @@
     --info-color: #17a2b8;
     --info-light: #d1ecf1;
     
-    --text-primary: #2c3e50;
+    --text-primary: #00a860;
     --text-secondary: #495057;
     --text-muted: #7f8c8d;
     --text-light: #6c757d;
     
     --bg-primary: #ffffff;
-    --bg-secondary: #f8f9fa;
+    --bg-secondary: #eef2f6;
     --bg-light: #f5f7fa;
     
     --border-color: #e9ecef;
@@ -31,7 +29,7 @@
     --border-dark: #ced4da;
     
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-primary: linear-gradient(135deg, #00a860 0%, #764ba2 100%);
     --gradient-overlay: rgba(0, 0, 0, 0.5);
     
     /* Spacing */
@@ -63,7 +61,7 @@
     --shadow-primary-lg: 0 6px 20px var(--primary-shadow);
     
     /* Typography */
-    --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --font-family: Open Sauce One, 'Nunito Sans', -apple-system, sans-serif;
     --font-size-xs: 12px;
     --font-size-sm: 13px;
     --font-size-base: 14px;
@@ -79,9 +77,6 @@
     --transition-slow: 0.5s;
 }
 
-/* ========================================
-   RESET & BASE ELEMENTS
-   ======================================== */
 
 * {
     margin: 0;
@@ -98,12 +93,8 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* ========================================
-   UTILITY CLASSES
-   ======================================== */
-
 /* Text Utilities */
-.text-primary { color: var(--primary-color); }
+.text-primary { color: var(--text-primary); }
 .text-success { color: var(--success-color); }
 .text-danger { color: var(--danger-color); }
 .text-warning { color: var(--warning-color); }
@@ -155,9 +146,6 @@ body {
 .pb-2 { padding-bottom: var(--spacing-md); }
 .pb-3 { padding-bottom: var(--spacing-lg); }
 
-/* ========================================
-   COMMON COMPONENTS
-   ======================================== */
 
 /* Buttons */
 .btn {
@@ -303,7 +291,6 @@ select.form-control {
     cursor: pointer;
 }
 
-/* Badges */
 .badge {
     display: inline-block;
     padding: var(--spacing-xs) var(--spacing-md);
@@ -337,7 +324,6 @@ select.form-control {
     color: #0c5460;
 }
 
-/* Modal */
 .modal {
     display: none;
     position: fixed;
@@ -425,7 +411,6 @@ select.form-control {
     border-top: 2px solid var(--border-color);
 }
 
-/* Loading Overlay */
 .loading-overlay {
     display: none;
     position: fixed;
@@ -648,7 +633,7 @@ tbody tr:hover {
     max-width: 400px;
     margin: 15px auto 0;
     padding: 12px 20px;
-    background: #667eea;
+    background: #00a860;
     color: white;
     border: none;
     border-radius: 8px;
@@ -707,7 +692,7 @@ tbody tr:hover {
 .form-group textarea:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: #00a860;
     box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 

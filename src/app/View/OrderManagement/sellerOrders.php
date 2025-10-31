@@ -11,7 +11,7 @@
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <h1>📦 Kelola Pesanan</h1>
+            <h1>Kelola Pesanan</h1>
             <p>Kelola semua pesanan yang masuk untuk toko Anda</p>
         </div>
 
@@ -22,23 +22,23 @@
                 <span class="status-count"><?= array_sum($statusCounts) ?></span>
             </a>
             <a href="/seller/orders?status=waiting_approval" class="status-tab <?= $currentStatus === 'waiting_approval' ? 'active' : '' ?>">
-                ⏳ Menunggu Persetujuan
+                Menunggu Persetujuan
                 <span class="status-count"><?= $statusCounts['waiting_approval'] ?></span>
             </a>
             <a href="/seller/orders?status=approved" class="status-tab <?= $currentStatus === 'approved' ? 'active' : '' ?>">
-                ✅ Disetujui
+                Disetujui
                 <span class="status-count"><?= $statusCounts['approved'] ?></span>
             </a>
             <a href="/seller/orders?status=on_delivery" class="status-tab <?= $currentStatus === 'on_delivery' ? 'active' : '' ?>">
-                🚚 Dalam Pengiriman
+                Dalam Pengiriman
                 <span class="status-count"><?= $statusCounts['on_delivery'] ?></span>
             </a>
             <a href="/seller/orders?status=received" class="status-tab <?= $currentStatus === 'received' ? 'active' : '' ?>">
-                📦 Diterima
+                Diterima
                 <span class="status-count"><?= $statusCounts['received'] ?></span>
             </a>
             <a href="/seller/orders?status=rejected" class="status-tab <?= $currentStatus === 'rejected' ? 'active' : '' ?>">
-                ❌ Ditolak
+                Ditolak
                 <span class="status-count"><?= $statusCounts['rejected'] ?></span>
             </a>
         </div>
@@ -108,19 +108,19 @@
                                 <td>
                                     <div class="action-buttons">
                                         <button class="btn btn-info btn-sm" onclick="viewDetail(<?= $order['order_id'] ?>)">
-                                            👁️ Detail
+                                            Detail
                                         </button>
                                         
                                         <?php if ($order['status'] === 'waiting_approval'): ?>
                                             <button class="btn btn-success btn-sm" onclick="approveOrder(<?= $order['order_id'] ?>)">
-                                                ✅ Approve
+                                                Approve
                                             </button>
                                             <button class="btn btn-danger btn-sm" onclick="showRejectModal(<?= $order['order_id'] ?>)">
-                                                ❌ Reject
+                                                Reject
                                             </button>
                                         <?php elseif ($order['status'] === 'approved'): ?>
                                             <button class="btn btn-primary btn-sm" onclick="showDeliveryModal(<?= $order['order_id'] ?>)">
-                                                🚚 Kirim Barang
+                                                Kirim Barang
                                             </button>
                                         <?php endif; ?>
                                     </div>

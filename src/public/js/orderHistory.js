@@ -26,7 +26,7 @@ function showOrderDetail(order) {
     if (order.status === 'on_delivery' && order.delivery_time) {
         deliveryInfo = `
             <div class="detail-section">
-                <h3>📅 Informasi Pengiriman</h3>
+                <h3>Informasi Pengiriman</h3>
                 <div class="detail-row">
                     <span class="detail-label">Estimasi Tiba:</span>
                     <span class="detail-value">${formatDate(order.delivery_time)}</span>
@@ -39,7 +39,7 @@ function showOrderDetail(order) {
     if (order.status === 'rejected') {
         rejectInfo = `
             <div class="detail-section">
-                <h3>❌ Informasi Penolakan</h3>
+                <h3>Informasi Penolakan</h3>
                 <div class="detail-row">
                     <span class="detail-label">Dana Dikembalikan:</span>
                     <span class="detail-value" style="color: #28a745; font-weight: 700;">Rp ${formatRupiah(order.total_price)}</span>
@@ -54,7 +54,7 @@ function showOrderDetail(order) {
 
     const modalContent = `
         <div class="detail-section">
-            <h3>📦 Informasi Order</h3>
+            <h3>Informasi Order</h3>
             <div class="detail-row">
                 <span class="detail-label">Order ID:</span>
                 <span class="detail-value"><strong>#${order.order_id}</strong></span>
@@ -78,14 +78,14 @@ function showOrderDetail(order) {
         </div>
 
         <div class="detail-section">
-            <h3>🛍️ Produk yang Dibeli</h3>
+            <h3>Produk yang Dibeli</h3>
             <div class="order-items">
                 ${itemsHtml}
             </div>
         </div>
 
         <div class="detail-section">
-            <h3>📍 Alamat Pengiriman</h3>
+            <h3>Alamat Pengiriman</h3>
             <div class="shipping-address">
                 ${escapeHtml(order.shipping_address)}
             </div>
@@ -95,14 +95,14 @@ function showOrderDetail(order) {
         ${rejectInfo}
 
         <div class="detail-section">
-            <h3>💰 Ringkasan Pembayaran</h3>
+            <h3>Ringkasan Pembayaran</h3>
             <div class="detail-row">
                 <span class="detail-label">Total Item:</span>
                 <span class="detail-value">${order.item_count} item</span>
             </div>
             <div class="detail-row" style="border-top: 2px solid #e0e0e0; padding-top: 15px; margin-top: 10px;">
                 <span class="detail-label"><strong>TOTAL PEMBAYARAN:</strong></span>
-                <span class="detail-value" style="color: #667eea; font-size: 20px; font-weight: 700;">
+                <span class="detail-value" style="color: #00a860; font-size: 20px; font-weight: 700;">
                     Rp ${formatRupiah(order.total_price)}
                 </span>
             </div>
