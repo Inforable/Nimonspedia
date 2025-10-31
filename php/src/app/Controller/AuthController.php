@@ -4,6 +4,7 @@ namespace Controller;
 
 use Base\Controller;
 use Model\User;
+use Model\Store;
 use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
@@ -120,11 +121,16 @@ class AuthController extends Controller
                 'password' => $_POST['password'] ?? '',
                 'address' => $_POST['address'] ?? '',
                 'password_confirm' => $_POST['password_confirm'] ?? '',
-                'role' => $_POST['role'] ?? 'BUYER'
+                'role' => $_POST['role'] ?? 'BUYER',
+                'store_name' => $_POST['store_name'] ?? null,
+                'store_description' => $_POST['store_description'] ?? null
             ];
+
+            // Ambil data file
+            $fileData = $_FILES['store_logo'] ?? null;
             
             // Validasi Input
-            $this->validator->validateRegistration($userData);
+            $this->validator->validateRegistration($userData, $fileData);
 
             // Buat User Baru
             $newUser = $this->userModel->createUser($userData);

@@ -75,6 +75,32 @@ class UserValidator
             }
         }
 
+        // Validasi khusus seller
+        if (isset($data['role']) && $data['role'] === 'SELLER') {
+            // validasi nama toko
+            if (empty($data['store_name'] ?? '')) {
+                $errors['store_name'] = 'Store name is required for sellers';
+            }
+            
+            // validasi deskripsi toko
+            if (empty($data['store_description'] ?? '')) {
+                $errors['store_description'] = 'Store description is required for sellers';
+            }
+
+            // Validasi file logo toko jika ada
+            if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
+                // cek tipe file
+                $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                $fileExtension = strtolower(pathinfo($fileData['name'], PATHINFO_EXTENSION));
+
+                if (!in_array($fileExtension, $allowedExtensions)) {
+                    $errors['store_logo'] = 'Invalid store logo format. Allowed formats: ' . implode(', ', $allowedExtensions);
+                }
+            } elseif ($fileData && $fileData['error'] !== UPLOAD_ERR_NO_FILE) {
+                $errors['store_logo'] = 'Error uploading store logo. Please try again.';
+            }
+        }
+
         if (!empty($errors)) {
             throw new ValidationException('Registration validation failed', $errors);
         }
