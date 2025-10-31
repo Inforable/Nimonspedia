@@ -5,186 +5,96 @@ namespace Controller;
 use Base\Controller;
 use Model\Product;
 use Model\Category;
-use Model\Store;
+use Service\AuthService;
 use Exception;
 
 class ProductDiscoveryController extends Controller
 {
-    private $productModel;
-    private $categoryModel;
-    private $storeModel;
+    private Product $productModel;
+    private Category $categoryModel;
+    private AuthService $authService;
 
-    // constructor dengan dependency injection
-    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel) {
+    // Ctor
+    public function __construct(Product $productModel, Category $categoryModel, AuthService $authService) {
         $this->productModel = $productModel;
         $this->categoryModel = $categoryModel;
-        $this->storeModel = $storeModel;
+        $this->authService = $authService;
     }
 
-    // halaman utama - product discovery/home
+    // Home / Produk Discovery Page
     public function index() {
         try {
             // ambil semua kategori untuk filter
             $categories = $this->categoryModel->all();
             
-            // render view home
-            return $this->view('home/index', [
-                'categories' => $categories
+            // cek status login
+            $isLoggedIn = $this->authService->isLoggedIn();
+            $isBuyer = $this->authService->isBuyer();
+
+            // render view
+            return $this->view('buyer/home', [ # Home/product discovery page
+                'categories' => $categories,
+                'isLoggedIn' => $isLoggedIn,
+                'isBuyer'    => $isBuyer,
             ]);
             
         } catch (Exception $e) {
+            error_log('Error di ProductDiscoveryController@index: ' . $e->getMessage());
             return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
         }
     }
 
-    // API untuk mendapatkan produk dengan filter, search, pagination
+    // Mendapatkan daftar produk dengan filter
     public function getProducts() {
         try {
-            // ambil filter dari query string
-            $keyword = $this->input('search', '');
-            $categoryId = $this->input('category_id', '');
-            $minPrice = $this->input('min_price', '');
-            $maxPrice = $this->input('max_price', '');
-            $sortBy = $this->input('sort_by', 'created_at');
-            $sortOrder = $this->input('sort_order', 'DESC');
-            $page = max(1, (int)$this->input('page', 1));
-            $limit = max(1, min(50, (int)$this->input('limit', 12)));
-            
-            // hitung offset
-            $offset = ($page - 1) * $limit;
-            
-            // query untuk filter produk
-            $conditions = ["p.stock > 0"]; // hanya tampilkan produk yang ada stoknya
-            $bindings = [];
-            
-            // filter search keyword
-            if (!empty($keyword)) {
-                $conditions[] = "(p.product_name LIKE :keyword OR p.description LIKE :keyword)";
-                $bindings[':keyword'] = '%' . $keyword . '%';
-            }
-            
-            // filter kategori
-            if (!empty($categoryId)) {
-                $conditions[] = "EXISTS (
-                    SELECT 1 FROM category_items ci 
-                    WHERE ci.product_id = p.product_id 
-                    AND ci.category_id = :category_id
-                )";
-                $bindings[':category_id'] = $categoryId;
-            }
-            
-            // filter harga minimum
-            if (!empty($minPrice) && is_numeric($minPrice)) {
-                $conditions[] = "p.price >= :min_price";
-                $bindings[':min_price'] = (int)$minPrice;
-            }
-            
-            // filter harga maksimum
-            if (!empty($maxPrice) && is_numeric($maxPrice)) {
-                $conditions[] = "p.price <= :max_price";
-                $bindings[':max_price'] = (int)$maxPrice;
-            }
-            
-            $whereClause = implode(' AND ', $conditions);
-            
-            // query hitung total items
-            $countSql = "SELECT COUNT(*) as total 
-                         FROM products p 
-                         WHERE {$whereClause}";
-            
-            $db = $this->productModel->getConnection();
-            $countStmt = $db->prepare($countSql);
-            $countStmt->execute($bindings);
-            $totalItems = (int)$countStmt->fetch(\PDO::FETCH_ASSOC)['total'];
-            
-            // validasi sort by
-            $allowedSortBy = ['created_at', 'price', 'product_name'];
-            if (!in_array($sortBy, $allowedSortBy)) {
-                $sortBy = 'created_at';
-            }
-            
-            // validasi sort order
-            $sortOrder = strtoupper($sortOrder);
-            if (!in_array($sortOrder, ['ASC', 'DESC'])) {
-                $sortOrder = 'DESC';
-            }
-            
-            // query ambil produk
-            $sql = "SELECT 
-                        p.product_id,
-                        p.product_name,
-                        p.description,
-                        p.price,
-                        p.stock,
-                        p.main_image_path,
-                        s.store_id,
-                        s.store_name
-                    FROM products p
-                    JOIN stores s ON p.store_id = s.store_id
-                    WHERE {$whereClause}
-                    ORDER BY p.{$sortBy} {$sortOrder}
-                    LIMIT :limit OFFSET :offset";
-            
-            $stmt = $db->prepare($sql);
-            
-            // bind semua parameter
-            foreach ($bindings as $key => $value) {
-                $stmt->bindValue($key, $value);
-            }
-            $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
-            $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
-            
-            $stmt->execute();
-            $products = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            
-            // hitung total pages
-            $totalPages = ceil($totalItems / $limit);
-            
-            // response
-            return $this->success('Produk Berhasil Dimuat', [
-                'products' => $products,
-                'pagination' => [
-                    'current_page' => $page,
-                    'total_pages' => $totalPages,
-                    'total_items' => $totalItems,
-                    'items_per_page' => $limit,
-                    'has_next' => $page < $totalPages,
-                    'has_prev' => $page > 1
-                ]
-            ]);
-            
+            $filters = [
+                'search'        => $_GET['search'] ?? null,
+                'category_id'   => $_GET['category_id'] ?? null,
+                'min_price'     => $_GET['min_price'] ?? null,
+                'max_price'     => $_GET['max_price'] ?? null,
+                'sort_by'       => $_GET['sort_by'] ?? 'newest',
+                'sort_order'    => $_GET['sort_order'] ?? 'desc',
+                'page'          => (int)($_GET['page'] ?? 1),
+                'limit'         => (int)($_GET['limit'] ?? 10)
+            ];
+
+            $result = $this->productModel->getProductsForDiscovery($filters);
+
+            return $this->success('Daftar produk berhasil dimuat', $result);
         } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            error_log('Error di ProductDiscoveryController@getProducts: ' . $e->getMessage());
+            return $this->error('Terjadi Kesalahan saat memuat produk: ' . $e->getMessage(), 500);
         }
     }
 
-    // halaman detail produk
+    // Halaman detail produk
     public function showProduct() {
         try {
-            $productId = $this->input('id');
-            
+            // ambil product_id
+            $productId = $_GET['product_id'] ?? null;
+
             if (!$productId) {
-                return $this->error('Product ID Tidak Valid', 400);
+                return $this->error('ID produk tidak valid', 400);
             }
-            
-            // ambil data produk dengan kategorinya
-            $product = $this->productModel->getProductWithCategories($productId);
-            
+
+            // ambil detail produk
+            $product = $this->productModel->getProductWithStore($productId);
+
             if (!$product) {
-                return $this->error('Produk Tidak Ditemukan', 404);
+                return $this->error('Produk tidak ditemukan', 404);
             }
-            
-            // ambil data toko
-            $store = $this->storeModel->find($product['store_id']);
-            
-            // render view detail produk
+
+            // cek status login
+            $isLoggedIn = $this->authService->isLoggedIn();
+
+            // render view
             return $this->view('product/detail', [
                 'product' => $product,
-                'store' => $store
+                'isLoggedIn' => $isLoggedIn
             ]);
-            
         } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            error_log('Error di ProductDiscoveryController@showProduct: ' . $e->getMessage());
+            return $this->error('Terjadi Kesalahan saat memuat detail produk: ' . $e->getMessage(), 500);
         }
     }
 
