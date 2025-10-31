@@ -2,15 +2,9 @@
 
 namespace Core;
 
-use Core\Container; // Impor Container
-use Exception;      // Impor Exception bawaan
+use Core\Container;
+use Exception;
 
-/**
- * Class Router
- * Menggunakan Dependency Injection (DI) murni (bukan Singleton).
- * Menggunakan pencarian rute yang efisien (O(1) untuk rute statis).
- * Mengikuti prinsip DRY (Don't Repeat Yourself).
- */
 class Router
 {
     private $routes = [
@@ -21,55 +15,46 @@ class Router
         'DELETE' => []
     ];
     private $container;
-    private $lastRoute; // Untuk method chaining middleware
+    private $lastRoute;
 
-    /**
-     * Constructor (PUBLIC)
-     * Menerima DI Container agar bisa membuat Controller & Middleware.
-     */
+    // Ctor
     public function __construct(Container $container) {
         $this->container = $container;
     }
 
-    // --- Pendaftaran Rute (Best Practice: DRY) ---
+    public function get($uri, $handler) {
+        return $this->addRoute('GET', $uri, $handler);
+    }
 
-    /**
-     * Method private untuk MENYENTRALKAN logika pendaftaran rute.
-     * Menyimpan rute dalam array yang di-key berdasarkan URI untuk pencarian O(1).
-     */
+    public function post($uri, $handler) {
+        return $this->addRoute('POST', $uri, $handler);
+    }
+
+    public function put($uri, $handler) {
+        return $this->addRoute('PUT', $uri, $handler);
+    }
+
+    public function patch($uri, $handler) {
+        return $this->addRoute('PATCH', $uri, $handler);
+    }
+
+    public function delete($uri, $handler) {
+        return $this->addRoute('DELETE', $uri, $handler);
+    }
+
     private function addRoute($method, $uri, $handler) {
-        $uri = $this->normalizePath($uri); // Normalisasi path
+        $uri = $this->normalizePath($uri);
         
         $this->routes[$method][$uri] = [
             'handler' => $handler,
             'middlewares' => []
         ];
         
-        // Simpan referensi rute terakhir untuk ->middleware() chaining
         $this->lastRoute = &$this->routes[$method][$uri]; 
         return $this;
     }
 
-    // Method publik sekarang bersih dan hanya mendelegasikan (DRY)
-    public function get($uri, $handler) {
-        return $this->addRoute('GET', $uri, $handler);
-    }
-    public function post($uri, $handler) {
-        return $this->addRoute('POST', $uri, $handler);
-    }
-    public function put($uri, $handler) {
-        return $this->addRoute('PUT', $uri, $handler);
-    }
-    public function patch($uri, $handler) {
-        return $this->addRoute('PATCH', $uri, $handler);
-    }
-    public function delete($uri, $handler) {
-        return $this->addRoute('DELETE', $uri, $handler);
-    }
-
-    /**
-     * Menambahkan middleware ke rute terakhir (Best Practice: Chaining)
-     */
+    // Menambahkan middleware to last route
     public function middleware($middlewares) {
         if (!is_array($middlewares)) {
             $middlewares = [$middlewares];
@@ -78,44 +63,35 @@ class Router
         return $this;
     }
 
-    // --- Logika Dispatch (Best Practice: Efisien) ---
-
+    // Handle request (dispatch)
     public function dispatch() {
         $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         $requestUri = $this->getRequestPath();
 
-        // 1. Cari rute yang cocok (menggunakan method findRoute yang efisien)
         $routeData = $this->findRoute($requestMethod, $requestUri);
 
         if ($routeData) {
-            $route = $routeData['route']; // Array (handler, middlewares)
-            $params = $routeData['params']; // Parameter (misal: {id})
+            $route = $routeData['route']; 
+            $params = $routeData['params'];
 
-            $_GET = array_merge($_GET, $params); // Tambahkan parameter URL ke $_GET
+            $_GET = array_merge($_GET, $params);
 
-            // 2. Siapkan middleware pipeline
             $pipeline = $this->runMiddlewares($route['middlewares'], $route['handler']);
             
-            // 3. Jalankan pipeline
-            $pipelineResult = $pipeline(); // <-- Ini sekarang memanggil $next()
+            $pipelineResult = $pipeline();
 
             if ($pipelineResult === false) {
-                 return; // Middleware menghentikan request
+                 return;
             }
             
-            // 4. Jalankan handler (Controller)
-            $this->handleRequest($route['handler']);
+            $this->handleRequest($route['handler'], $params);
             return;
         }
 
         $this->handleNotFound();
     }
 
-    /**
-     * Method findRoute yang EFISIEN (O(1) dulu, baru O(n))
-     */
     private function findRoute($requestMethod, $requestUri) {
-        // 1. Coba pencarian RUTE STATIS (Sangat Cepat O(1))
         if (isset($this->routes[$requestMethod][$requestUri])) {
             return [
                 'route' => $this->routes[$requestMethod][$requestUri],
@@ -123,74 +99,58 @@ class Router
             ];
         }
 
-        // 2. Jika statis gagal, baru coba RUTE DINAMIS (Regex)
         foreach ($this->routes[$requestMethod] as $uri => $route) {
-            // Hanya jalankan regex jika URI mengandung '{'
             if (strpos($uri, '{') !== false) {
                 $pattern = $this->convertUriToRegex($uri);
                 
                 if (preg_match($pattern, $requestUri, $matches)) {
                     array_shift($matches); 
-                    // Ambil key bernama dari regex
                     $namedParams = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
                     return [
                         'route' => $route,
-                        'params' => $namedParams // Hanya kembalikan parameter bernama
+                        'params' => $namedParams
                     ];
                 }
             }
         }
 
-        // 3. Tidak ditemukan
         return null;
     }
 
-    // --- Helper Methods ---
-
-    // konversi URI pattern ke regex (sudah benar)
+    // Konversi URI dengan parameter menjadi regex
     private function convertUriToRegex($uri) {
         $uri = trim($uri, '/');
-        // ubah {param} menjadi named capture group (?<param>[^/]+)
         $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $uri);
         return '#^' . $pattern . '$#';
     }
 
-    // dapatkan request path (sudah benar)
     private function getRequestPath() {
         $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
         return $this->normalizePath($path);
     }
 
-    // normalisasi path (FIXED: mengembalikan '/' untuk root)
     private function normalizePath($path) {
         $path = trim($path, '/');
-        return $path === '' ? '/' : $path; // <-- Diperbaiki
+        return $path === '' ? '/' : $path;
     }
 
-    // jalankan middlewares
+    // Execure middleware
     private function runMiddlewares($middlewares, $handler) {
-        // $coreLogic (Handler) adalah tujuan akhir
         $coreLogic = function() use ($handler) {
-            return true; // Memberitahu pipeline untuk melanjutkan ke handler
+            return true;
         };
 
-        // Buat pipeline berlapis (onion model)
         $next = $coreLogic;
         foreach (array_reverse($middlewares) as $middleware) {
             $next = $this->createMiddlewareLayer($middleware, $next);
         }
 
-        // --- KOREKSI KRITIS ---
-        // KEMBALIKAN FUNGSI PIPELINE-NYA ($next), JANGAN JALANKAN ($next())
         return $next;
     }
 
-    // buat layer middleware (sudah benar)
+    // Create middleware layer
     private function createMiddlewareLayer($middlewareName, $next) {
         return function() use ($middlewareName, $next) {
-            // (Logika parsing middleware, get dari container, dan pemanggilan)
-            // ... (Kode ini sudah benar) ...
-            
             $parts = explode(':', $middlewareName);
             $middlewareKey = $parts[0];
             $params = array_slice($parts, 1);
@@ -222,17 +182,16 @@ class Router
         };
     }
 
-    // handle request (sudah benar)
-    private function handleRequest($handler) {
+    // Handle request 
+    private function handleRequest($handler, $params) {
         if (is_callable($handler)) {
-            call_user_func($handler);
+            call_user_func($handler, $params);
             return;
         }
 
         if (is_string($handler)) {
             list($controllerName, $method) = explode('@', $handler);
             
-            // Tambahkan namespace Controller\ jika belum ada
             if (strpos($controllerName, '\\') === false) {
                 $controllerName = 'Controller\\' . $controllerName;
             }
@@ -248,14 +207,14 @@ class Router
             if (!method_exists($controller, $method)) {
                 throw new Exception("Method {$method} tidak ditemukan di {$controllerName}");
             }
-            
-            call_user_func([$controller, $method]);
+
+            call_user_func([$controller, $method], $params);
             return;
         }
         throw new Exception('Handler tidak valid: ' . print_r($handler, true));
     }
 
-    // handle 404 (sudah benar)
+    // handle 404
     private function handleNotFound() {
         http_response_code(404);
         echo "<h1>404 Not Found</h1>";
