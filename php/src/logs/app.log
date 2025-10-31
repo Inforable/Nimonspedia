@@ -1,0 +1,4 @@
+[2025-10-31 07:37:44] [ERROR]: Login failed {"email":"hasri.fayadh@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-10-31 07:38:00] [ERROR]: Login failed {"email":"Sheza@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-10-31 07:48:05] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-10-31 10:22:18] [ERROR]: Registration failed {"email":"farrel@gmail.com","name":"Farrel","error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"user_id\" of relation \"stores\" violates not-null constraint\nDETAIL:  Failing row contains (2, null, Tole, Toko Kopi, file_69048dda5abf8_1761906138.png, 0, 2025-10-31 10:22:18.706211, 2025-10-31 10:22:18.706211).","ip":"172.20.0.1"}

@@ -1,67 +1,47 @@
 <?php
-// ============================================
-// File ini berisi routes untuk authentication:
-// - Login
-// - Register  
-// - Logout
-// - Profile
-// - Dashboard redirect
-// =============================================
 
-// ============================================
-// GUEST ROUTES (belum login)
-// ============================================
-
-// halaman login form
+// Login Form
 $router->get('/login', 'AuthController@loginForm')
        ->middleware('guest');
 
-// submit login form
-// NOTE: tidak pakai middleware 'guest' untuk menghindari redirect loop
-// karena session baru di-set setelah validasi berhasil
+// Submit Login Form
 $router->post('/login', 'AuthController@login')
-       ->middleware('csrf');
+       ->middleware(['guest', 'csrf']);
 
-// halaman register form
+// Register Form
 $router->get('/register', 'AuthController@registerForm')
        ->middleware('guest');
 
-// submit register form
+// Submit Register Form
 $router->post('/register', 'AuthController@register')
-       ->middleware('csrf');
+       ->middleware(['guest', 'csrf']);
 
-// ============================================
-// AUTHENTICATED ROUTES (sudah login)
-// ============================================
-
-// logout
+// Logout 
 $router->post('/logout', 'AuthController@logout')
        ->middleware(['auth', 'csrf']);
 
-// entry point setelah login - redirect berdasarkan role
+// Home Page (Untuk Buyer/Guest ke home(product discovery), untuk Seller ke dashboard)
 $router->get('/dashboard', 'AuthController@dashboard')
        ->middleware('auth');
 
 // Profile Page
-$router->get('/profile', 'AuthController@profile')->middleware('auth');
+$router->get('/profile', 'AuthController@profile')
+       ->middleware('auth');
 
-// Update Profile
-$router->post('/profile/update', 'AuthController@updateProfile')->middleware(['auth', 'csrf']);
+// Submit Profile Update
+$router->post('/profile/update', 'AuthController@updateProfile')
+       ->middleware(['auth', 'csrf']);
 
 // Change Password Page
-$router->get('/profile/password', 'AuthController@passwordForm')->middleware('auth');
+$router->get('/profile/password', 'AuthController@passwordForm')
+       ->middleware('auth');
 
-// Change Password
-$router->post('/profile/change-password', 'AuthController@changePassword')->middleware(['auth', 'csrf']);
+// Submit Change Password
+$router->post('/profile/change-password', 'AuthController@changePassword')
+       ->middleware(['auth', 'csrf']);
 
-// API untuk mendapatkan CSRF token
-$router->get('/api/csrf-token', 'AuthController@getCsrfToken');
-
-// clear session untuk debugging
-// TODO: hapus di production
-$router->get('/clear-session', 'AuthController@clearSession');
-
-<?php
+// Home / Product Discovery Page
+$router->get('/', 'ProductDiscoveryController@index');
 
 // =================================================================
 // ROUTES UNTUK SELLER & PUBLIC (BAGIAN DANEN)
@@ -78,9 +58,6 @@ $router->get('/clear-session', 'AuthController@clearSession');
 // ============================================
 // PUBLIC API ROUTES
 // ============================================
-
-// api untuk mendapatkan csrf token
-$router->get('/api/csrf-token', 'AuthController@getCsrfToken');
 
 // ============================================
 // SELLER ROUTES (khusus seller yang sudah login)
@@ -165,3 +142,80 @@ $router->get('/product', 'ProductDiscoveryController@detail');
 
 // halaman detail store / toko
 $router->get('/store', 'ProductDiscoveryController@storeDetail');
+
+# Helper 
+// API untuk mendapatkan CSRF token
+$router->get('/api/csrf-token', 'AuthController@getCsrfToken');
+
+// clear session untuk debugging
+// TODO: hapus di production
+$router->get('/clear-session', 'AuthController@clearSession');
+
+<?php
+
+// Product Discovery
+$router->get('/', function() {
+    echo "<h1>Selamat Datang di Nimonspedia!</h1> Halaman Product Discovery."; // Todo buat halaman home/product discovery
+});
+
+// Login Form
+$router->get('/login', 'AuthController@loginForm')->middleware('guest');
+
+// Submit Login Form
+$router->post('/login', 'AuthController@login')->middleware(['guest', 'csrf']);
+
+// Register Form
+$router->get('/register', 'AuthController@registerForm')->middleware('guest');
+
+// Submit Register Form
+$router->post('/register', 'AuthController@register')->middleware(['guest', 'csrf']);
+
+// Logout
+$router->post('/logout', 'AuthController@logout')->middleware(['auth', 'csrf']);
+
+// Entry Point for User after Login
+$router->get('/dashboard', 'AuthController@dashboard')->middleware('auth');
+
+// Profile Page
+$router->get('/profile', 'AuthController@profile')->middleware('auth');
+
+// Seller Dashboard
+$router->get('/seller/dashboard', function() {
+    echo "<h1>Dashboard Seller</h1>";
+})->middleware(['auth', 'seller']);
+
+// Product Management Routes 
+$router->get('/seller/products', 'ProductController@index');
+$router->get('/seller/products/add', 'ProductController@addForm');
+$router->post('/seller/products/add', 'ProductController@add');
+$router->get('/seller/products/edit/{id}', 'ProductController@edit');
+$router->post('/seller/products/update/{id}', 'ProductController@update');
+$router->post('/seller/products/delete/{id}', 'ProductController@delete');
+
+// Order Management Routes for Seller 
+$router->get('/seller/orders', 'OrderController@sellerOrders');
+$router->get('/seller/orders/detail', 'OrderController@getOrderDetail');
+$router->post('/seller/orders/approve', 'OrderController@approveOrder');
+$router->post('/seller/orders/reject', 'OrderController@rejectOrder');
+$router->post('/seller/orders/set-delivery', 'OrderController@setDelivery');
+
+
+//  Cart Management Routes
+$router->get('/cart', 'CartItemController@index'); 
+$router->post('/cart/add', 'CartItemController@addToCart'); 
+$router->post('/cart/update/{id}', 'CartItemController@updateQuantity'); 
+$router->post('/cart/increase/{id}', 'CartItemController@addQuantity'); 
+$router->post('/cart/decrease/{id}', 'CartItemController@reduceQuantity'); 
+$router->post('/cart/remove/{id}', 'CartItemController@removeFromCart'); 
+$router->get('/cart/count', 'CartItemController@cartItemCount'); 
+
+// Checkout Routes
+$router->get('/checkout', 'CheckoutController@index');
+$router->post('/checkout/process', 'CheckoutController@process');
+
+// Order History Routes (Buyer)
+$router->get('/orders', 'OrderHistoryController@index');
+$router->post('/orders/confirm/{id}', 'OrderHistoryController@confirm');
+
+// Debugging
+$router->get('/clear-session', 'AuthController@clearSession');

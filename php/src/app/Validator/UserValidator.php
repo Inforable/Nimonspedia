@@ -39,7 +39,7 @@ class UserValidator
     }
 
     // Validate Registration Data
-    public function validateRegistration($data) {
+    public function validateRegistration($data, ?array $fileData) {
         $errors = [];
 
         // Required fields

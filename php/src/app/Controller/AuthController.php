@@ -8,6 +8,7 @@ use Model\Store;
 use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
+use Service\FileService;
 use Validator\UserValidator;
 use Exception\ValidationException;
 use Exception;
@@ -20,15 +21,17 @@ class AuthController extends Controller
     private CSRFService $csrfService;
     private LoggerService $logger;
     private Store $storeModel;
+    private FileService $fileService;
 
     // constructor
-    public function __construct(User $userModel, AuthService $authService, UserValidator $validator, CSRFService $csrfService, LoggerService $logger, Store $storeModel = null) {
+    public function __construct(User $userModel, AuthService $authService, UserValidator $validator, CSRFService $csrfService, LoggerService $logger, Store $storeModel = null, FileService $fileService = null) {
         $this->userModel = $userModel;
         $this->authService = $authService;
         $this->validator = $validator;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
         $this->storeModel = $storeModel;
+        $this->fileService = $fileService;
     }
     
     // Menampilkan Halaman Form Login
@@ -128,12 +131,31 @@ class AuthController extends Controller
 
             // Ambil data file
             $fileData = $_FILES['store_logo'] ?? null;
-            
+
+            // Inisialisasi logoPath
+            $logoPath = null;
+
             // Validasi Input
             $this->validator->validateRegistration($userData, $fileData);
+            
+            // Upload file jika ada
+            if ($userData['role'] === 'SELLER' && $fileData && $fileData['error'] === UPLOAD_ERR_OK) {
+                $logoPath = $this->fileService->upload($fileData, 'logos');
+            }
 
             // Buat User Baru
             $newUser = $this->userModel->createUser($userData);
+
+            // Jika seller, buat toko baru
+            if ($newUser && $newUser['role'] === 'SELLER') {
+                $this->storeModel->createStore([
+                    'user_id' => $newUser['user_id'],
+                    'store_name' => $userData['store_name'],
+                    'store_description' => $userData['store_description'],
+                    'store_logo_path' => $logoPath,
+                    'balance' => 0.00
+                ]);
+            }
             
             if ($newUser) {
                 unset($newUser['password']);

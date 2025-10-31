@@ -23,7 +23,7 @@ $container->set('Database', function() {
         // Muat konfigurasi dari file terpisah
         $config = require __DIR__ . '/../config/database.php';
         
-        $dsn = "{$config['driver']}:host={$config['host']};port={$config['port']};dbname={$config['database']};charset={$config['charset']}";
+        $dsn = "{$config['driver']}:host={$config['host']};port={$config['port']};dbname={$config['database']}";
         
         $pdo = new \PDO( // Gunakan PDO bawaan PHP
             $dsn,
@@ -56,6 +56,10 @@ $container->set('RateLimitService', function() {
 
 $container->set('LoggerService', function() {
     return new Service\LoggerService();
+});
+
+$container->set('FileService', function() {
+    return new Service\FileService();
 });
 
 // ============================================
@@ -111,7 +115,8 @@ $container->set('Controller\AuthController', function($c) {
         $c->get('UserValidator'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
-        $c->get('Store')
+        $c->get('Store'),
+        $c->get('FileService')
     );
 });
 
@@ -138,7 +143,7 @@ $container->set('Controller\ProductDiscoveryController', function($c) {
     return new Controller\ProductDiscoveryController(
         $c->get('Product'),
         $c->get('Category'),
-        $c->get('Store')
+        $c->get('AuthService')
     );
 });
 

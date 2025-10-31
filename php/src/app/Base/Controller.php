@@ -2,6 +2,8 @@
 
 namespace Base;
 
+use Exception;
+
 class Controller
 {
     protected $data = [];
