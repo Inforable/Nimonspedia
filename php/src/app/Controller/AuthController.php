@@ -18,14 +18,16 @@ class AuthController extends Controller
     private UserValidator $validator;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private Store $storeModel;
 
-    // Ctor
-    public function __construct(User $userModel, AuthService $authService, UserValidator $validator, CSRFService $csrfService, LoggerService $logger) {
+    // constructor
+    public function __construct(User $userModel, AuthService $authService, UserValidator $validator, CSRFService $csrfService, LoggerService $logger, Store $storeModel = null) {
         $this->userModel = $userModel;
         $this->authService = $authService;
         $this->validator = $validator;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->storeModel = $storeModel;
     }
     
     // Menampilkan Halaman Form Login
@@ -155,6 +157,19 @@ class AuthController extends Controller
             ]);
             $this->authService->setFlashMessage('error', 'Registration failed. Please try again.');
             $this->redirect('/register');
+        }
+    }
+
+    // api untuk mendapatkan csrf token
+    public function getCsrfToken() {
+        try {
+            $token = $this->csrfService->getToken();
+            
+            return $this->success('csrf token berhasil diambil', [
+                'token' => $token
+            ]);
+        } catch (Exception $e) {
+            return $this->error('gagal mengambil csrf token: ' . $e->getMessage(), 500);
         }
     }
 
