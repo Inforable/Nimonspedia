@@ -3,211 +3,122 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\Order;
-use Model\OrderItem;
-use Model\Product;
 use Model\User;
-use Model\CartItem;
 use Service\AuthService;
+use Service\CartService;
 use Service\CSRFService;
 use Service\LoggerService;
-use PDO;
+use Service\OrderService;
 use Exception;
+use PDOException;
 
 class CheckoutController extends Controller
 {
-    private $orderModel;
-    private $orderItemModel;
-    private $productModel;
-    private $userModel;
-    private $cartItemModel;
-    private $authService;
-    private $csrfService;
-    private $logger;
-    private $db;
+    private User $userModel;
+    private AuthService $authService;
+    private OrderService $orderService;
+    private CartService $cartService;
+    private CSRFService $csrfService;
+    private LoggerService $logger;
 
-    public function __construct(
-        Order $orderModel,
-        OrderItem $orderItemModel,
-        Product $productModel,
-        User $userModel,
-        CartItem $cartItemModel,
-        AuthService $authService,
-        CSRFService $csrfService,
-        LoggerService $logger
-    ) {
-        $this->orderModel = $orderModel;
-        $this->orderItemModel = $orderItemModel;
-        $this->productModel = $productModel;
+    // Ctor
+    public function __construct(User $userModel, AuthService $authService, OrderService $orderService, CartService $cartService, CSRFService $csrfService, LoggerService $logger) {
         $this->userModel = $userModel;
-        $this->cartItemModel = $cartItemModel;
         $this->authService = $authService;
+        $this->orderService = $orderService;
+        $this->cartService = $cartService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
-        
-        $this->db = $this->orderModel->getConnection();
     }
 
     public function index() {
-        // For testing: hardcoded buyer_id = 1
-        $buyerId = 1;
-        $user = $this->userModel->find($buyerId);
+        $buyerId = $this->authService->getCurrentUserId();
 
         try {
-            // Get cart items grouped by store
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-            
-            if (empty($cartSummary['stores'])) {
-                header('Location: /cart');
-                exit;
+            $cartSummary = $this->cartService->getCartSummary($buyerId);
+            $buyer = $this->userModel->find($buyerId);
+
+            if ($cartSummary['is_empty']) {
+                $this->authService->setFlashMessage('error', 'Keranjang belanja kosong.');
+                return $this->redirect('/cart');
             }
 
-            $this->view('Checkout/page', [
+            $grandTotal = $cartSummary['grand_total'];
+            $currentBalance = $buyer['balance'];
+            $newBalance = $currentBalance - $grandTotal;
+
+            return $this->view('buyer/checkout-page', [
+                'cartSummary' => $cartSummary,
+                'buyer' => $buyer,
+                'user' => $buyer,
                 'stores' => $cartSummary['stores'],
                 'storeCount' => $cartSummary['store_count'],
-                'totalItems' => $cartSummary['total_items'],
-                'totalPrice' => $cartSummary['total_price'],
-                'user' => $user,
+                'totalItems' => $cartSummary['total_items_quantity'],
+                'totalPrice' => $cartSummary['grand_total'],
+                'currentBalance' => $currentBalance,
+                'newBalance' => $newBalance,
+                'isBalanceSufficient' => $newBalance >= 0,
                 '_token' => $this->csrfService->getToken()
             ]);
 
         } catch (Exception $e) {
-            $this->logger->logError('Failed to load checkout page', [
-                'buyer_id' => $buyerId,
-                'error' => $e->getMessage()
-            ]);
-            http_response_code(500);
-            echo "Error: " . $e->getMessage();
+            $this->logger->logError('Error loading checkout page', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
+            $this->authService->setFlashMessage('error', 'Terjadi kesalahan saat memuat halaman checkout.');
+            return $this->redirect('/cart');
         }
     }
 
+    // Memproses transaksi
     public function process() {
-        header('Content-Type: application/json');
+        $buyerId = $this->authService->getCurrentUserId();
         
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-            return;
-        }
-
-        $buyerId = 1; // For testing: hardcoded buyer_id = 1
-        $deliveryAddress = $_POST['delivery_address'] ?? null;
-
-        if (!$deliveryAddress || trim($deliveryAddress) === '') {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Delivery address required']);
-            return;
-        }
+        $shippingAddress = $_POST['shipping_address'] ?? '';
+        $confirmedTotalPrice = (int)($_POST['grand_total_confirmation'] ?? 0); 
+        $buyer = $this->userModel->find($buyerId);
 
         try {
-            $this->db->beginTransaction();
+            $cartSummary = $this->cartService->getCartSummary($buyerId);
+            $grandTotal = $cartSummary['grand_total'];
 
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
+            // validasi data checkout
+            if ($grandTotal === 0) throw new Exception('Keranjang kosong.');
+            if ($confirmedTotalPrice != $grandTotal) throw new Exception('Total harga tidak cocok. Silakan ulangi checkout.', 400); 
+            if ($buyer['balance'] < $grandTotal) {
+                 throw new Exception('Saldo tidak mencukupi. Silakan top up.', 400);
+            }
+            if (!$shippingAddress) {
+                 throw new Exception('Alamat pengiriman wajib diisi.', 400);
+            }
             
-            if (empty($cartSummary['stores'])) {
-                throw new Exception('Cart is empty');
-            }
-
-            $buyer = $this->userModel->find($buyerId);
+            // proses transaksi
+            $this->userModel->beginTransaction();
             
-            if (!$buyer) {
-                throw new Exception('Buyer not found');
-            }
+            // proses pengurangan saldo buyer
+            $this->userModel->deductBalanceAtomic($buyerId, $grandTotal); 
 
-            $totalPrice = $cartSummary['total_price'];
+            // proses pembuatan order & pengurangan stok produk
+            $this->orderService->processCheckoutTransaction($buyerId, $cartSummary, $shippingAddress);
+
+            // bersihkan cart
+            $this->cartService->clearCart($buyerId);
             
-            if ($buyer['balance'] < $totalPrice) {
-                throw new Exception('Insufficient balance. Your balance: Rp ' . number_format($buyer['balance'], 0, ',', '.') . ', Total: Rp ' . number_format($totalPrice, 0, ',', '.'));
-            }
-            foreach ($cartSummary['stores'] as $store) {
-                foreach ($store['items'] as $item) {
-                    $product = $this->productModel->find($item['product_id']);
-                    
-                    if (!$product) {
-                        throw new Exception("Product '{$item['product_name']}' not found");
-                    }
-
-                    // Check if product is soft deleted
-                    if ($product['deleted_at'] !== null) {
-                        throw new Exception("Product '{$item['product_name']}' is no longer available");
-                    }
-                    
-                    // Check stock
-                    if ($product['stock'] < $item['quantity']) {
-                        throw new Exception("Insufficient stock for '{$item['product_name']}'. Available: {$product['stock']}, Requested: {$item['quantity']}");
-                    }
-                }
-            }
-
-            $createdOrders = [];
+            // commit transaksi
+            $this->userModel->commit(); 
             
-            foreach ($cartSummary['stores'] as $store) {
-                $storeId = $store['store_id'];
-                $storeSubtotal = $store['subtotal'];
-                
-                // Create order with items
-                $orderId = $this->orderModel->createOrderWithItems(
-                    $buyerId,
-                    $storeId,
-                    $store['items'],
-                    $storeSubtotal,
-                    $deliveryAddress
-                );
-                
-                $createdOrders[] = $orderId;
-                
-                // Deduct stock for each product
-                foreach ($store['items'] as $item) {
-                    $product = $this->productModel->find($item['product_id']);
-                    $newStock = $product['stock'] - $item['quantity'];
-                    
-                    $this->productModel->update($item['product_id'], [
-                        'stock' => $newStock,
-                        'updated_at' => date('Y-m-d H:i:s')
-                    ]);
-                }
-            }
-
-            $newBuyerBalance = $buyer['balance'] - $totalPrice;
-            $this->userModel->update($buyerId, [
-                'balance' => $newBuyerBalance,
-                'updated_at' => date('Y-m-d H:i:s')
-            ]);
-
-            $cartItems = $this->cartItemModel->getByBuyerId($buyerId);
-            foreach ($cartItems as $cartItem) {
-                $this->cartItemModel->delete($cartItem['cart_item_id']);
-            }
-
-            $this->db->commit();
-
-            $this->logger->logInfo('Checkout successful', [
-                'buyer_id' => $buyerId,
-                'orders_created' => $createdOrders,
-                'total_price' => $totalPrice,
-                'new_balance' => $newBuyerBalance
-            ]);
-
-            echo json_encode([
-                'success' => true,
-                'message' => 'Checkout successful! ' . count($createdOrders) . ' order(s) created.',
-                'orders' => $createdOrders,
-                'new_balance' => $newBuyerBalance
-            ]);
-
+            $this->logger->logInfo('Checkout successful', ['buyer_id' => $buyerId, 'total_price' => $grandTotal]);
+            $this->authService->setFlashMessage('success', 'Checkout berhasil! Pesanan Anda sedang menunggu konfirmasi.');
+            
+            return $this->redirect('/orders'); 
+        } catch (\PDOException $e) {
+            $this->userModel->rollback();
+            $this->logger->logError('Checkout failed (DB)', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
+            $this->authService->setFlashMessage('error', 'Transaksi gagal. Stok atau Saldo tidak valid. Coba lagi.');
+            return $this->redirect('/cart');
+            
         } catch (Exception $e) {
-            $this->db->rollBack();
-            
-            $this->logger->logError('Checkout failed', [
-                'buyer_id' => $buyerId,
-                'error' => $e->getMessage()
-            ]);
-
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
+             $this->userModel->rollback();
+             $this->authService->setFlashMessage('error', $e->getMessage());
+             return $this->redirect('/cart');
         }
-    }   
+    }  
 }
