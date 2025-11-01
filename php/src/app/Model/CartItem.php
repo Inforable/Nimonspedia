@@ -18,6 +18,10 @@ class CartItem extends Model
         'updated_at'
     ];
 
+    public function __construct(PDO $db) {
+        parent::__construct($db);
+    }
+
     // Get Cart Items by Buyer ID
     public function getByBuyerId($buyerId) {
         return $this->where(['buyer_id' => $buyerId]);
@@ -55,5 +59,14 @@ class CartItem extends Model
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Clear semua item dalam keranjang buyer
+    public function deleteAllByBuyerId(int $buyerId) {
+        $sql = "DELETE FROM {$this->table} WHERE buyer_id = :buyer_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':buyer_id', $buyerId, PDO::PARAM_INT);
+        
+        return $stmt->execute();
     }
 }
