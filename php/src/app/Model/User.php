@@ -141,6 +141,22 @@ class User extends Model
         return $stmt->execute();
     }
 
+    // find user by store id (untuk mendapatkan seller dari store)
+    public function findByStoreId(int $storeId) {
+        $sql = "SELECT u.*
+                FROM {$this->table} u
+                JOIN stores s ON u.user_id = s.user_id
+                WHERE s.store_id = :store_id";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':store_id', $storeId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $data ?: null;
+    }
+
     // get user statistics (untuk admin atau profile)
     public function getUserStats($userId) {
         $user = $this->find($userId);
