@@ -6,6 +6,7 @@ use Base\Controller;
 use Model\Product;
 use Model\Category;
 use Service\AuthService;
+use Service\CSRFService;
 use Exception;
 
 class ProductDiscoveryController extends Controller
@@ -13,12 +14,14 @@ class ProductDiscoveryController extends Controller
     private Product $productModel;
     private Category $categoryModel;
     private AuthService $authService;
+    private CSRFService $csrfService;
 
     // Ctor
-    public function __construct(Product $productModel, Category $categoryModel, AuthService $authService) {
+    public function __construct(Product $productModel, Category $categoryModel, AuthService $authService, CSRFService $csrfService) {
         $this->productModel = $productModel;
         $this->categoryModel = $categoryModel;
         $this->authService = $authService;
+        $this->csrfService = $csrfService;
     }
 
     // Home / Produk Discovery Page
@@ -68,12 +71,12 @@ class ProductDiscoveryController extends Controller
     }
 
     // Halaman detail produk
-    public function showProduct() {
+    public function showProduct($id) {
         try {
-            // ambil product_id
-            $productId = $_GET['product_id'] ?? null;
+            // ambil product_id (now receives as direct parameter)
+            $productId = $id;
 
-            if (!$productId) {
+            if (!$productId || !is_numeric($productId)) {
                 return $this->error('ID produk tidak valid', 400);
             }
 
@@ -86,17 +89,23 @@ class ProductDiscoveryController extends Controller
 
             // cek status login
             $isLoggedIn = $this->authService->isLoggedIn();
+            $isBuyer = $this->authService->isBuyer();
+            $csrfToken = $this->csrfService->getToken();
 
             // render view
-            return $this->view('product/detail', [
+            return $this->view('buyer/product-detail', [
                 'product' => $product,
-                'isLoggedIn' => $isLoggedIn
+                'isLoggedIn' => $isLoggedIn,
+                'isBuyer' => $isBuyer,
+                'csrfToken' => $csrfToken
             ]);
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@showProduct: ' . $e->getMessage());
             return $this->error('Terjadi Kesalahan saat memuat detail produk: ' . $e->getMessage(), 500);
         }
     }
+
+    // ----------------------------------------------------------------------------------------------------------------------------
 
     // API untuk search suggestions - BONUS
     public function getSearchSuggestions() {
