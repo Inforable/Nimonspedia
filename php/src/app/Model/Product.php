@@ -165,6 +165,62 @@ class Product extends Model
         ];
     }
 
+    // Mendapatkan kategori dari produk
+    public function getProductCategories($productId) {
+        $sql = "SELECT c.category_id, c.name
+                FROM categories c
+                JOIN category_items ci ON c.category_id = ci.category_id
+                WHERE ci.product_id = :product_id
+                ORDER BY c.name ASC";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindParam(':product_id', $productId);
+        $stmt->execute();
+        
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Mendapatkan produk dengan kategorinya
+    public function getProductWithCategories($productId) {
+        $product = $this->find($productId);
+        
+        if (!$product) {
+            return null;
+        }
+        
+        $product['categories'] = $this->getProductCategories($productId);
+        
+        return $product;
+    }
+
+    // Mendapatkan produk dengan informasi store
+    public function getProductWithStore($productId) {
+        $sql = "SELECT 
+                    p.*,
+                    s.store_id,
+                    s.store_name,
+                    s.store_logo_path,
+                    s.store_description
+                FROM {$this->table} p
+                JOIN stores s ON p.store_id = s.store_id
+                WHERE p.{$this->primaryKey} = :product_id AND p.deleted_at IS NULL";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindParam(':product_id', $productId);
+        $stmt->execute();
+        
+        $product = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$product) {
+            return null;
+        }
+        
+        // get categories
+        $product['categories'] = $this->getProductCategories($productId);
+        
+        return $product;
+    }
+
     // Mendapatkan produk untuk seller dengan filter, sorting, dan pagination
     public function getProductsForSeller($storeId, $filters = []) {
         $sql = "SELECT p.* FROM {$this->table} p WHERE p.store_id = :store_id AND p.deleted_at IS NULL";
@@ -245,62 +301,6 @@ class Product extends Model
                 'total_pages' => ceil($totalItems / $limit)
             ]
         ];
-    }
-
-    // Mendapatkan kategori dari produk
-    public function getProductCategories($productId) {
-        $sql = "SELECT c.category_id, c.name
-                FROM categories c
-                JOIN category_items ci ON c.category_id = ci.category_id
-                WHERE ci.product_id = :product_id
-                ORDER BY c.name ASC";
-        
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindParam(':product_id', $productId);
-        $stmt->execute();
-        
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    // Mendapatkan produk dengan kategorinya
-    public function getProductWithCategories($productId) {
-        $product = $this->find($productId);
-        
-        if (!$product) {
-            return null;
-        }
-        
-        $product['categories'] = $this->getProductCategories($productId);
-        
-        return $product;
-    }
-
-    // Mendapatkan produk dengan informasi store
-    public function getProductWithStore($productId) {
-        $sql = "SELECT 
-                    p.*,
-                    s.store_id,
-                    s.store_name,
-                    s.store_logo_path,
-                    s.store_description
-                FROM {$this->table} p
-                JOIN stores s ON p.store_id = s.store_id
-                WHERE p.{$this->primaryKey} = :product_id AND p.deleted_at IS NULL";
-        
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindParam(':product_id', $productId);
-        $stmt->execute();
-        
-        $product = $stmt->fetch(PDO::FETCH_ASSOC);
-        
-        if (!$product) {
-            return null;
-        }
-        
-        // get categories
-        $product['categories'] = $this->getProductCategories($productId);
-        
-        return $product;
     }
 
     // Menambahkan kategori ke produk
