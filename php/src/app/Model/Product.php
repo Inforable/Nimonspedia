@@ -353,17 +353,40 @@ class Product extends Model
         return $stmt->execute();
     }
 
-    // Mengupdate stok produk
-    public function updateStock($productId, $quantity) {
-        $sql = "UPDATE {$this->table}
-                SET stock = stock + :quantity
-                WHERE {$this->primaryKey} = :product_id";
-                
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(':quantity', $quantity, PDO::PARAM_INT);
-        $stmt->bindValue(':product_id', $productId, PDO::PARAM_INT);
-        
-        return $stmt->execute();
+    // Update stok produk
+    public function updateStock(int $productId, int $quantity) {
+        if ($quantity < 0) {
+            $amountAbs = abs($quantity);
+            
+            $sql = "UPDATE {$this->table}
+                    SET stock = stock + :quantity
+                    WHERE {$this->primaryKey} = :product_id AND stock >= :amount_abs";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->bindValue(':amount_abs', $amountAbs, PDO::PARAM_INT);
+            $stmt->bindValue(':quantity', $quantity, PDO::PARAM_INT);
+            $stmt->bindValue(':product_id', $productId, PDO::PARAM_INT);
+
+            $stmt->execute();
+            
+            // Jika rowCount = 0, berarti stok tidak cukup (atau id invalid)
+            if ($stmt->rowCount() === 0) {
+                throw new Exception("Stok tidak mencukupi untuk memproses produk ID {$productId}.");
+            }
+            
+            return true;
+            
+        } else {
+            $sql = "UPDATE {$this->table}
+                    SET stock = stock + :quantity
+                    WHERE {$this->primaryKey} = :product_id";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->bindValue(':quantity', $quantity, PDO::PARAM_INT);
+            $stmt->bindValue(':product_id', $productId, PDO::PARAM_INT);
+            
+            return $stmt->execute();
+        }
     }
 
     // Soft delete produk
