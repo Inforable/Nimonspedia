@@ -30,6 +30,39 @@ class Order extends Model
     const STATUS_ON_DELIVERY = 'on_delivery';
     const STATUS_RECEIVED = 'received';
 
+    // Ctor
+    public function __construct(PDO $db) {
+        parent::__construct($db);
+    }
+
+    // Create order
+    public function createOrderItems(int $orderId, array $items) {
+        if (empty($items)) {
+            return true;
+        }
+
+        $sql = "INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtotal) 
+                VALUES (:order_id, :product_id, :quantity, :price_at_order, :subtotal)";
+        
+        $stmt = $this->db->prepare($sql);
+        
+        foreach ($items as $item) {
+            $executed = $stmt->execute([
+                ':order_id' => $orderId,
+                ':product_id' => $item['product_id'],
+                ':quantity' => $item['quantity'],
+                ':price_at_order' => $item['price'],
+                ':subtotal' => $item['item_subtotal'] 
+            ]);
+            
+            if (!$executed) {
+                throw new Exception("Gagal memasukkan order item untuk produk ID: {$item['product_id']}");
+            }
+        }
+        
+        return true;
+    }
+
     // get pending orders count untuk seller
     public function getPendingOrdersCount($storeId) {
         $sql = "SELECT COUNT(*) as total 

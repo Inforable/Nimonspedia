@@ -18,6 +18,10 @@ class OrderItem extends Model
         'subtotal'
     ];
 
+    public function __construct(PDO $db) {
+        parent::__construct($db);
+    }
+
     // get items untuk order tertentu
     public function getItemsByOrderId($orderId) {
         $sql = "SELECT 
@@ -37,14 +41,13 @@ class OrderItem extends Model
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // create order item dengan auto calculate subtotal
-    public function createOrderItem($data) {
-        // auto calculate subtotal
-        if (isset($data['quantity']) && isset($data['price_at_order'])) {
-            $data['subtotal'] = $data['quantity'] * $data['price_at_order'];
-        }
+    // delete all items dalam order (untuk cancel order)
+    public function deleteByOrderId($orderId) {
+        $sql = "DELETE FROM {$this->table} WHERE order_id = :order_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindParam(':order_id', $orderId);
         
-        return $this->create($data);
+        return $stmt->execute();
     }
 
     // get total items dalam order
@@ -73,15 +76,6 @@ class OrderItem extends Model
         
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return $result['total'] ?? 0;
-    }
-
-    // delete all items dalam order (untuk cancel order)
-    public function deleteByOrderId($orderId) {
-        $sql = "DELETE FROM {$this->table} WHERE order_id = :order_id";
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindParam(':order_id', $orderId);
-        
-        return $stmt->execute();
     }
 
     // get popular products berdasarkan order items
