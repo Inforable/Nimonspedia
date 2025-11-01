@@ -43,14 +43,19 @@ class Router
     }
 
     private function addRoute($method, $uri, $handler) {
-        $uri = $this->normalizePath($uri);
+        // Special handling for root path
+        if ($uri === '/') {
+            $normalizedUri = '/';
+        } else {
+            $normalizedUri = $this->normalizePath($uri);
+        }
         
-        $this->routes[$method][$uri] = [
+        $this->routes[$method][$normalizedUri] = [
             'handler' => $handler,
             'middlewares' => []
         ];
         
-        $this->lastRoute = &$this->routes[$method][$uri]; 
+        $this->lastRoute = &$this->routes[$method][$normalizedUri]; 
         return $this;
     }
 
@@ -92,6 +97,15 @@ class Router
     }
 
     private function findRoute($requestMethod, $requestUri) {
+        // Handle root path specially
+        if ($requestUri === '' && isset($this->routes[$requestMethod]['/'])) {
+            return [
+                'route' => $this->routes[$requestMethod]['/'],
+                'params' => []
+            ];
+        }
+
+        // Exact match first
         if (isset($this->routes[$requestMethod][$requestUri])) {
             return [
                 'route' => $this->routes[$requestMethod][$requestUri],
@@ -99,12 +113,15 @@ class Router
             ];
         }
 
+        // Pattern matching for parameterized routes
         foreach ($this->routes[$requestMethod] as $uri => $route) {
             if (strpos($uri, '{') !== false) {
                 $pattern = $this->convertUriToRegex($uri);
                 
                 if (preg_match($pattern, $requestUri, $matches)) {
-                    array_shift($matches); 
+                    array_shift($matches); // Remove full match
+                    
+                    // Extract named parameters only
                     $namedParams = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
                     return [
                         'route' => $route,
@@ -119,6 +136,11 @@ class Router
 
     // Konversi URI dengan parameter menjadi regex
     private function convertUriToRegex($uri) {
+        // Handle root path
+        if ($uri === '/') {
+            return '#^$#';
+        }
+        
         $uri = trim($uri, '/');
         $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $uri);
         return '#^' . $pattern . '$#';
@@ -131,7 +153,7 @@ class Router
 
     private function normalizePath($path) {
         $path = trim($path, '/');
-        return $path === '' ? '/' : $path;
+        return $path === '' ? '' : $path;
     }
 
     // Execure middleware
@@ -208,7 +230,12 @@ class Router
                 throw new Exception("Method {$method} tidak ditemukan di {$controllerName}");
             }
 
-            call_user_func([$controller, $method], $params);
+            if (!empty($params)) {
+                $paramValues = array_values($params);
+                call_user_func_array([$controller, $method], $paramValues);
+            } else {
+                call_user_func([$controller, $method]);
+            }
             return;
         }
         throw new Exception('Handler tidak valid: ' . print_r($handler, true));
