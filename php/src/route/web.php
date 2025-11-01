@@ -20,10 +20,6 @@ $router->post('/register', 'AuthController@register')
 $router->post('/logout', 'AuthController@logout')
        ->middleware(['auth', 'csrf']);
 
-// Home Page (Untuk Buyer/Guest ke home(product discovery), untuk Seller ke dashboard)
-$router->get('/dashboard', 'AuthController@dashboard')
-       ->middleware('auth');
-
 // Profile Page
 $router->get('/profile', 'AuthController@profile')
        ->middleware('auth');
@@ -40,8 +36,40 @@ $router->get('/profile/password', 'AuthController@passwordForm')
 $router->post('/profile/change-password', 'AuthController@changePassword')
        ->middleware(['auth', 'csrf']);
 
+// Home Page (Untuk Buyer/Guest ke home(product discovery), untuk Seller ke dashboard)
+$router->get('/dashboard', 'AuthController@dashboard')
+       ->middleware('auth');
+
 // Home / Product Discovery Page
 $router->get('/', 'ProductDiscoveryController@index');
+
+// API for Fetching Products with Filters
+$router->get('/api/products', 'ProductDiscoveryController@getProducts');
+
+// Product Detail Page
+$router->get('/product/{id}', 'ProductDiscoveryController@showProduct');
+
+// Store Detail Page
+$router->get('/store/{id}', 'StoreController@show');
+
+// API for Get Store Product
+$router->get('/api/store/{id}/products', 'StoreController@getStoreProducts');
+
+// Cart Page
+$router->get('/cart', 'CartItemController@index')
+       ->middleware(['auth', 'buyer']);
+
+// API Add to Cart
+$router->post('/api/cart/add', 'CartItemController@addToCart')
+       ->middleware(['auth', 'buyer', 'csrf']);
+
+// API for Update Quantity in Cart
+$router->post('/api/cart/update', 'CartItemController@updateQuantity')
+       ->middleware(['auth', 'buyer', 'csrf']);
+
+// API Remove Item from Cart
+$router->post('/api/cart/remove/{id}', 'CartItemController@removeFromCart')
+       ->middleware(['auth', 'buyer', 'csrf']);
 
 // =================================================================
 // ROUTES UNTUK SELLER & PUBLIC (BAGIAN DANEN)
@@ -131,17 +159,8 @@ $router->post('/api/seller/orders/update-status', 'SellerOrderController@updateO
 // PUBLIC ROUTES (dapat diakses siapa saja)
 // ============================================
 
-// halaman home / product discovery
-$router->get('/', 'ProductDiscoveryController@index');
-
-// api untuk mendapatkan produk untuk discovery
-$router->get('/api/products', 'ProductDiscoveryController@getProducts');
-
 // halaman detail produk
 $router->get('/product', 'ProductDiscoveryController@detail');
-
-// halaman detail store / toko
-$router->get('/store', 'ProductDiscoveryController@storeDetail');
 
 # Helper 
 // API untuk mendapatkan CSRF token
@@ -150,39 +169,6 @@ $router->get('/api/csrf-token', 'AuthController@getCsrfToken');
 // clear session untuk debugging
 // TODO: hapus di production
 $router->get('/clear-session', 'AuthController@clearSession');
-
-<?php
-
-// Product Discovery
-$router->get('/', function() {
-    echo "<h1>Selamat Datang di Nimonspedia!</h1> Halaman Product Discovery."; // Todo buat halaman home/product discovery
-});
-
-// Login Form
-$router->get('/login', 'AuthController@loginForm')->middleware('guest');
-
-// Submit Login Form
-$router->post('/login', 'AuthController@login')->middleware(['guest', 'csrf']);
-
-// Register Form
-$router->get('/register', 'AuthController@registerForm')->middleware('guest');
-
-// Submit Register Form
-$router->post('/register', 'AuthController@register')->middleware(['guest', 'csrf']);
-
-// Logout
-$router->post('/logout', 'AuthController@logout')->middleware(['auth', 'csrf']);
-
-// Entry Point for User after Login
-$router->get('/dashboard', 'AuthController@dashboard')->middleware('auth');
-
-// Profile Page
-$router->get('/profile', 'AuthController@profile')->middleware('auth');
-
-// Seller Dashboard
-$router->get('/seller/dashboard', function() {
-    echo "<h1>Dashboard Seller</h1>";
-})->middleware(['auth', 'seller']);
 
 // Product Management Routes 
 $router->get('/seller/products', 'ProductController@index');
