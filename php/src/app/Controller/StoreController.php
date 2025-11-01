@@ -4,29 +4,99 @@ namespace Controller;
 
 use Base\Controller;
 use Model\Store;
-use Model\User;
-use Model\Order;
+use Model\Product;
+use Model\Category;
+// use Model\User;
+// use Model\Order;
+use Service\AuthService;
+use Service\CSRFService;
 use Exception;
 
 class StoreController extends Controller
 {
-    private $storeModel;
-    private $userModel;
-    private $orderModel;
-    private $uploadDir;
+    private Store $storeModel;
+    private Product $productModel;
+    private Category $categoryModel;
+    private AuthService $authService;
+    private CSRFService $csrfService;
 
-    // constructor dengan dependency injection
-    public function __construct(Store $storeModel, User $userModel, Order $orderModel) {
+    // Ctor
+    public function __construct(Store $storeModel, Product $productModel, Category $categoryModel, AuthService $authService, CSRFService $csrfService) {
         $this->storeModel = $storeModel;
-        $this->userModel = $userModel;
-        $this->orderModel = $orderModel;
-        $this->uploadDir = dirname(dirname(dirname(__DIR__))) . '/public/uploads/stores/';
-        
-        // buat direktori jika belum ada dengan suppress warning
-        if (!is_dir($this->uploadDir)) {
-            @mkdir($this->uploadDir, 0755, true);
+        $this->productModel = $productModel;
+        $this->categoryModel = $categoryModel;
+        $this->authService = $authService;
+        $this->csrfService = $csrfService;
+    }
+
+    // Menampilkan store detail page
+    public function show($id) {
+        try {
+            $storeId = $id;
+            if (!$storeId || !is_numeric($storeId)) {
+                return $this->error('ID Toko tidak valid', 400);
+            }
+
+            // ambil data toko
+            $store = $this->storeModel->find((int)$storeId);
+            if (!$store) {
+                return $this->error('Toko tidak ditemukan', 404);
+            }
+
+            // ambil data untuk filter
+            $categories = $this->categoryModel->all();
+
+            // ambil data status login dan token
+            $isLoggedIn = $this->authService->isLoggedIn();
+            $isBuyer = $this->authService->isBuyer();
+            $_token = $this->csrfService->getToken();
+            $currentUser = $this->authService->getCurrentUser();
+
+            // render view
+            return $this->view('buyer/store-detail', [
+                'store'         => $store,
+                'categories'    => $categories,
+                'isLoggedIn'    => $isLoggedIn,
+                'isBuyer'       => $isBuyer,
+                '_token'        => $_token,
+                'currentUser'   => $currentUser
+            ]);
+        } catch (Exception $e) {
+            error_log('Error di StoreController@show: ' . $e->getMessage());
+            return $this->error('Terjadi kesalahan saat memuat halaman toko.', 500);
         }
     }
+
+    // api untuk mengambil produk dari toko tertentu dengan filter
+    public function getStoreProducts($id) {
+        try {
+            $storeId = $id;
+            if (!$storeId || !is_numeric($storeId)) {
+                return $this->error('ID Toko tidak valid', 400);
+            }
+
+            $filters = [
+                'search'      => $_GET['search'] ?? '',
+                'category_id' => $_GET['category_id'] ?? null,
+                'min_price'   => $_GET['min_price'] ?? null,
+                'max_price'   => $_GET['max_price'] ?? null,
+                'sort_by'     => $_GET['sort_by'] ?? 'created_at',
+                'sort_order'  => $_GET['sort_order'] ?? 'DESC',
+                'page'        => (int)($_GET['page'] ?? 1),
+                'limit'       => (int)($_GET['limit'] ?? 12)
+            ];
+
+            $filters['store_id'] = (int)$storeId;
+
+            $result = $this->productModel->getProductsForDiscovery($filters);
+            return $this->success('Produk toko berhasil dimuat', $result);
+        } catch (Exception $e) {
+            error_log('Error di StoreController@getStoreProducts: ' . $e->getMessage());
+            return $this->error('Terjadi kesalahan saat memuat produk.', 500);
+        }
+    }
+
+    // ----------------------------------------------------------------------------------------------------------------------------
 
     // render halaman dashboard seller
     public function dashboard() {
@@ -198,31 +268,6 @@ class StoreController extends Controller
             }
 
             return $this->success('Toko Berhasil Diupdate');
-
-        } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
-        }
-    }
-
-    // halaman detail toko untuk public
-    public function show() {
-        try {
-            $storeId = $_GET['id'] ?? null;
-            
-            if (!$storeId) {
-                return $this->error('Store ID Tidak Valid', 400);
-            }
-
-            $store = $this->storeModel->find($storeId);
-            
-            if (!$store) {
-                return $this->error('Toko Tidak Ditemukan', 404);
-            }
-
-            // render view detail toko
-            return $this->view('store/detail', [
-                'store' => $store
-            ]);
 
         } catch (Exception $e) {
             return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
