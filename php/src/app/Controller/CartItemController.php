@@ -41,7 +41,12 @@ class CartItemController extends Controller
             
             return $this->view('buyer/cart-page', [
                 'cartSummary' => $cartSummary,
+                'cartItems' => $cartSummary['stores'],
+                'stores' => $cartSummary['stores'],
+                'storeCount' => $cartSummary['store_count'],
                 'totalItems' => $cartSummary['total_items_quantity'],
+                'totalPrice' => $cartSummary['grand_total'],
+                'isEmpty' => $cartSummary['is_empty'],
                 '_token' => $this->csrfService->generate()
             ]);
         } catch (Exception $e) {
