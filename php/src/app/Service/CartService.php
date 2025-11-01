@@ -67,7 +67,8 @@ class CartService
 
     // Menambahkan item ke keranjang
     public function addToCart(int $buyerId, int $productId, int $quantity) {
-        $existingItem = $this->cartItemModel->getSameProduct($buyerId, $productId);
+                // Cek apakah item sudah ada di keranjang
+        $existingItem = $this->cartItemModel->first(['buyer_id' => $buyerId, 'product_id' => $productId]);
         
         if ($existingItem) {
             // Update quantity
@@ -94,5 +95,10 @@ class CartService
     // Menghapus item dari keranjang
     public function removeItem(int $cartItemId) {
         return $this->cartItemModel->delete($cartItemId);
+    }
+
+    // Mengosongkan keranjang buyer
+    public function clearCart(int $buyerId) {
+        return $this->cartItemModel->deleteAllByBuyerId($buyerId);
     }
 }
