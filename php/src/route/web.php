@@ -71,6 +71,14 @@ $router->post('/api/cart/update', 'CartItemController@updateQuantity')
 $router->post('/api/cart/remove/{id}', 'CartItemController@removeFromCart')
        ->middleware(['auth', 'buyer', 'csrf']);
 
+// Checkout Page (form checkout)
+$router->get('/checkout', 'CheckoutController@index')
+       ->middleware(['auth', 'buyer']);
+
+// API Process Checkout
+$router->post('/api/checkout', 'CheckoutController@process')
+       ->middleware(['auth', 'buyer', 'csrf']);
+
 // =================================================================
 // ROUTES UNTUK SELLER & PUBLIC (BAGIAN DANEN)
 // =================================================================
@@ -166,9 +174,6 @@ $router->get('/product', 'ProductDiscoveryController@detail');
 // API untuk mendapatkan CSRF token
 $router->get('/api/csrf-token', 'AuthController@getCsrfToken');
 
-// clear session untuk debugging
-// TODO: hapus di production
-$router->get('/clear-session', 'AuthController@clearSession');
 
 // Product Management Routes 
 $router->get('/seller/products', 'ProductController@index');
@@ -195,13 +200,7 @@ $router->post('/cart/decrease/{id}', 'CartItemController@reduceQuantity');
 $router->post('/cart/remove/{id}', 'CartItemController@removeFromCart'); 
 $router->get('/cart/count', 'CartItemController@cartItemCount'); 
 
-// Checkout Routes
-$router->get('/checkout', 'CheckoutController@index');
-$router->post('/checkout/process', 'CheckoutController@process');
-
 // Order History Routes (Buyer)
 $router->get('/orders', 'OrderHistoryController@index');
 $router->post('/orders/confirm/{id}', 'OrderHistoryController@confirm');
 
-// Debugging
-$router->get('/clear-session', 'AuthController@clearSession');
