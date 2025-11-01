@@ -3,7 +3,7 @@
 $product = $product ?? null;
 $isLoggedIn = $isLoggedIn ?? false;
 $isBuyer = $isBuyer ?? false;
-$_token = $_token ?? '';
+$_token = $csrfToken ?? '';
 $currentUser = $currentUser ?? null;
 
 if (!$product) {
@@ -73,7 +73,7 @@ $imagePath = $product['main_image_path']
                     <?php if ($product['stock'] > 0): ?>
                         <form id="addToCartForm">
                             <input type="hidden" name="product_id" value="<?php echo $product['product_id']; ?>">
-                            <input type="hidden" id="csrf_token_input" value="<?php echo $_token; ?>">
+                            <input type="hidden" name="_token" id="csrf_token_input" value="<?php echo $_token; ?>">
 
                             <div class="quantity-selector">
                                 <label for="quantity">Jumlah:</label>

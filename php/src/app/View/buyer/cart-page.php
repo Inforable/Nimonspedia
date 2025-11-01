@@ -51,16 +51,7 @@
 
                         <!-- Cart Items -->
                         <?php foreach ($store['items'] as $item): ?>
-                            <?php 
-                            // DEBUG: Check if cart_item_id exists
-                            if (!isset($item['cart_item_id']) || empty($item['cart_item_id'])) {
-                                error_log("WARNING: cart_item_id is missing for product_id: " . ($item['product_id'] ?? 'unknown'));
-                                error_log("Item data: " . print_r($item, true));
-                            }
-                            ?>
-                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?? 'null' ?>" data-product-id="<?= $item['product_id'] ?? 'null' ?>">
-                                <!-- DEBUG INFO (remove in production) -->
-                                <!-- cart_item_id: <?= $item['cart_item_id'] ?? 'NULL' ?>, product_id: <?= $item['product_id'] ?? 'NULL' ?> -->
+                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?? '' ?>" data-product-id="<?= $item['product_id'] ?? '' ?>">
                                 
                                 <!-- Product Image -->
                                 <img 
