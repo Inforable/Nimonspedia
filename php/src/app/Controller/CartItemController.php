@@ -3,379 +3,150 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\CartItem;
 use Model\Product;
+use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
+use Service\CartService;
 use Exception;
 
 class CartItemController extends Controller
 {
-    private $cartItemModel;
-    private $productModel;
-    private $csrfService;
-    private $logger;
+    private AuthService $authService;
+    private CartService $cartService;
+    private Product $productModel;
+    private CSRFService $csrfService;
+    private LoggerService $logger;
 
-    public function __construct(
-        CartItem $cartItemModel,
-        Product $productModel,
-        CSRFService $csrfService,
-        LoggerService $logger
-    ) {
-        $this->cartItemModel = $cartItemModel;
+    public function __construct(AuthService $authService, CartService $cartService, Product $productModel, CSRFService $csrfService, LoggerService $logger) {
+        $this->authService = $authService;
+        $this->cartService = $cartService;
         $this->productModel = $productModel;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
     }
 
-    // Display Cart Page
-    public function index()
-    {
-        // For testing: hardcoded buyer_id = 1
-        $buyerId = 1;
+    // Menampilkan halaman keranjang belanja
+    public function index() {
+        $buyerId = $this->authService->getCurrentUserId();
 
-        try {
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-            
-            $this->view('CartManagement/cartPage', [
-                'cartItems' => $cartSummary['stores'] ?? [],
-                'storeCount' => $cartSummary['store_count'] ?? 0,
-                'totalItems' => $cartSummary['total_items'] ?? 0,
-                'totalPrice' => $cartSummary['total_price'] ?? 0,
-                '_token' => $this->csrfService->getToken()
-            ]);
-
-        } catch (Exception $e) {
-            $this->logger->logError('Failed to load cart page', [
-                'buyer_id' => $buyerId,
-                'error' => $e->getMessage()
-            ]);
-            http_response_code(500);
-            echo "Error loading cart: " . $e->getMessage();
+        if ($buyerId === null) {
+            $this->authService->setFlashMessage('error', 'Silakan login terlebih dahulu');
+            header("Location: /login");
+            exit();
         }
-    }
 
-
-    public function addToCart()
-    {
-        header('Content-Type: application/json');
-        
         try {
-            // Validate CSRF token
-            if (!$this->csrfService->validateToken($_POST['_token'] ?? '')) {
-                throw new Exception('Invalid CSRF token');
-            }
-
-            $buyerId = 1; // Hardcoded for testing
-            $productId = $_POST['product_id'] ?? null;
-            $quantity = $_POST['quantity'] ?? 1;
-
-            if (!$productId || !is_numeric($productId)) {
-                throw new Exception('Invalid product ID');
-            }
-
-            if (!is_numeric($quantity) || $quantity < 1) {
-                throw new Exception('Invalid quantity');
-            }
-
-            // Check if product exists and not soft deleted
-            $product = $this->productModel->find($productId);
-            if (!$product || $product['deleted_at']) {
-                throw new Exception('Product not found');
-            }
-
-            // Check stock availability
-            if ($product['stock'] < $quantity) {
-                throw new Exception('Insufficient stock available');
-            }
-
-            // Check if item already in cart
-            $existingItem = $this->cartItemModel->findByBuyerAndProduct($buyerId, $productId);
+            $cartSummary = $this->cartService->getCartSummary($buyerId);
             
-            if ($existingItem) {
-                $newQuantity = $existingItem['quantity'] + $quantity;
-                
-                if ($newQuantity > $product['stock']) {
-                    throw new Exception('Total quantity exceeds available stock');
-                }
-
-                $this->cartItemModel->update($existingItem['cart_item_id'], [
-                    'quantity' => $newQuantity
-                ]);
-            } else {
-                // Create new cart item
-                $this->cartItemModel->create([
-                    'buyer_id' => $buyerId,
-                    'product_id' => $productId,
-                    'quantity' => $quantity
-                ]);
-            }
-
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-
-            echo json_encode([
-                'success' => true,
-                'message' => 'Product added to cart',
-                'cartSummary' => $cartSummary
-            ]);
-
-        } catch (Exception $e) {
-            $this->logger->logError('Add to cart failed', [
-                'error' => $e->getMessage(),
-                'post_data' => $_POST
-            ]);
-
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
-        }
-    }
-
-    public function updateQuantity($id)
-    {
-        header('Content-Type: application/json');
-        
-        try {
-            // Validate CSRF token
-            if (!$this->csrfService->validateToken($_POST['_token'] ?? '')) {
-                throw new Exception('Invalid CSRF token');
-            }
-
-            $buyerId = 1; // Hardcoded for testing
-            $quantity = $_POST['quantity'] ?? null;
-
-            if (!is_numeric($quantity) || $quantity < 1) {
-                throw new Exception('Invalid quantity');
-            }
-
-            // Get cart item
-            $cartItem = $this->cartItemModel->find($id);
-            if (!$cartItem || $cartItem['buyer_id'] != $buyerId) {
-                throw new Exception('Cart item not found');
-            }
-
-            // Check product stock
-            $product = $this->productModel->find($cartItem['product_id']);
-            if (!$product || $product['deleted_at']) {
-                throw new Exception('Product not available');
-            }
-
-            if ($quantity > $product['stock']) {
-                throw new Exception('Quantity exceeds available stock');
-            }
-
-            // Update quantity
-            $this->cartItemModel->update($id, ['quantity' => $quantity]);
-
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-            $itemSubtotal = $product['price'] * $quantity;
-
-            echo json_encode([
-                'success' => true,
-                'message' => 'Quantity updated',
-                'cart_item_id' => $id,
-                'item_subtotal' => $itemSubtotal,
+            return $this->view('buyer/cart-page', [
                 'cartSummary' => $cartSummary,
-                'data' => [
-                    'total_price' => $cartSummary['total_price']
-                ]
+                'totalItems' => $cartSummary['total_items_quantity'],
+                '_token' => $this->csrfService->generate()
             ]);
-
         } catch (Exception $e) {
-            $this->logger->logError('Update quantity failed', [
-                'cart_item_id' => $id,
-                'error' => $e->getMessage()
-            ]);
-
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
+            error_log('Error di CartItemController@index: ' . $e->getMessage());
+            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
         }
     }
 
+    // Menambahkan item ke keranjang
+    public function addToCart() {
+        $buyerId = $this->authService->getCurrentUserId();
 
-    public function addQuantity($id)
-    {
-        header('Content-Type: application/json');
-        
-        try {
-            // Validate CSRF token
-            if (!$this->csrfService->validateToken($_POST['_token'] ?? '')) {
-                throw new Exception('Invalid CSRF token');
-            }
-
-            $buyerId = 1; // Hardcoded for testing
-
-            // Get cart item
-            $cartItem = $this->cartItemModel->find($id);
-            if (!$cartItem || $cartItem['buyer_id'] != $buyerId) {
-                throw new Exception('Cart item not found');
-            }
-
-            $newQuantity = $cartItem['quantity'] + 1;
-
-            // Check product stock
-            $product = $this->productModel->find($cartItem['product_id']);
-            if (!$product || $product['deleted_at']) {
-                throw new Exception('Product not available');
-            }
-
-            if ($newQuantity > $product['stock']) {
-                throw new Exception('Cannot exceed available stock');
-            }
-
-            // Update quantity
-            $this->cartItemModel->update($id, ['quantity' => $newQuantity]);
-
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-            $itemSubtotal = $product['price'] * $newQuantity;
-
-            echo json_encode([
-                'success' => true,
-                'message' => 'Quantity increased',
-                'cart_item_id' => $id,
-                'new_quantity' => $newQuantity,
-                'item_subtotal' => $itemSubtotal,
-                'cartSummary' => $cartSummary
-            ]);
-
-        } catch (Exception $e) {
-            $this->logger->logError('Add quantity failed', [
-                'cart_item_id' => $id,
-                'error' => $e->getMessage()
-            ]);
-
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
+        if ($buyerId === null) {
+            return $this->error('Silakan login terlebih dahulu', 401);
         }
-    }
 
-
-    public function reduceQuantity($id)
-    {
-        header('Content-Type: application/json');
-        
         try {
-            // Validate CSRF token
-            if (!$this->csrfService->validateToken($_POST['_token'] ?? '')) {
-                throw new Exception('Invalid CSRF token');
+            // ambil dan validasi input
+            $productId = (int)($_POST['product_id'] ?? 0);
+            $quantity = (int)($_POST['quantity'] ?? 1);
+
+            if ($productId <= 0 || $quantity <= 0) {
+                return $this->error('Data produk atau kuantitas tidak valid.', 400);
             }
-
-            $buyerId = 1; // Hardcoded for testing
-
-            // Get cart item
-            $cartItem = $this->cartItemModel->find($id);
-            if (!$cartItem || $cartItem['buyer_id'] != $buyerId) {
-                throw new Exception('Cart item not found');
-            }
-
-            $newQuantity = $cartItem['quantity'] - 1;
-
-            if ($newQuantity < 1) {
-                throw new Exception('Quantity cannot be less than 1');
-            }
-
-            // Update quantity
-            $this->cartItemModel->update($id, ['quantity' => $newQuantity]);
-
-            $product = $this->productModel->find($cartItem['product_id']);
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-            $itemSubtotal = $product['price'] * $newQuantity;
-
-            echo json_encode([
-                'success' => true,
-                'message' => 'Quantity decreased',
-                'cart_item_id' => $id,
-                'new_quantity' => $newQuantity,
-                'item_subtotal' => $itemSubtotal,
-                'cartSummary' => $cartSummary
-            ]);
-
-        } catch (Exception $e) {
-            $this->logger->logError('Reduce quantity failed', [
-                'cart_item_id' => $id,
-                'error' => $e->getMessage()
-            ]);
-
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
-        }
-    }
-
-    public function removeFromCart($id)
-    {
-        header('Content-Type: application/json');
-        
-        try {
-            $buyerId = 1; // Hardcoded for testing
-
-            // Get cart item
-            $cartItem = $this->cartItemModel->find($id);
-            if (!$cartItem || $cartItem['buyer_id'] != $buyerId) {
-                throw new Exception('Cart item not found');
-            }
-
-            // Delete cart item
-            $this->cartItemModel->delete($id);
-
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
-
-            echo json_encode([
-                'success' => true,
-                'message' => 'Item removed from cart',
-                'cartSummary' => $cartSummary
-            ]);
-
-        } catch (Exception $e) {
-            $this->logger->logError('Remove from cart failed', [
-                'cart_item_id' => $id,
-                'error' => $e->getMessage()
-            ]);
-
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
-        }
-    }
-
-    public function cartItemCount()
-    {
-        header('Content-Type: application/json');
-        
-        try {
-            $buyerId = 1; // Hardcoded for testing
             
-            $cartSummary = $this->cartItemModel->getCartSummary($buyerId);
+            // Cek stok produk
+            $product = $this->productModel->find($productId);
+            
+            if (!$product || $product['stock'] < $quantity) {
+                 return $this->error('Stok tidak mencukupi atau produk tidak ditemukan.', 400);
+            }
 
-            echo json_encode([
-                'success' => true,
-                'total_items' => $cartSummary['total_items'] ?? 0,
-                'total_price' => $cartSummary['total_price'] ?? 0
+            // tambahkan ke keranjang
+            $this->cartService->addToCart($buyerId, $productId, $quantity);
+
+            // ambil ringkasan keranjang terbaru
+            $summary = $this->cartService->getCartSummary($buyerId);
+            
+            return $this->success('Produk berhasil ditambahkan ke keranjang.', [
+                'total_items' => $summary['total_items_quantity']
             ]);
 
         } catch (Exception $e) {
-            $this->logger->logError('Get cart count failed', [
-                'error' => $e->getMessage()
+            error_log('Error di CartItemController@addToCart: ' . $e->getMessage());
+            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+        }
+    }
+
+    // Memperbarui kuantitas item di keranjang
+    public function updateQuantity($id = null) {
+        $buyerId = $this->authService->getCurrentUserId();
+
+        if ($buyerId === null) {
+            return $this->error('Silakan login terlebih dahulu', 401);
+        }
+
+        $cartItemId = (int)($id ?? $_POST['cart_item_id'] ?? 0);
+        $newQuantity = (int)($_POST['quantity'] ?? 0);
+        
+        try {
+            if ($cartItemId <= 0 || $newQuantity <= 0) {
+                throw new Exception('cart_item_id atau quantity tidak valid');
+            }
+
+            // Update quantity
+            $this->cartService->updateItemQuantity($cartItemId, $newQuantity);
+
+            // Ambil ringkasan keranjang terbaru
+            $summary = $this->cartService->getCartSummary($buyerId);
+            return $this->success('Kuantitas berhasil diperbarui', [
+                'cartSummary' => $summary
             ]);
 
-            http_response_code(500);
-            echo json_encode([
-                'success' => false,
-                'message' => $e->getMessage(),
-                'total_items' => 0
+        } catch (Exception $e) {
+            error_log('Error di CartItemController@updateQuantity: ' . $e->getMessage());
+            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+        }
+    }
+
+    // Menghapus item dari keranjang
+    public function removeFromCart($id) {
+        $buyerId = $this->authService->getCurrentUserId();
+
+        if ($buyerId === null) {
+            return $this->error('Silakan login terlebih dahulu', 401);
+        }
+
+        $cartItemId = (int)$id;
+
+        try {
+            if ($cartItemId <= 0) {
+                throw new Exception('cart_item_id tidak valid');
+            }
+
+            // Hapus item dari keranjang
+            $this->cartService->removeItem($cartItemId);
+
+            // Ambil ringkasan keranjang terbaru
+            $summary = $this->cartService->getCartSummary($buyerId);
+            return $this->success('Item berhasil dihapus dari keranjang', [
+                'cartSummary' => $summary
             ]);
+        } catch (Exception $e) {
+            error_log('Error di CartItemController@removeFromCart: ' . $e->getMessage());
+            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
         }
     }
 }
