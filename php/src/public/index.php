@@ -1,6 +1,5 @@
 <?php
 
-// enable error reporting untuk development
 // TODO: disable di production
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -15,33 +14,27 @@ require_once __DIR__ . '/../app/Core/Autoloader.php';
 // buat container untuk dependency injection
 $container = new \Core\Container();
 
-// ============================================
-// BINDING DATABASE
-// ============================================
+// Binding Database (PDO)
 $container->set('Database', function() {
     try {
-        // Muat konfigurasi dari file terpisah
         $config = require __DIR__ . '/../config/database.php';
         
         $dsn = "{$config['driver']}:host={$config['host']};port={$config['port']};dbname={$config['database']}";
         
-        $pdo = new \PDO( // Gunakan PDO bawaan PHP
+        $pdo = new \PDO(
             $dsn,
             $config['username'],
             $config['password'],
-            $config['options'] // Opsi PDO (ERRMODE_EXCEPTION, dll)
+            $config['options']
         );
         
         return $pdo;
     } catch (\PDOException $e) {
-        // Tangani error koneksi database
         throw new \Exception('Database connection failed: ' . $e->getMessage());
     }
 });
 
-// ============================================
-// BINDING SERVICES
-// ============================================
+// Binding Services
 $container->set('AuthService', function() {
     return new Service\AuthService();
 });
@@ -62,9 +55,11 @@ $container->set('FileService', function() {
     return new Service\FileService();
 });
 
-// ============================================
-// BINDING MODELS
-// ============================================
+$container->set('CartService', function($c) {
+    return new Service\CartService($c->get('CartItem'));
+});
+
+// Binding Models
 $container->set('User', function($c) {
     return new Model\User($c->get('Database'));
 });
@@ -81,20 +76,20 @@ $container->set('Category', function($c) {
     return new Model\Category($c->get('Database'));
 });
 
+$container->set('CartItem', function($c) {
+    return new Model\CartItem($c->get('Database'));
+});
+
 $container->set('Order', function($c) {
     return new Model\Order($c->get('Database'));
 });
 
-// ============================================
-// BINDING VALIDATORS
-// ============================================
+// Binding Validators
 $container->set('UserValidator', function($c) {
     return new Validator\UserValidator($c->get('User'));
 });
 
-// ============================================
-// BINDING MIDDLEWARE
-// ============================================
+// Binding Middleware
 $container->set('AuthMiddleware', function($c) {
     return new Middleware\AuthMiddleware(
         $c->get('AuthService'),
@@ -103,11 +98,7 @@ $container->set('AuthMiddleware', function($c) {
     );
 });
 
-// ============================================
-// BINDING CONTROLLERS
-// ============================================
-
-// auth controller dengan store model untuk auto-create toko
+// Binding Controllers
 $container->set('Controller\AuthController', function($c) {
     return new Controller\AuthController(
         $c->get('User'),
@@ -120,16 +111,35 @@ $container->set('Controller\AuthController', function($c) {
     );
 });
 
-// store controller
-$container->set('Controller\StoreController', function($c) {
-    return new Controller\StoreController(
-        $c->get('Store'),
-        $c->get('User'),
-        $c->get('Order')
+$container->set('Controller\ProductDiscoveryController', function($c) {
+    return new Controller\ProductDiscoveryController(
+        $c->get('Product'),
+        $c->get('Category'),
+        $c->get('AuthService'),
+        $c->get('CSRFService')
     );
 });
 
-// product controller
+$container->set('Controller\StoreController', function($c) {
+    return new \Controller\StoreController(
+        $c->get('Store'),
+        $c->get('Product'),
+        $c->get('Category'),
+        $c->get('AuthService'),
+        $c->get('CSRFService')
+    );
+});
+
+$container->set('Controller\CartItemController', function($c) {
+    return new \Controller\CartItemController(
+        $c->get('AuthService'),
+        $c->get('CartService'),
+        $c->get('Product'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
 $container->set('Controller\ProductController', function($c) {
     return new Controller\ProductController(
         $c->get('Product'),
@@ -138,16 +148,6 @@ $container->set('Controller\ProductController', function($c) {
     );
 });
 
-// product discovery controller
-$container->set('Controller\ProductDiscoveryController', function($c) {
-    return new Controller\ProductDiscoveryController(
-        $c->get('Product'),
-        $c->get('Category'),
-        $c->get('AuthService')
-    );
-});
-
-// seller order controller
 $container->set('Controller\SellerOrderController', function($c) {
     return new Controller\SellerOrderController(
         $c->get('Order'),
@@ -161,19 +161,11 @@ $container->set('SellerOrderController', function($c) {
     return $c->get('Controller\SellerOrderController');
 });
 
-// ============================================
-// BINDING ROUTER
-// ============================================
+// Binding Router
 $router = new \Core\Router($container);
 
-// ============================================
-// LOAD ROUTE DEFINITIONS
-// ============================================
-
-// cek apakah web.php ada (auth routes)
+// Load Routes
 require_once __DIR__ . '/../route/web.php';
 
-// ============================================
-// DISPATCH ROUTER
-// ============================================
+// Dispatch Request
 $router->dispatch();
