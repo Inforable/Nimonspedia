@@ -1,6 +1,6 @@
 <?php
 
-// TODO: disable di production
+// Development error reporting - disable in production
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
@@ -59,6 +59,15 @@ $container->set('CartService', function($c) {
     return new Service\CartService($c->get('CartItem'));
 });
 
+$container->set('OrderService', function($c) {
+    return new Service\OrderService(
+        $c->get('Order'),
+        $c->get('OrderItem'),
+        $c->get('User'),
+        $c->get('Product')
+    );
+});
+
 // Binding Models
 $container->set('User', function($c) {
     return new Model\User($c->get('Database'));
@@ -82,6 +91,10 @@ $container->set('CartItem', function($c) {
 
 $container->set('Order', function($c) {
     return new Model\Order($c->get('Database'));
+});
+
+$container->set('OrderItem', function($c) {
+    return new Model\OrderItem($c->get('Database'));
 });
 
 // Binding Validators
@@ -135,6 +148,17 @@ $container->set('Controller\CartItemController', function($c) {
         $c->get('AuthService'),
         $c->get('CartService'),
         $c->get('Product'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+$container->set('Controller\CheckoutController', function($c) {
+    return new Controller\CheckoutController(
+        $c->get('User'),
+        $c->get('AuthService'),
+        $c->get('OrderService'),
+        $c->get('CartService'),
         $c->get('CSRFService'),
         $c->get('LoggerService')
     );
