@@ -15,7 +15,7 @@ $oldInput = $oldInput ?? [];
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profile</title>
-    <link rel="stylesheet" href="/css/profile.css" />
+    <link rel="stylesheet" href="/css/auth/profile.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
@@ -75,6 +75,6 @@ $oldInput = $oldInput ?? [];
 
     </div>
 
-    <script src="/js/profile.js"></script>
+    <script src="/js/auth/profile.js"></script>
 </body>
 </html>
