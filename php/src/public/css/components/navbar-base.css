@@ -19,23 +19,20 @@
 
 /* Brand / Logo */
 .navbar-brand {
-    text-decoration: none;
-    color: #2c3e50;
-    transition: transform 0.2s ease;
     display: flex;
     align-items: center;
-    flex-shrink: 0;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--color-text-primary);
+}
+
+.navbar-brand-text {
+    font-size: 1.5rem;
+    font-weight: 700;
 }
 
 .navbar-brand:hover {
     transform: scale(1.05);
-}
-
-.navbar-brand h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    margin: 0;
-    letter-spacing: -0.5px;
 }
 
 /* main navigation */
