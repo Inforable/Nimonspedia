@@ -69,8 +69,11 @@ function initializeEventListeners() {
     
     if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetFilters);
 
-    document.getElementById('btnPrevPage').addEventListener('click', () => changePage('prev'));
-    document.getElementById('btnNextPage').addEventListener('click', () => changePage('next'));
+    const btnPrevPage = document.getElementById('btnPrevPage');
+    const btnNextPage = document.getElementById('btnNextPage');
+    
+    if (btnPrevPage) btnPrevPage.addEventListener('click', () => changePage('prev'));
+    if (btnNextPage) btnNextPage.addEventListener('click', () => changePage('next'));
 }
 
 function loadProducts(isInitialLoad = false) {
