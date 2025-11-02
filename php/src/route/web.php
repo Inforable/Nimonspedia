@@ -43,6 +43,10 @@ $router->get('/dashboard', 'AuthController@dashboard')
 // Home / Product Discovery Page
 $router->get('/', 'ProductDiscoveryController@index');
 
+// API for Top Up Balance (with API-specific middleware)
+$router->post('/api/user/topup', 'Controller\BalanceController@topUp')
+       ->middleware(['api-auth']);
+
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');
 
@@ -79,128 +83,89 @@ $router->get('/checkout', 'CheckoutController@index')
 $router->post('/api/checkout', 'CheckoutController@process')
        ->middleware(['auth', 'buyer', 'csrf']);
 
-// =================================================================
-// ROUTES UNTUK SELLER & PUBLIC (BAGIAN DANEN)
-// =================================================================
-// file ini berisi routes untuk:
-// - Seller Dashboard & Management
-// - Product Discovery (Home/Public)
-// - Store Management
-// 
-// auth routes (login, register, logout) ada di route/web.php
-// =================================================================
-// file ini di require setelah web.php
+// Order History Page
+$router->get('/orders', 'Controller\OrderController@orderHistory')
+       ->middleware(['auth', 'buyer']);
 
-// ============================================
-// PUBLIC API ROUTES
-// ============================================
+// Order Detail Page
+$router->get('/orders/{id}', 'Controller\OrderController@showOrderDetail')
+       ->middleware(['auth', 'buyer']);
 
-// ============================================
-// SELLER ROUTES (khusus seller yang sudah login)
-// ============================================
+// API Confirm Order Reception
+$router->post('/orders/{id}/confirm', 'Controller\OrderController@confirmReception')
+       ->middleware(['auth', 'buyer', 'csrf']);
 
-// halaman dashboard seller
+// Seller Dashboard Page
 $router->get('/seller/dashboard', 'StoreController@dashboard')
        ->middleware(['auth', 'seller']);
 
-// halaman product management seller
+// API for Update Store Info
+$router->post('/api/seller/store/update', 'StoreController@update')
+       ->middleware(['auth', 'seller', 'csrf']);
+
+// Seller Product Management Page
 $router->get('/seller/products', 'ProductController@index')
        ->middleware(['auth', 'seller']);
 
-// api untuk mendapatkan produk seller dengan filter
-$router->get('/api/seller/products', 'ProductController@getSellerProducts')
-       ->middleware(['auth', 'seller']);
-
-// halaman add product
+// Seller Add Product Page
 $router->get('/seller/products/add', 'ProductController@create')
        ->middleware(['auth', 'seller']);
 
-// api untuk menyimpan produk baru
-$router->post('/api/seller/products', 'ProductController@store')
-       ->middleware(['auth', 'seller', 'csrf']);
-
-// halaman edit product
-$router->get('/seller/products/edit', 'ProductController@edit')
+// Seller Order Management Page
+$router->get('/seller/orders', 'OrderController@indexSeller')
        ->middleware(['auth', 'seller']);
 
-// api untuk update produk
-$router->post('/api/seller/products/update', 'ProductController@update')
-       ->middleware(['auth', 'seller', 'csrf']);
-
-// api untuk delete produk
-$router->delete('/api/seller/products', 'ProductController@delete')
-       ->middleware(['auth', 'seller', 'csrf']);
-
-// api untuk membuat toko (saat registrasi seller pertama kali)
-$router->post('/api/stores', 'StoreController@create')
-       ->middleware(['auth', 'seller', 'csrf']);
-
-// api untuk update informasi toko seller
-$router->patch('/api/my-store', 'StoreController@update')
-       ->middleware(['auth', 'seller', 'csrf']);
-
-// api untuk mendapatkan data toko seller
-$router->get('/api/my-store', 'StoreController@getMyStore')
+// Seller Product Management Page
+$router->get('/seller/products', 'Controller\ProductController@index')
        ->middleware(['auth', 'seller']);
 
-// api untuk statistik dashboard seller
-$router->get('/api/seller/store/stats', 'StoreController@getStats')
+// API for Get Products
+$router->get('/api/seller/products', 'Controller\ProductController@getProducts')
        ->middleware(['auth', 'seller']);
 
-// halaman kelola pesanan seller
-$router->get('/seller/orders', 'SellerOrderController@index')
+// Seller Add Product Page
+$router->get('/seller/products/add', 'Controller\ProductController@create')
        ->middleware(['auth', 'seller']);
 
-// api untuk mendapatkan pesanan seller dengan filter
-$router->get('/api/seller/orders', 'SellerOrderController@getSellerOrders')
-       ->middleware(['auth', 'seller']);
-
-// api untuk mendapatkan detail pesanan
-$router->get('/api/seller/orders/detail', 'SellerOrderController@getOrderDetail')
-       ->middleware(['auth', 'seller']);
-
-// api untuk update status pesanan
-$router->post('/api/seller/orders/update-status', 'SellerOrderController@updateOrderStatus')
+// API for Store New Product
+$router->post('/api/seller/products/store', 'Controller\ProductController@store')
        ->middleware(['auth', 'seller', 'csrf']);
 
-// ============================================
-// PUBLIC ROUTES (dapat diakses siapa saja)
-// ============================================
+// Seller Edit Product Page
+$router->get('/seller/products/edit/{id}', 'Controller\ProductController@edit')
+       ->middleware(['auth', 'seller']);
 
-// halaman detail produk
-$router->get('/product', 'ProductDiscoveryController@detail');
+// API for Update Product
+$router->post('/api/seller/products/update/{id}', 'Controller\ProductController@update')
+       ->middleware(['auth', 'seller', 'csrf']);
 
-# Helper 
-// API untuk mendapatkan CSRF token
-$router->get('/api/csrf-token', 'AuthController@getCsrfToken');
+// API for Delete Product
+$router->post('/api/seller/products/delete/{id}', 'Controller\ProductController@delete')
+       ->middleware(['auth', 'seller', 'csrf']);
 
+// Seller Order Management Page
+$router->get('/seller/orders', 'Controller\SellerOrderController@index')
+       ->middleware(['auth', 'seller']);
 
-// Product Management Routes 
-$router->get('/seller/products', 'ProductController@index');
-$router->get('/seller/products/add', 'ProductController@addForm');
-$router->post('/seller/products/add', 'ProductController@add');
-$router->get('/seller/products/edit/{id}', 'ProductController@edit');
-$router->post('/seller/products/update/{id}', 'ProductController@update');
-$router->post('/seller/products/delete/{id}', 'ProductController@delete');
+// API for Get Orders
+$router->get('/api/seller/orders', 'Controller\SellerOrderController@getOrders')
+       ->middleware(['auth', 'seller']);
 
-// Order Management Routes for Seller 
-$router->get('/seller/orders', 'OrderController@sellerOrders');
-$router->get('/seller/orders/detail', 'OrderController@getOrderDetail');
-$router->post('/seller/orders/approve', 'OrderController@approveOrder');
-$router->post('/seller/orders/reject', 'OrderController@rejectOrder');
-$router->post('/seller/orders/set-delivery', 'OrderController@setDelivery');
+// API for Get Order Detail
+$router->get('/api/seller/orders/{id}', 'Controller\SellerOrderController@getOrderDetail')
+       ->middleware(['auth', 'seller']);
 
+// API for Approve Order
+$router->post('/api/seller/orders/approve/{id}', 'Controller\SellerOrderController@approve')
+       ->middleware(['auth', 'seller', 'csrf']);
 
-//  Cart Management Routes
-$router->get('/cart', 'CartItemController@index'); 
-$router->post('/cart/add', 'CartItemController@addToCart'); 
-$router->post('/cart/update/{id}', 'CartItemController@updateQuantity'); 
-$router->post('/cart/increase/{id}', 'CartItemController@addQuantity'); 
-$router->post('/cart/decrease/{id}', 'CartItemController@reduceQuantity'); 
-$router->post('/cart/remove/{id}', 'CartItemController@removeFromCart'); 
-$router->get('/cart/count', 'CartItemController@cartItemCount'); 
+// API for Reject Order
+$router->post('/api/seller/orders/reject/{id}', 'Controller\SellerOrderController@reject')
+       ->middleware(['auth', 'seller', 'csrf']);
 
-// Order History Routes (Buyer)
-$router->get('/orders', 'OrderHistoryController@index');
-$router->post('/orders/confirm/{id}', 'OrderHistoryController@confirm');
+// API for Set Delivery
+$router->post('/api/seller/orders/set-delivery/{id}', 'Controller\SellerOrderController@setDelivery')
+       ->middleware(['auth', 'seller', 'csrf']);
 
+// Debungging route
+$router->get('/clear-session', 'AuthController@clearSession');
