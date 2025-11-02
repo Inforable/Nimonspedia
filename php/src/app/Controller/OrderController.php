@@ -45,10 +45,12 @@ class OrderController extends Controller
 
         try {
             $orderData = $this->orderModel->getOrdersForBuyer($buyerId, $filters);
+            $currentUser = $this->authService->getCurrentUser();
             return $this->view('buyer/order-history', [
                 'orders' => $orderData['orders'],
                 'pagination' => $orderData['pagination'],
                 'currentStatus' => $filters['status'],
+                'currentUser' => $currentUser,
                 '_token' => $this->csrfService->getToken()
             ]); 
         } catch (Exception $e) {

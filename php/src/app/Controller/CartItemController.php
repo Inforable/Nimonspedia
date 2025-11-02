@@ -38,6 +38,7 @@ class CartItemController extends Controller
 
         try {
             $cartSummary = $this->cartService->getCartSummary($buyerId);
+            $currentUser = $this->authService->getCurrentUser();
             
             return $this->view('buyer/cart-page', [
                 'cartSummary' => $cartSummary,
@@ -47,6 +48,7 @@ class CartItemController extends Controller
                 'totalItems' => $cartSummary['total_items_quantity'],
                 'totalPrice' => $cartSummary['grand_total'],
                 'isEmpty' => $cartSummary['is_empty'],
+                'currentUser' => $currentUser,
                 '_token' => $this->csrfService->generate()
             ]);
         } catch (Exception $e) {

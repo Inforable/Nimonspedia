@@ -33,12 +33,14 @@ class ProductDiscoveryController extends Controller
             // cek status login
             $isLoggedIn = $this->authService->isLoggedIn();
             $isBuyer = $this->authService->isBuyer();
+            $currentUser = $this->authService->getCurrentUser();
 
             // render view
             return $this->view('buyer/home', [ # Home/product discovery page
                 'categories' => $categories,
                 'isLoggedIn' => $isLoggedIn,
                 'isBuyer'    => $isBuyer,
+                'currentUser'=> $currentUser,
             ]);
             
         } catch (Exception $e) {
@@ -91,13 +93,15 @@ class ProductDiscoveryController extends Controller
             $isLoggedIn = $this->authService->isLoggedIn();
             $isBuyer = $this->authService->isBuyer();
             $csrfToken = $this->csrfService->getToken();
+            $currentUser = $this->authService->getCurrentUser();
 
             // render view
             return $this->view('buyer/product-detail', [
                 'product' => $product,
                 'isLoggedIn' => $isLoggedIn,
                 'isBuyer' => $isBuyer,
-                'csrfToken' => $csrfToken
+                'csrfToken' => $csrfToken,
+                'currentUser' => $currentUser
             ]);
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@showProduct: ' . $e->getMessage());

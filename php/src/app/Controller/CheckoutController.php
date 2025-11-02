@@ -51,6 +51,7 @@ class CheckoutController extends Controller
                 'cartSummary' => $cartSummary,
                 'buyer' => $buyer,
                 'user' => $buyer,
+                'currentUser' => $buyer,
                 'stores' => $cartSummary['stores'],
                 'storeCount' => $cartSummary['store_count'],
                 'totalItems' => $cartSummary['total_items_quantity'],
