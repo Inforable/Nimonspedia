@@ -13,8 +13,8 @@ $stats = $stats ?? [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Seller - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/seller-dashboard.css">
-    <link rel="stylesheet" href="/css/seller-common.css">
+    <link rel="stylesheet" href="/css/seller/dashboard.css">
+    <link rel="stylesheet" href="/css/seller/seller-common.css">
 </head>
 <body>
     <!-- navbar seller -->
@@ -213,6 +213,6 @@ $stats = $stats ?? [
         </div>
     </div>
 
-    <script src="/js/seller-dashboard.js"></script>
+    <script src="/js/seller/dashboard.js"></script>
 </body>
 </html>

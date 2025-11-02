@@ -19,12 +19,12 @@ $stats = $stats ?? [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Pesanan - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/seller-orders.css">
-    <link rel="stylesheet" href="/css/seller-common.css">
+    <link rel="stylesheet" href="/css/seller/seller-orders.css">
+    <link rel="stylesheet" href="/css/seller/seller-common.css">
 </head>
 <body>
     <!-- navbar seller -->
-    <?php include __DIR__ . '/../../components/navbar-seller.php'; ?>
+    <?php include __DIR__ . '/../components/navbar-seller.php'; ?>
 
     <div class="orders-wrapper">
         <!-- header section -->
@@ -251,6 +251,6 @@ $stats = $stats ?? [
         </div>
     </div>
 
-    <script src="/js/seller-orders.js"></script>
+    <script src="/js/seller/seller-orders.js"></script>
 </body>
 </html>

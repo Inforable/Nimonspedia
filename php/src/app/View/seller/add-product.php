@@ -9,8 +9,8 @@ $categories = $categories ?? [];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Produk - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/seller-product-form.css">
-    <link rel="stylesheet" href="/css/seller-common.css">
+    <link rel="stylesheet" href="/css/seller/seller-product-form.css">
+    <link rel="stylesheet" href="/css/seller/seller-common.css">
     <!-- quill editor untuk rich text -->
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
@@ -206,6 +206,6 @@ $categories = $categories ?? [];
 
     <!-- quill editor library -->
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-    <script src="/js/seller-product-form.js"></script>
+    <script src="/js/seller/seller-product-form.js"></script>
 </body>
 </html>
