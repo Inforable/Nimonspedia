@@ -77,8 +77,14 @@ function initializeEventListeners() {
     if (sortBySelect) {
         sortBySelect.addEventListener('change', function(e) {
             filterState.sortBy = e.target.value;
-            // harga terendah = ASC, yang lain = DESC
-            filterState.sortOrder = e.target.value === 'price' ? 'ASC' : 'DESC';
+            // Set sort order berdasarkan jenis sorting
+            if (e.target.value === 'product_name') {
+                filterState.sortOrder = 'ASC'; // A-Z
+            } else if (e.target.value === 'price') {
+                filterState.sortOrder = 'ASC';
+            } else {
+                filterState.sortOrder = 'DESC';
+            }
             currentPage = 1;
             loadProducts();
         });
@@ -209,8 +215,11 @@ function createProductCard(product) {
     const imagePath = product.main_image_path || '/asset/placeholder-product.jpg';
     const stockText = product.stock > 0 ? `Stok: ${product.stock}` : 'Stok Habis';
     
+    // blurkan jika stok habis
+    const outOfStockClass = product.stock === 0 ? ' out-of-stock' : '';
+    
     return `
-        <div class="product-card" onclick="goToProduct(${product.product_id})">
+        <div class="product-card${outOfStockClass}" onclick="goToProduct(${product.product_id})">
             <div class="product-image-wrapper">
                 <img 
                     src="${escapeHtml(imagePath)}" 
@@ -218,7 +227,8 @@ function createProductCard(product) {
                     class="product-image"
                     onerror="this.src='/asset/placeholder-product.jpg'"
                 >
-                ${product.stock < 10 && product.stock > 0 ? '<span class="product-badge">Stok Terbatas</span>' : ''}
+                ${product.stock === 0 ? '<span class="product-badge out-of-stock-badge">Stok Habis</span>' : 
+                  (product.stock < 10 && product.stock > 0 ? '<span class="product-badge">Stok Terbatas</span>' : '')}
             </div>
             <div class="product-content">
                 <h3 class="product-name">${escapeHtml(product.product_name)}</h3>

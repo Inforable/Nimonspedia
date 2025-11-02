@@ -3,7 +3,7 @@
 
 /* Product Page Styles */
 body {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--bg-secondary);
     min-height: 100vh;
     padding: 20px;
 }
@@ -19,8 +19,8 @@ body {
 
 /* Header */
 .header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: var(--bg-primary);
+    color: var(--primary-color);
     padding: 30px 40px;
     display: flex;
     justify-content: space-between;
@@ -36,7 +36,7 @@ body {
 
 .btn-add {
     background: white;
-    color: #667eea;
+    color: #00a860;
     border: none;
     padding: 12px 24px;
     border-radius: 8px;
@@ -118,8 +118,8 @@ body {
 
 .product-category {
     display: inline-block;
-    background: rgba(102, 126, 234, 0.1);
-    color: #667eea;
+    background: #00a85f1b;
+    color: #00a860;
     padding: 4px 12px;
     border-radius: 12px;
     font-size: 12px;
@@ -136,7 +136,7 @@ body {
 
 .price {
     font-weight: 600;
-    color: #667eea;
+    color: #000000;
     white-space: nowrap;
 }
 
@@ -174,7 +174,7 @@ body {
 
 .btn-edit, .btn-delete {
     padding: 8px 16px;
-    border: none;
+    border: 1px solid;
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
@@ -187,22 +187,23 @@ body {
 }
 
 .btn-edit {
-    background: #667eea;
-    color: white;
+    color: #00a860;
 }
 
 .btn-edit:hover {
-    background: #5568d3;
+    background: #00a860;
+    color: white;
     transform: translateY(-1px);
 }
 
 .btn-delete {
-    background: #dc3545;
+    background: #00a860;
     color: white;
 }
 
 .btn-delete:hover {
-    background: #c82333;
+    background: white;
+    color: #dc3545;
     transform: translateY(-1px);
 }
 

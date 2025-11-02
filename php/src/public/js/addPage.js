@@ -30,7 +30,7 @@ document.getElementById('imageInput').addEventListener('change', function(e) {
     reader.onload = function(event) {
         document.getElementById('previewImg').src = event.target.result;
         document.getElementById('uploadPlaceholder').style.display = 'none';
-        document.getElementById('imagePreview').style.display = 'block';
+        document.getElementById('imagePreview').classList.add('show');
         document.getElementById('imageInfo').classList.add('show');
         document.getElementById('imageName').textContent = file.name + ' (' + (file.size / 1024).toFixed(2) + ' KB)';
     };
@@ -43,7 +43,7 @@ document.getElementById('imageInput').addEventListener('change', function(e) {
 function removeImage() {
     document.getElementById('imageInput').value = '';
     document.getElementById('uploadPlaceholder').style.display = 'block';
-    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('imagePreview').classList.remove('show');
     document.getElementById('imageInfo').classList.remove('show');
     selectedImageFile = null;
 }

@@ -4,18 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/buyer/checkout-page.css">
+    <link rel="stylesheet" href="/css/checkout.css">
     <link rel="stylesheet" href="/css/base.css">
 </head>
 <body>
+     <!-- Navbar -->
+    <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
     <div class="container">
         <!-- Main Checkout Section -->
         <div class="checkout-section">
-            <h1>🛒 Checkout</h1>
+            <h1>Checkout</h1>
 
             <!-- Delivery Address Form -->
             <div class="delivery-form">
-                <h2>📍 Alamat Pengiriman</h2>
+                <h2> Alamat Pengiriman</h2>
                 <div class="form-group">
                     <label>Alamat Saat Ini</label>
                     <div class="current-address">
@@ -34,7 +36,7 @@
             </div>
 
             <!-- Order Items Grouped by Store -->
-            <h2>📦 Pesanan Anda (<?= $storeCount ?> Toko)</h2>
+            <h2> Pesanan Anda (<?= $storeCount ?> Toko)</h2>
             
             <?php foreach ($stores as $storeId => $store): ?>
                 <div class="store-group">
@@ -122,7 +124,7 @@
                 onclick="showConfirmModal()"
                 <?= $user['balance'] < $totalPrice ? 'disabled' : '' ?>
             >
-                💳 <?= $user['balance'] < $totalPrice ? 'Saldo Tidak Cukup' : 'Bayar Sekarang' ?>
+                <?= $user['balance'] < $totalPrice ? 'Saldo Tidak Cukup' : 'Bayar Sekarang' ?>
             </button>
 
             <p class="terms">
@@ -134,24 +136,24 @@
     <!-- Confirmation Modal -->
     <div id="confirmModal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">🛍️ Konfirmasi Pembayaran</div>
+            <div class="modal-header" style="font-weight: bold; font-size: 25px;"> Konfirmasi Pembayaran</div>
             <div class="modal-body">
-                <p style="margin-bottom: 15px;">Pastikan detail pesanan Anda sudah benar:</p>
+                <p style="margin-bottom: 15px; color: black;">Pastikan detail pesanan Anda sudah benar:</p>
                 
                 <div class="confirm-row">
-                    <span>Total Toko:</span>
+                    <span style="color: black">Total Toko:</span>
                     <strong><?= $storeCount ?> toko</strong>
                 </div>
                 <div class="confirm-row">
-                    <span>Total Item:</span>
+                    <span style="color: black" >Total Item:</span>
                     <strong><?= $totalItems ?> item</strong>
                 </div>
                 <div class="confirm-row">
-                    <span>Total Pembayaran:</span>
-                    <strong style="color: #667eea;">Rp <?= number_format($totalPrice, 0, ',', '.') ?></strong>
+                    <span style="color: black" >Total Pembayaran:</span>
+                    <strong>Rp <?= number_format($totalPrice, 0, ',', '.') ?></strong>
                 </div>
                 <div class="confirm-row">
-                    <span>Saldo Setelah Checkout:</span>
+                    <span style="color: black" >Saldo Setelah Checkout:</span>
                     <strong style="color: #28a745;">Rp <?= number_format($user['balance'] - $totalPrice, 0, ',', '.') ?></strong>
                 </div>
 
@@ -213,6 +215,6 @@
         const TOTAL_PRICE = <?= $totalPrice ?>;
         const DEFAULT_ADDRESS = '<?= htmlspecialchars($user['address'] ?? '', ENT_QUOTES) ?>';
     </script>
-    <script src="/js/buyer/checkout-page.js"></script>
+    <script src="/js/checkout.js"></script>
 </body>
 </html>

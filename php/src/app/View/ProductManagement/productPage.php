@@ -9,12 +9,15 @@
     <link rel="stylesheet" href="/css/base.css">
 </head>
 <body>
+    <!-- Navbar -->
+    <?php include __DIR__ . '/../components/navbar-seller.php'; ?>
+
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <h1>📦 Kelola Produk</h1>
+            <h1>Kelola Produk</h1>
             <a href="/seller/products/add" class="btn-add">
-                ➕ Tambah Produk Baru
+                + Tambah Produk Baru
             </a>
         </div>
 
@@ -26,7 +29,7 @@
                     id="searchInput" 
                     placeholder="Cari produk berdasarkan nama atau deskripsi..."
                 >
-                <span class="search-icon">🔍</span>
+                <span class="search-icon"></span>
             </div>
 
             <div class="filter-box">
@@ -38,7 +41,7 @@
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <span class="filter-icon">📂</span>
+                <span class="filter-icon"></span>
             </div>
 
             <div class="sort-box">
@@ -50,7 +53,7 @@
                     <option value="stock_asc">Stok (Terendah)</option>
                     <option value="stock_desc">Stok (Tertinggi)</option>
                 </select>
-                <span class="sort-icon">🔄</span>
+                <span class="sort-icon"></span>
             </div>
         </div>
 
@@ -144,12 +147,12 @@
                                 <td>
                                     <div class="action-buttons">
                                         <a href="/seller/products/edit/<?= $product['product_id'] ?>" class="btn-edit">
-                                            ✏️ Edit
+                                            Edit
                                         </a>
                                         <button 
                                             class="btn-delete" 
                                             onclick="confirmDelete(<?= $product['product_id'] ?>, '<?= htmlspecialchars($product['product_name'], ENT_QUOTES) ?>')">
-                                            🗑️ Hapus
+                                            Hapus
                                         </button>
                                     </div>
                                 </td>

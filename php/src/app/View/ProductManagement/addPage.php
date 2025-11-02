@@ -78,7 +78,6 @@
                            min="0" 
                            step="1000"
                            required>
-                    <small>💡 Gunakan kelipatan 1000 untuk harga yang lebih rapi</small>
                 </div>
 
                 <!-- Stock -->
@@ -90,7 +89,7 @@
                            placeholder="0"
                            min="0"
                            required>
-                    <small>📦 Jumlah stok produk yang tersedia</small>
+                    <small>Jumlah stok produk yang tersedia</small>
                 </div>
 
                 <!-- Category -->

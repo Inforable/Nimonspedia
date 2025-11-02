@@ -3,7 +3,7 @@
 
 /* Add Product Page Specific Styles */
 body {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--bg-secondary);
     min-height: 100vh;
     padding: 20px;
 }
@@ -18,7 +18,7 @@ body {
 }
 
 .header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--primary-color);
     color: white;
     padding: 30px;
     text-align: center;
@@ -114,9 +114,13 @@ body {
     overflow: hidden;
     min-height: 250px;
     background: #f0f0f0;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
+}
+
+.image-preview.show {
+    display: flex;
 }
 
 .image-preview img {
@@ -191,7 +195,7 @@ body {
     border: none;
     border-radius: 8px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 100;
     cursor: pointer;
     transition: all 0.3s;
 }

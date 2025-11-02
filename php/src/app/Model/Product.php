@@ -25,6 +25,26 @@ class Product extends Model
         parent::__construct($db);
     }
 
+    // Get products with category name for display
+    public function getProductsWithCategory($storeId) {
+        $sql = "
+            SELECT 
+                p.*,
+                STRING_AGG(c.name, ', ' ORDER BY c.name) as category_names,
+                STRING_AGG(c.category_id::text, ',' ORDER BY c.name) as category_ids
+            FROM products p
+            LEFT JOIN category_items ci ON p.product_id = ci.product_id
+            LEFT JOIN categories c ON ci.category_id = c.category_id
+            WHERE p.store_id = :store_id
+            GROUP BY p.product_id
+            ORDER BY p.created_at DESC
+        ";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['store_id' => $storeId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     // Mendapatkan produk untuk discovery/public dengan filter
     public function getProductsForDiscovery($filters = []) {
         // dasar query

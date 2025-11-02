@@ -56,7 +56,7 @@
                     placeholder="Cari berdasarkan Order ID atau Nama Buyer..."
                     value="<?= htmlspecialchars($search) ?>"
                 >
-                <button type="submit" class="btn btn-primary">🔍 Cari</button>
+                <button type="submit" class="btn btn-primary">Cari</button>
             </form>
         </div>
 
@@ -235,7 +235,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('approveModal')">Batal</button>
-                <button class="btn btn-success" onclick="confirmApprove()">✅ Setujui Pesanan</button>
+                <button class="btn btn-success" onclick="confirmApprove()"> Setujui Pesanan</button>
             </div>
         </div>
     </div>

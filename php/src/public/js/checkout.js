@@ -29,7 +29,7 @@ function processTopUp() {
 
     showToast('Fitur top-up akan segera hadir! (Demo: saldo otomatis bertambah)', 'success');
     
-    // Simulate top-up (in production, this would be a real payment gateway)
+
     setTimeout(() => {
         window.location.reload();
     }, 1500);
@@ -60,7 +60,7 @@ function processCheckout() {
         console.log('Response status:', response.status);
         console.log('Response headers:', response.headers.get('Content-Type'));
         
-        // Clone response to read text for debugging
+
         return response.text().then(text => {
             console.log('Response text:', text);
             

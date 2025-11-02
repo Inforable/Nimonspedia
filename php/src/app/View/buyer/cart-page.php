@@ -4,15 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keranjang Belanja - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/buyer/cart-page.css">
+    <link rel="stylesheet" href="/css/cartPage.css">
     <link rel="stylesheet" href="/css/base.css">
 </head>
 <body>
+    <!-- Navbar -->
+    <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
+
     <!-- Header -->
     <div class="header">
         <div class="header-content">
             <h1>
-                🛒 Keranjang Belanja
+                Keranjang Belanja
                 <span class="cart-badge" id="cartBadge"><?= $totalItems ?> Item</span>
             </h1>
             <a href="/" class="continue-shopping">← Lanjut Belanja</a>
@@ -29,7 +32,7 @@
                     <div class="empty-icon">🛒</div>
                     <h2>Keranjang Belanja Kosong</h2>
                     <p>Belum ada produk yang ditambahkan ke keranjang Anda</p>
-                    <a href="/" class="btn-shop">🛍️ Mulai Belanja</a>
+                    <a href="/" class="btn-shop"> Mulai Belanja</a>
                 </div>
             <?php else: ?>
                 <!-- Store Groups -->
@@ -51,7 +54,16 @@
 
                         <!-- Cart Items -->
                         <?php foreach ($store['items'] as $item): ?>
-                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?? '' ?>" data-product-id="<?= $item['product_id'] ?? '' ?>">
+                            <?php 
+                            // DEBUG: Check if cart_item_id exists
+                            if (!isset($item['cart_item_id']) || empty($item['cart_item_id'])) {
+                                error_log("WARNING: cart_item_id is missing for product_id: " . ($item['product_id'] ?? 'unknown'));
+                                error_log("Item data: " . print_r($item, true));
+                            }
+                            ?>
+                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?? 'null' ?>" data-product-id="<?= $item['product_id'] ?? 'null' ?>">
+                                <!-- DEBUG INFO (remove in production) -->
+                                <!-- cart_item_id: <?= $item['cart_item_id'] ?? 'NULL' ?>, product_id: <?= $item['product_id'] ?? 'NULL' ?> -->
                                 
                                 <!-- Product Image -->
                                 <img 
@@ -71,6 +83,7 @@
                                     
                                     <!-- Quantity Selector -->
                                     <div class="quantity-selector">
+                                        <div class="qty-controls">
                                         <button 
                                             class="qty-btn" 
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
@@ -90,6 +103,10 @@
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, 1)"
                                             <?= $item['quantity'] >= $item['stock'] ? 'disabled' : '' ?>
                                         >+</button>
+                                        </div>
+                                         <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
+                                            🗑️
+                                        </button>
                                     </div>
                                 </div>
 
@@ -98,9 +115,7 @@
                                     <div class="item-subtotal">
                                         Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
                                     </div>
-                                    <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
-                                        🗑️ Hapus
-                                    </button>
+                                   
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -143,7 +158,7 @@
                 </div>
                 
                 <button class="checkout-btn" onclick="checkout()" <?= empty($cartItems) ? 'disabled' : '' ?>>
-                    💳 Checkout (<?= $storeCount ?> Toko)
+                    Checkout (<?= $storeCount ?> Toko)
                 </button>
             </div>
         <?php endif; ?>
@@ -177,6 +192,6 @@
     <script>
         const CSRF_TOKEN = '<?= $_token ?? '' ?>';
     </script>
-    <script src="/js/buyer/cart-page.js"></script>
+    <script src="/js/cartPage.js"></script>
 </body>
 </html>
