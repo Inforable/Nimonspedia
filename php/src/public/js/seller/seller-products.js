@@ -310,7 +310,9 @@ function showDeleteModal(productId, productName) {
 
 function closeDeleteModal() {
     deleteProductId = null;
-    document.getElementById('deleteModal').classList.add('hidden');
+    const modal = document.getElementById('deleteModal');
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
 }
 
 async function confirmDelete() {
@@ -325,17 +327,19 @@ async function confirmDelete() {
         const csrfData = await csrfResponse.json();
         const csrfToken = csrfData.data.token;
 
+        // Gunakan URLSearchParams untuk mengirim data sebagai form-urlencoded
+        const formData = new URLSearchParams();
+        formData.append('_token', csrfToken);
+
         // delete product
         const response = await fetch(`/api/seller/products/delete/${deleteProductId}`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest'
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': csrfToken
             },
-            body: JSON.stringify({
-                csrf_token: csrfToken
-            })
+            body: formData.toString()
         });
 
         const data = await response.json();
@@ -345,7 +349,7 @@ async function confirmDelete() {
             showToast('Produk Berhasil Dihapus');
             loadProducts();
         } else {
-            throw new Error(data.error || 'Gagal menghapus produk');
+            throw new Error(data.message || 'Gagal menghapus produk');
         }
 
     } catch (error) {

@@ -587,8 +587,28 @@ class Order extends Model
         }
 
         $query = "UPDATE orders SET " . implode(', ', $setClause) . " WHERE order_id = :order_id";
-        
+
         $stmt = $this->db->prepare($query);
         return $stmt->execute($params);
+    }
+
+    /**
+     * Cek apakah produk ada di pesanan yang sedang diproses
+     * @param int $productId
+     * @return bool
+     */
+    public function isProductInPendingOrders($productId)
+    {
+        $query = "SELECT COUNT(*) as count
+                  FROM order_items oi
+                  INNER JOIN orders o ON oi.order_id = o.order_id
+                  WHERE oi.product_id = :product_id
+                  AND o.status IN ('waiting_approval', 'approved', 'on_delivery')";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['product_id' => $productId]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $result['count'] > 0;
     }
 }
