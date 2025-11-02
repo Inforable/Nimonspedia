@@ -61,7 +61,13 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            
+
+            // Check if store exists
+            if (!$store) {
+                $this->logger->logError('Toko tidak ditemukan untuk seller', ['user_id' => $sellerId]);
+                return $this->error('Toko tidak ditemukan. Silakan buat toko terlebih dahulu.', 404);
+            }
+
             $filters = [
                 'search' => $_GET['search'] ?? '',
                 'category_id' => $_GET['category_id'] ?? null,
@@ -72,7 +78,7 @@ class ProductController extends Controller
             ];
 
             $result = $this->productModel->getProductsForSeller($store['store_id'], $filters);
-            
+
             return $this->success('Produk berhasil dimuat', $result);
         } catch (Exception $e) {
             $this->logger->logError('Gagal mengambil API produk seller', ['error' => $e->getMessage()]);

@@ -14,6 +14,8 @@ $productCategoryIds = array_column($productCategories, 'category_id');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Produk - Nimonspedia</title>
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-seller.css">
     <link rel="stylesheet" href="/css/seller/seller-product-form.css">
     <link rel="stylesheet" href="/css/seller/seller-common.css">
     <!-- quill editor untuk rich text -->

@@ -105,10 +105,27 @@ async function loadProducts() {
         if (filterState.categoryId) params.append('category_id', filterState.categoryId);
 
         // fetch products
+        console.log('Fetching products from:', `/api/seller/products?${params.toString()}`);
         const response = await fetch(`/api/seller/products?${params.toString()}`);
+        console.log('Response status:', response.status);
+        console.log('Response ok:', response.ok);
+
+        // Check if response is JSON
+        const contentType = response.headers.get('content-type');
+        console.log('Content-Type:', contentType);
+
+        if (!contentType || !contentType.includes('application/json')) {
+            const text = await response.text();
+            console.error('Response is not JSON:', text);
+            throw new Error('Server tidak mengembalikan JSON. Response: ' + text.substring(0, 200));
+        }
+
         const data = await response.json();
+        console.log('Response data:', data);
 
         if (data.success) {
+            console.log('Products:', data.data.products);
+            console.log('Pagination:', data.data.pagination);
             renderProducts(data.data.products);
             renderPagination(data.data.pagination);
         } else {
@@ -117,7 +134,7 @@ async function loadProducts() {
 
     } catch (error) {
         console.error('Error loading products:', error);
-        showErrorState();
+        showErrorState(error.message || 'Gagal memuat produk');
     }
 }
 
@@ -133,6 +150,7 @@ function renderProducts(products) {
 
     // hide loading
     loadingState.classList.add('hidden');
+    loadingState.classList.remove('flex');
 
     if (!products || products.length === 0) {
         // show empty state
@@ -357,11 +375,21 @@ function showLoadingState() {
     document.getElementById('productsTable').classList.add('hidden');
 }
 
-function showErrorState() {
-    document.getElementById('loadingState').classList.add('hidden');
-    document.getElementById('emptyState').classList.remove('hidden');
-    document.getElementById('emptyState').classList.add('flex');
-    document.getElementById('productsTable').classList.add('hidden');
+function showErrorState(message = null) {
+    const loadingState = document.getElementById('loadingState');
+    const emptyState = document.getElementById('emptyState');
+    const productsTable = document.getElementById('productsTable');
+
+    loadingState.classList.add('hidden');
+    loadingState.classList.remove('flex');
+    productsTable.classList.add('hidden');
+    emptyState.classList.remove('hidden');
+    emptyState.classList.add('flex');
+
+    // Show error message if provided
+    if (message) {
+        showToast(message, 'error');
+    }
 }
 
 // =================================================================
