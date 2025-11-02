@@ -12,6 +12,7 @@ use Service\CSRFService;
 use Service\FileService;
 use Service\LoggerService;
 use Service\AdvancedSearchService;
+use Service\CSVExportService;
 use Validator\ProductValidator;
 use Exception\ValidationException;
 use Exception;
@@ -28,9 +29,10 @@ class ProductController extends Controller
     private FileService $fileService;
     private ProductValidator $productValidator;
     private AdvancedSearchService $searchService;
+    private CSVExportService $csvExportService;
 
     // Ctor
-    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel, AuthService $authService, Order $orderModel, CSRFService $csrfService, LoggerService $logger, FileService $fileService, ProductValidator $productValidator, AdvancedSearchService $searchService) {
+    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel, AuthService $authService, Order $orderModel, CSRFService $csrfService, LoggerService $logger, FileService $fileService, ProductValidator $productValidator, AdvancedSearchService $searchService, CSVExportService $csvExportService) {
         $this->productModel = $productModel;
         $this->categoryModel = $categoryModel;
         $this->storeModel = $storeModel;
@@ -41,6 +43,7 @@ class ProductController extends Controller
         $this->fileService = $fileService;
         $this->productValidator = $productValidator;
         $this->searchService = $searchService;
+        $this->csvExportService = $csvExportService;
     }
 
     // Menampilkan halaman product management(seller)
@@ -328,6 +331,59 @@ class ProductController extends Controller
         } catch (Exception $e) {
             $this->logger->logError('Gagal memuat form edit produk', ['error' => $e->getMessage()]);
             $this->authService->setFlashMessage('error', 'Gagal memuat halaman.');
+            return $this->redirect('/seller/products');
+        }
+    }
+
+    // Export products to CSV
+    public function export() {
+        try {
+            error_log('=== EXPORT PRODUCTS DEBUG START ===');
+
+            // Middleware already checked auth & seller role, just get user ID
+            $sellerId = $this->authService->getCurrentUserId();
+            error_log('Seller ID: ' . $sellerId);
+
+            // Get seller's store
+            $store = $this->storeModel->findByUserId($sellerId);
+            error_log('Store found: ' . json_encode($store));
+
+            if (!$store) {
+                error_log('Export failed: Store not found');
+                $this->authService->setFlashMessage('error', 'Toko tidak ditemukan.');
+                return $this->redirect('/seller/dashboard');
+            }
+
+            // Get all products for this store (with category info)
+            $products = $this->productModel->getProductsForSeller($store['store_id']);
+            error_log('Products count: ' . count($products));
+
+            // If no products, still generate empty CSV
+            if (empty($products)) {
+                $products = [];
+            }
+
+            // Generate CSV
+            $csvContent = $this->csvExportService->exportProducts($products);
+            error_log('CSV content length: ' . strlen($csvContent));
+
+            // Generate filename with timestamp (sanitize store name for filename)
+            $storeName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $store['store_name']);
+            $filename = 'products_' . $storeName . '_' . date('Y-m-d_His') . '.csv';
+            error_log('Filename: ' . $filename);
+
+            // Send CSV download
+            error_log('Sending CSV download...');
+            $this->csvExportService->downloadCSV($csvContent, $filename);
+
+            // This should not be reached due to exit in downloadCSV
+            error_log('=== EXPORT PRODUCTS DEBUG END ===');
+
+        } catch (Exception $e) {
+            error_log('Export exception: ' . $e->getMessage());
+            error_log('Stack trace: ' . $e->getTraceAsString());
+            $this->logger->logError('Gagal export produk', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            $this->authService->setFlashMessage('error', 'Gagal export produk: ' . $e->getMessage());
             return $this->redirect('/seller/products');
         }
     }
