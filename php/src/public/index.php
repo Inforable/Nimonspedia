@@ -1,9 +1,5 @@
 <?php
 
-// Development error reporting - disable in production
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 // start session
 session_start();
 
@@ -102,6 +98,14 @@ $container->set('UserValidator', function($c) {
     return new Validator\UserValidator($c->get('User'));
 });
 
+$container->set('StoreValidator', function($c) {
+    return new Validator\StoreValidator($c->get('Store'));
+});
+
+$container->set('ProductValidator', function($c) {
+    return new Validator\ProductValidator();
+});
+
 // Binding Middleware
 $container->set('AuthMiddleware', function($c) {
     return new Middleware\AuthMiddleware(
@@ -164,25 +168,62 @@ $container->set('Controller\CheckoutController', function($c) {
     );
 });
 
-$container->set('Controller\ProductController', function($c) {
-    return new Controller\ProductController(
+$container->set('Controller\OrderController', function($c) {
+    return new \Controller\OrderController(
+        $c->get('Order'),
+        $c->get('AuthService'),
+        $c->get('OrderService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
+});
+
+$container->set('Controller\StoreController', function($c) {
+    return new \Controller\StoreController(
+        $c->get('Store'),
         $c->get('Product'),
         $c->get('Category'),
-        $c->get('Store')
+        $c->get('AuthService'),
+        $c->get('CSRFService'),
+        $c->get('StoreValidator'),
+        $c->get('Order'),
+        $c->get('FileService'),
+        $c->get('LoggerService')
+    );
+});
+
+$container->set('Controller\ProductController', function($c) {
+    return new \Controller\ProductController(
+        $c->get('Product'),
+        $c->get('Category'),
+        $c->get('Store'),
+        $c->get('AuthService'),
+        $c->get('Order'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService'),
+        $c->get('FileService'),
+        $c->get('ProductValidator')
     );
 });
 
 $container->set('Controller\SellerOrderController', function($c) {
-    return new Controller\SellerOrderController(
+    return new \Controller\SellerOrderController(
         $c->get('Order'),
         $c->get('Store'),
-        $c->get('AuthService')
+        $c->get('AuthService'),
+        $c->get('OrderService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
     );
 });
 
-// alias untuk backward compatibility
-$container->set('SellerOrderController', function($c) {
-    return $c->get('Controller\SellerOrderController');
+$container->set('Controller\BalanceController', function($c) {
+    return new \Controller\BalanceController(
+        $c->get('User'),
+        $c->get('AuthService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
+    );
 });
 
 // Binding Router
