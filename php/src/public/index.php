@@ -168,7 +168,9 @@ $container->set('Controller\ProductController', function($c) {
     return new Controller\ProductController(
         $c->get('Product'),
         $c->get('Category'),
-        $c->get('Store')
+        $c->get('AuthService'),
+        $c->get('CSRFService'),
+        $c->get('LoggerService')
     );
 });
 
@@ -179,6 +181,7 @@ $container->set('Controller\SellerOrderController', function($c) {
         $c->get('AuthService')
     );
 });
+
 
 // alias untuk backward compatibility
 $container->set('SellerOrderController', function($c) {

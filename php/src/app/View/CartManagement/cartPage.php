@@ -12,7 +12,7 @@
     <div class="header">
         <div class="header-content">
             <h1>
-                🛒 Keranjang Belanja
+                Keranjang Belanja
                 <span class="cart-badge" id="cartBadge"><?= $totalItems ?> Item</span>
             </h1>
             <a href="/" class="continue-shopping">← Lanjut Belanja</a>
@@ -29,7 +29,7 @@
                     <div class="empty-icon">🛒</div>
                     <h2>Keranjang Belanja Kosong</h2>
                     <p>Belum ada produk yang ditambahkan ke keranjang Anda</p>
-                    <a href="/" class="btn-shop">🛍️ Mulai Belanja</a>
+                    <a href="/" class="btn-shop"> Mulai Belanja</a>
                 </div>
             <?php else: ?>
                 <!-- Store Groups -->
@@ -80,6 +80,7 @@
                                     
                                     <!-- Quantity Selector -->
                                     <div class="quantity-selector">
+                                        <div class="qty-controls">
                                         <button 
                                             class="qty-btn" 
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
@@ -99,6 +100,10 @@
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, 1)"
                                             <?= $item['quantity'] >= $item['stock'] ? 'disabled' : '' ?>
                                         >+</button>
+                                        </div>
+                                         <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
+                                            🗑️
+                                        </button>
                                     </div>
                                 </div>
 
@@ -107,9 +112,7 @@
                                     <div class="item-subtotal">
                                         Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
                                     </div>
-                                    <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
-                                        🗑️ Hapus
-                                    </button>
+                                   
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -152,7 +155,7 @@
                 </div>
                 
                 <button class="checkout-btn" onclick="checkout()" <?= empty($cartItems) ? 'disabled' : '' ?>>
-                    💳 Checkout (<?= $storeCount ?> Toko)
+                    Checkout (<?= $storeCount ?> Toko)
                 </button>
             </div>
         <?php endif; ?>

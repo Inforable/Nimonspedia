@@ -44,34 +44,34 @@ body {
 }
 
 .status-tab {
-    padding: 12px 24px;
-    background: white;
-    border: 2px solid #e9ecef;
+    padding: 10px 20px;
+    border: 2px solid #e0e0e0;
     border-radius: 8px;
+    background: white;
+    color: #666;
+    font-weight: 400;
+    font-size: 14px;
     cursor: pointer;
     transition: all 0.3s;
     text-decoration: none;
-    color: #495057;
-    font-weight: 600;
-    white-space: nowrap;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
 .status-tab:hover {
-    border-color: #667eea;
-    color: #667eea;
+    border-color: #00a860;
+    color: #00a860;
 }
 
 .status-tab.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-color: transparent;
+    background: rgba(1, 238, 135, 0.171);
+    color: #00a860;
+    border-color: #00a860;
 }
 
 .status-count {
-    background: rgba(0,0,0,0.1);
+    background: rgba(255,255,255,0.3);
     padding: 2px 8px;
     border-radius: 12px;
     font-size: 12px;
@@ -118,13 +118,13 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background:#00a860 ;
     color: white;
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px #00a860;
 }
 
 .btn-success {
@@ -135,12 +135,6 @@ body {
 
 .btn-danger {
     background: #dc3545;
-    color: white;
-    font-size: 14px;
-}
-
-.btn-info {
-    background: #17a2b8;
     color: white;
     font-size: 14px;
 }
@@ -160,7 +154,7 @@ body {
 
 .order-id {
     font-weight: 600;
-    color: #667eea;
+    color: #00a85f;
 }
 
 .buyer-info {
@@ -340,20 +334,18 @@ body {
     border: 1px solid #dee2e6;
     border-radius: 6px;
     text-decoration: none;
-    color: #495057;
+    color: #3f3f3f;
     transition: all 0.3s;
 }
 
 .pagination a:hover {
-    background: #667eea;
-    color: white;
-    border-color: #667eea;
+    background: #00a85f29;
+    color: rgb(55, 55, 55);
 }
 
 .pagination .active {
-    background: #667eea;
+    background: #00a860;
     color: white;
-    border-color: #667eea;
 }
 
 /* Loading Overlay Override */

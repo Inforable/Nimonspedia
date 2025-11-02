@@ -28,7 +28,7 @@
                                  alt="<?= htmlspecialchars($data['product']['product_name']) ?>">
                         </div>
                         <button type="button" class="change-image-btn" onclick="document.getElementById('imageInput').click()">
-                            📷 Ganti Foto
+                            Ganti Foto
                         </button>
                         <input type="file" 
                                id="imageInput" 
