@@ -125,7 +125,13 @@ class Order extends Model
             $sql .= " AND o.created_at <= :date_to";
             $bindings[':date_to'] = $filters['date_to'];
         }
-        
+
+        // filter search - FIX: Case-insensitive search for Order ID or Buyer Name
+        if (!empty($filters['search'])) {
+            $sql .= " AND (LOWER(CAST(o.order_id AS CHAR)) LIKE LOWER(:search) OR LOWER(u.name) LIKE LOWER(:search))";
+            $bindings[':search'] = '%' . $filters['search'] . '%';
+        }
+
         // count total
         $countSql = "SELECT COUNT(*) as total FROM ({$sql}) as filtered";
         $countStmt = $this->db->prepare($countSql);

@@ -11,6 +11,7 @@ use Service\AuthService;
 use Service\CSRFService;
 use Service\FileService;
 use Service\LoggerService;
+use Service\AdvancedSearchService;
 use Validator\ProductValidator;
 use Exception\ValidationException;
 use Exception;
@@ -26,9 +27,10 @@ class ProductController extends Controller
     private LoggerService $logger;
     private FileService $fileService;
     private ProductValidator $productValidator;
+    private AdvancedSearchService $searchService;
 
     // Ctor
-    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel, AuthService $authService, Order $orderModel, CSRFService $csrfService, LoggerService $logger, FileService $fileService, ProductValidator $productValidator) {
+    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel, AuthService $authService, Order $orderModel, CSRFService $csrfService, LoggerService $logger, FileService $fileService, ProductValidator $productValidator, AdvancedSearchService $searchService) {
         $this->productModel = $productModel;
         $this->categoryModel = $categoryModel;
         $this->storeModel = $storeModel;
@@ -38,6 +40,7 @@ class ProductController extends Controller
         $this->logger = $logger;
         $this->fileService = $fileService;
         $this->productValidator = $productValidator;
+        $this->searchService = $searchService;
     }
 
     // Menampilkan halaman product management(seller)
@@ -191,6 +194,14 @@ class ProductController extends Controller
             
             $this->productModel->commit();
 
+            // Auto-index for advanced search
+            $updatedProduct = $this->productModel->find($productId);
+            $this->searchService->indexProduct(
+                $productId,
+                $updatedProduct['product_name'],
+                $updatedProduct['description']
+            );
+
             return $this->success('Produk berhasil diperbarui.');
 
         } catch (ValidationException $e) {
@@ -244,6 +255,13 @@ class ProductController extends Controller
             }
 
             $this->productModel->commit();
+
+            // Auto-index for advanced search
+            $this->searchService->indexProduct(
+                $newProduct['product_id'],
+                $data['product_name'],
+                $data['description']
+            );
 
             return $this->success('Produk berhasil ditambahkan', $newProduct);
         } catch (ValidationException $ve) {

@@ -101,6 +101,20 @@ $stats = $stats ?? [
                 </div>
             </section>
 
+            <!-- search section -->
+            <section class="search-section">
+                <div class="search-container">
+                    <input type="text"
+                           id="searchInput"
+                           class="search-input"
+                           placeholder="Cari Order ID atau Nama Buyer..."
+                           value="<?= htmlspecialchars($_GET['search'] ?? '') ?>">
+                    <button class="btn-clear-search" id="btnClearSearch" style="display: <?= !empty($_GET['search']) ? 'block' : 'none' ?>">
+                        ✕
+                    </button>
+                </div>
+            </section>
+
             <!-- daftar pesanan -->
             <section class="orders-list-section">
                 <?php if (empty($orders)): ?>

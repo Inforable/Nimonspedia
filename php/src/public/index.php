@@ -51,6 +51,10 @@ $container->set('FileService', function() {
     return new Service\FileService();
 });
 
+$container->set('AdvancedSearchService', function($c) {
+    return new Service\AdvancedSearchService($c->get('Database'));
+});
+
 $container->set('CartService', function($c) {
     return new Service\CartService($c->get('CartItem'));
 });
@@ -202,7 +206,8 @@ $container->set('Controller\ProductController', function($c) {
         $c->get('CSRFService'),
         $c->get('LoggerService'),
         $c->get('FileService'),
-        $c->get('ProductValidator')
+        $c->get('ProductValidator'),
+        $c->get('AdvancedSearchService')
     );
 });
 

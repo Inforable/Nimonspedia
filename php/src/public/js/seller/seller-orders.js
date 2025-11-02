@@ -465,6 +465,68 @@ document.addEventListener('DOMContentLoaded', function() {
         top: 0,
         behavior: 'smooth'
     });
+
+    // SEARCH FUNCTIONALITY
+    const searchInput = document.getElementById('searchInput');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+    let searchTimeout;
+
+    if (searchInput) {
+        // Debounced search (500ms delay)
+        searchInput.addEventListener('input', function(e) {
+            const searchValue = e.target.value.trim();
+
+            // Show/hide clear button
+            if (searchValue) {
+                btnClearSearch.style.display = 'block';
+            } else {
+                btnClearSearch.style.display = 'none';
+            }
+
+            // Clear previous timeout
+            clearTimeout(searchTimeout);
+
+            // Set new timeout
+            searchTimeout = setTimeout(function() {
+                performSearch(searchValue);
+            }, 500);
+        });
+
+        // Clear search button
+        if (btnClearSearch) {
+            btnClearSearch.addEventListener('click', function() {
+                searchInput.value = '';
+                btnClearSearch.style.display = 'none';
+                performSearch('');
+            });
+        }
+
+        // Enter key to search immediately
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                clearTimeout(searchTimeout);
+                performSearch(searchInput.value.trim());
+            }
+        });
+    }
+
+    function performSearch(searchQuery) {
+        // Get current URL params
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // Update search param
+        if (searchQuery) {
+            urlParams.set('search', searchQuery);
+        } else {
+            urlParams.delete('search');
+        }
+
+        // Reset to page 1 when searching
+        urlParams.set('page', '1');
+
+        // Redirect to new URL
+        window.location.href = `${window.location.pathname}?${urlParams.toString()}`;
+    }
 });
 
 // TODO: implementasi real-time notification untuk pesanan baru
