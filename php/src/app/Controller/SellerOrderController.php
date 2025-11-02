@@ -6,177 +6,145 @@ use Base\Controller;
 use Model\Order;
 use Model\Store;
 use Service\AuthService;
+use Service\OrderService;
+use Service\CSRFService;
+use Service\LoggerService;
+use Exception;
 
 class SellerOrderController extends Controller
 {
     private Order $orderModel;
     private Store $storeModel;
     private AuthService $authService;
+    private OrderService $orderService;
+    private CSRFService $csrfService;
+    private LoggerService $logger;
 
-    public function __construct(Order $orderModel, Store $storeModel, AuthService $authService)
+    public function __construct(Order $orderModel, Store $storeModel, AuthService $authService, OrderService $orderService, CSRFService $csrfService, LoggerService $logger)
     {
         $this->orderModel = $orderModel;
         $this->storeModel = $storeModel;
         $this->authService = $authService;
+        $this->orderService = $orderService;
+        $this->csrfService = $csrfService;
+        $this->logger = $logger;
     }
 
-    // menampilkan halaman daftar pesanan seller
-    public function index()
-    {
-        // cek autentikasi
-        $user = $this->authService->getCurrentUser();
-        if (!$user || $user['role'] !== 'SELLER') {
-            header('Location: /login');
-            exit;
-        }
-
-        // ambil store seller menggunakan findByUserId (bukan getStoreByUserId)
-        $store = $this->storeModel->findByUserId($user['user_id']);
-        if (!$store) {
-            header('Location: /seller/dashboard');
-            exit;
-        }
-
-        // ambil parameter filter dan pagination
-        $status = $_GET['status'] ?? 'all';
-        $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
-        $perPage = 10;
-        $offset = ($page - 1) * $perPage;
-
-        // ambil data pesanan dengan pagination
-        $ordersData = $this->orderModel->getOrdersBySeller($store['store_id'], $status, $perPage, $offset);
-        
-        // hitung total halaman
-        $totalOrders = $this->orderModel->countOrdersBySeller($store['store_id'], $status);
-        $totalPages = ceil($totalOrders / $perPage);
-
-        // ambil statistik pesanan
-        $stats = [
-            'waiting_approval' => $this->orderModel->countOrdersByStatus($store['store_id'], 'waiting_approval'),
-            'approved' => $this->orderModel->countOrdersByStatus($store['store_id'], 'approved'),
-            'on_delivery' => $this->orderModel->countOrdersByStatus($store['store_id'], 'on_delivery'),
-            'received' => $this->orderModel->countOrdersByStatus($store['store_id'], 'received'),
-            'rejected' => $this->orderModel->countOrdersByStatus($store['store_id'], 'rejected'),
-        ];
-
-        $this->view('seller/orders/index', [
-            'store' => $store,
-            'orders' => $ordersData,
-            'currentStatus' => $status,
-            'currentPage' => $page,
-            'totalPages' => $totalPages,
-            'totalOrders' => $totalOrders,
-            'stats' => $stats
-        ]);
-    }
-
-    // API untuk mendapatkan detail pesanan (AJAX)
-    public function getOrderDetail()
-    {
-        header('Content-Type: application/json');
-
-        // cek autentikasi
-        $user = $this->authService->getCurrentUser();
-        if (!$user || $user['role'] !== 'SELLER') {
-            echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-            exit;
-        }
-
-        // ambil order_id dari query string
-        $orderId = $_GET['order_id'] ?? null;
-        if (!$orderId) {
-            echo json_encode(['success' => false, 'message' => 'Order ID required']);
-            exit;
-        }
-
-        // ambil store seller
-        $store = $this->storeModel->findByUserId($user['user_id']);
-        if (!$store) {
-            echo json_encode(['success' => false, 'message' => 'Store not found']);
-            exit;
-        }
-
-        // ambil detail pesanan dengan items
-        $orderDetail = $this->orderModel->getOrderDetailWithItems($orderId, $store['store_id']);
-        
-        if (!$orderDetail) {
-            echo json_encode(['success' => false, 'message' => 'Order not found or unauthorized']);
-            exit;
-        }
-
-        echo json_encode(['success' => true, 'data' => $orderDetail]);
-    }
-
-    // API untuk update status pesanan (AJAX)
-    public function updateOrderStatus()
-    {
-        header('Content-Type: application/json');
-
-        // cek autentikasi
-        $user = $this->authService->getCurrentUser();
-        if (!$user || $user['role'] !== 'SELLER') {
-            echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-            exit;
-        }
-
-        // ambil data dari request body
-        $input = json_decode(file_get_contents('php://input'), true);
-        $orderId = $input['order_id'] ?? null;
-        $newStatus = $input['status'] ?? null;
-        $deliveryTime = $input['delivery_time'] ?? null;
-        $rejectReason = $input['reject_reason'] ?? null;
-
-        if (!$orderId || !$newStatus) {
-            echo json_encode(['success' => false, 'message' => 'Order ID and status required']);
-            exit;
-        }
-
-        // ambil store seller
-        $store = $this->storeModel->findByUserId($user['user_id']);
-        if (!$store) {
-            echo json_encode(['success' => false, 'message' => 'Store not found']);
-            exit;
-        }
-
-        // validasi bahwa pesanan milik toko ini
-        $order = $this->orderModel->getOrderById($orderId);
-        if (!$order || $order['store_id'] !== $store['store_id']) {
-            echo json_encode(['success' => false, 'message' => 'Order not found or unauthorized']);
-            exit;
-        }
-
-        // validasi status transition
-        $validTransitions = [
-            'waiting_approval' => ['approved', 'rejected'],
-            'approved' => ['on_delivery'],
-            'on_delivery' => [],
-            'received' => [],
-            'rejected' => []
-        ];
-
-        if (!in_array($newStatus, $validTransitions[$order['status']] ?? [])) {
-            echo json_encode(['success' => false, 'message' => 'Invalid status transition']);
-            exit;
-        }
-
-        // update status
+    // Menampilkan halaman daftar order(seller)
+    public function index() {
         try {
-            $updateData = ['status' => $newStatus];
+            $sellerId = $this->authService->getCurrentUserId();
+            $store = $this->storeModel->findByUserId($sellerId);
 
-            if ($newStatus === 'approved' && $deliveryTime) {
-                $updateData['delivery_time'] = $deliveryTime;
-                $updateData['confirmed_at'] = date('Y-m-d H:i:s');
-            } elseif ($newStatus === 'rejected' && $rejectReason) {
-                $updateData['reject_reason'] = $rejectReason;
+            // Ambil filter (termasuk status)
+            $filters = [
+                'status' => $_GET['status'] ?? 'all',
+                'page' => (int)($_GET['page'] ?? 1),
+                'limit' => 10,
+                // (AC: Search)
+                'search' => $_GET['search'] ?? null 
+            ];
+
+            // Ambil data pesanan
+            $orderData = $this->orderModel->getOrdersForSeller($store['store_id'], $filters);
+            
+            // Ambil statistik untuk tab filter
+            $statusCounts = $this->orderModel->getOrderStatsByStatus($store['store_id']);
+
+            return $this->view('seller/orders', [
+                'orders' => $orderData['orders'],
+                'pagination' => $orderData['pagination'],
+                'statusCounts' => $statusCounts,
+                'currentStatus' => $filters['status'],
+                'currentSearch' => $filters['search'],
+                '_token' => $this->csrfService->getToken()
+            ]);
+        } catch (Exception $e) {
+            $this->logger->logError('Gagal memuat halaman daftar pesanan', ['error' => $e->getMessage()]);
+            $this->authService->setFlashMessage('error', 'Gagal memuat halaman.');
+            return $this->redirect('/seller/dashboard');
+        }
+    }
+
+    // api untuk mendapatkan detail order(seller)
+    public function getOrderDetail() {
+        try {
+            $sellerId = $this->authService->getCurrentUserId();
+            $store = $this->storeModel->findByUserId($sellerId);
+            $orderId = (int)($params['id'] ?? 0);
+
+            $order = $this->orderModel->getOrderDetailWithItems($orderId, $store['store_id']);
+
+            if (!$order) {
+                return $this->error('Pesanan tidak ditemukan atau Anda tidak memiliki akses.', 404);
+            }
+            
+            return $this->success('Detail pesanan diambil', $order);
+
+        } catch (Exception $e) {
+            return $this->error('Gagal mengambil detail: ' . $e->getMessage(), 500);
+        }
+    }
+
+    // api untuk approve order(seller)
+    public function approve($params) {
+        try {
+            $sellerId = $this->authService->getCurrentUserId();
+            $store = $this->storeModel->findByUserId($sellerId);
+            $orderId = (int)($params['id'] ?? 0);
+            
+            $deliveryTime = $_POST['delivery_time'] ?? null;
+            if (empty($deliveryTime) || (int)$deliveryTime <= 0) {
+                return $this->error('Estimasi waktu pengiriman (hari) wajib diisi.', 400);
             }
 
-            $this->orderModel->updateOrderStatus($orderId, $updateData);
-
-            // TODO: kirim notifikasi ke buyer (email atau in-app notification)
+            $this->orderService->approveOrder($orderId, $store['store_id'], $deliveryTime);
             
-            echo json_encode(['success' => true, 'message' => 'Status pesanan berhasil diperbarui']);
-        } catch (\Exception $e) {
-            echo json_encode(['success' => false, 'message' => 'Gagal memperbarui status: ' . $e->getMessage()]);
+            return $this->success('Pesanan berhasil disetujui.');
+
+        } catch (Exception $e) {
+            $this->logger->logError('Approve order gagal', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+            return $this->error($e->getMessage(), 400);
+        }
+    }
+
+    // api untuk menolak order(seller)
+    public function reject($params) {
+        try {
+            $sellerId = $this->authService->getCurrentUserId();
+            $store = $this->storeModel->findByUserId($sellerId);
+            $orderId = (int)($params['id'] ?? 0);
+            $reason = $_POST['reject_reason'] ?? '';
+
+            if (empty(trim($reason))) {
+                return $this->error('Alasan penolakan wajib diisi.', 400);
+            }
+            
+            $this->orderService->rejectOrder($orderId, $store['store_id'], $reason);
+            
+            return $this->success('Pesanan berhasil ditolak. Saldo buyer telah dikembalikan.');
+
+        } catch (Exception $e) {
+            $this->logger->logError('Reject order gagal', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+            return $this->error($e->getMessage(), 400);
+        }
+    }
+
+    // api untuk menandai order sebagai dikirim(seller)
+    public function setDelivery($params)
+    {
+        try {
+            $sellerId = $this->authService->getCurrentUserId();
+            $store = $this->storeModel->findByUserId($sellerId);
+            $orderId = (int)($params['id'] ?? 0);
+
+            $this->orderService->setOrderOnDelivery($orderId, $store['store_id']);
+            
+            return $this->success('Status pesanan diubah menjadi "Dalam Pengiriman".');
+
+        } catch (Exception $e) {
+            $this->logger->logError('Set delivery gagal', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+            return $this->error($e->getMessage(), 400);
         }
     }
 }

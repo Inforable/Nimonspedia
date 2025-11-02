@@ -6,10 +6,12 @@ use Base\Controller;
 use Model\Store;
 use Model\Product;
 use Model\Category;
-// use Model\User;
-// use Model\Order;
+use Model\Order;
 use Service\AuthService;
 use Service\CSRFService;
+use Service\FileService;
+use Service\LoggerService;
+use Validator\StoreValidator;
 use Exception;
 
 class StoreController extends Controller
@@ -19,17 +21,25 @@ class StoreController extends Controller
     private Category $categoryModel;
     private AuthService $authService;
     private CSRFService $csrfService;
+    private StoreValidator $validator;
+    private Order $orderModel;
+    private FileService $fileService;
+    private LoggerService $logger;
 
     // Ctor
-    public function __construct(Store $storeModel, Product $productModel, Category $categoryModel, AuthService $authService, CSRFService $csrfService) {
+    public function __construct(Store $storeModel, Product $productModel, Category $categoryModel, AuthService $authService, CSRFService $csrfService, StoreValidator $validator, Order $orderModel, FileService $fileService, LoggerService $logger) {
         $this->storeModel = $storeModel;
         $this->productModel = $productModel;
         $this->categoryModel = $categoryModel;
         $this->authService = $authService;
         $this->csrfService = $csrfService;
+        $this->validator = $validator;
+        $this->orderModel = $orderModel;
+        $this->fileService = $fileService;
+        $this->logger = $logger;
     }
 
-    // Menampilkan store detail page
+    // Menampilkan store detail page (buyer)
     public function show($id) {
         try {
             $storeId = $id;
@@ -67,7 +77,7 @@ class StoreController extends Controller
         }
     }
 
-    // api untuk mengambil produk dari toko tertentu dengan filter
+    // api untuk mengambil produk dari toko tertentu dengan filter (buyer)
     public function getStoreProducts($id) {
         try {
             $storeId = $id;
@@ -96,240 +106,76 @@ class StoreController extends Controller
         }
     }
 
-    // ----------------------------------------------------------------------------------------------------------------------------
-
-    // render halaman dashboard seller
+    // Menampilkan dashboard seller (seller)
     public function dashboard() {
         try {
-            // ambil user id dari session
-            // NOTE: session structure adalah flat: $_SESSION['user_id'], bukan $_SESSION['user']['user_id']
-            $currentUserId = $_SESSION['user_id'] ?? null;
-            
-            if (!$currentUserId) {
-                return $this->redirect('/login');
-            }
+            $sellerId = $this->authService->getCurrentUserId();
 
             // ambil data toko
-            $store = $this->storeModel->findByUserId($currentUserId);
-            
+            $store = $this->storeModel->findByUserId($sellerId);
             if (!$store) {
-                // seller belum punya toko, redirect ke halaman buat toko
-                // TODO: buat halaman untuk create store pertama kali
-                return $this->error('Toko Tidak Ditemukan. Silakan Buat Toko Terlebih Dahulu.', 404);
+                // Jika seller (karena lolos middleware) tapi belum punya toko (misal: proses registrasi gagal)
+                $this->authService->setFlashMessage('error', 'Profil toko Anda tidak ditemukan.');
+                return $this->redirect('/logout');
             }
 
-            // ambil statistik
-            $storeId = $store['store_id'];
-            $totalProducts = $this->storeModel->getTotalProducts($storeId);
-            $lowStockProducts = $this->storeModel->getLowStockProducts($storeId, 10);
-            
-            // ambil statistik order menggunakan orderModel
-            $pendingOrders = $this->orderModel->getPendingOrdersCount($storeId);
-            $totalRevenue = $this->orderModel->getTotalRevenue($storeId);
-            
+            // ambil quick stats
             $stats = [
-                'total_products' => $totalProducts,
-                'low_stock_products' => $lowStockProducts,
-                'pending_orders' => $pendingOrders,
-                'total_revenue' => $totalRevenue
+                'total_products' => $this->productModel->countProductsForSeller($store['store_id']),
+                'pending_orders' => $this->orderModel->getPendingOrdersCount($store['store_id']),
+                'low_stock_products' => count($this->productModel->getLowStockProducts($store['store_id'])),
+                'total_revenue' => $this->orderModel->getTotalRevenue($store['store_id'])
             ];
 
-            // render view dashboard seller
+            // render view
             return $this->view('seller/dashboard', [
                 'store' => $store,
-                'stats' => $stats
+                'stats' => $stats,
+                '_token' => $this->csrfService->getToken()
             ]);
-
         } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            $this->logger->logError('Error loading seller dashboard', ['seller_id' => $sellerId, 'error' => $e->getMessage()]);
+            $this->authService->setFlashMessage('error', 'Terjadi kesalahan saat memuat dashboard toko.');
+            return $this->redirect('/'); 
         }
     }
 
-    // API untuk mendapatkan data toko seller yang sedang login
-    public function getMyStore() {
-        try {
-            $currentUserId = $_SESSION['user_id'] ?? null;
-            
-            if (!$currentUserId) {
-                return $this->error('Unauthorized', 401);
-            }
-
-            $store = $this->storeModel->findByUserId($currentUserId);
-            
-            if (!$store) {
-                return $this->error('Toko Tidak Ditemukan', 404);
-            }
-
-            return $this->success('Data Toko Berhasil Diambil', $store);
-
-        } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
-        }
-    }
-
-    // API untuk membuat toko baru
-    public function create() {
-        try {
-            $currentUserId = $_SESSION['user_id'] ?? null;
-            
-            if (!$currentUserId) {
-                return $this->error('Unauthorized', 401);
-            }
-
-            // cek apakah seller sudah punya toko
-            $existingStore = $this->storeModel->findByUserId($currentUserId);
-            if ($existingStore) {
-                return $this->error('Anda Sudah Memiliki Toko', 400);
-            }
-
-            // ambil data input
-            $storeName = $_POST['store_name'] ?? '';
-            $storeDescription = $_POST['store_description'] ?? '';
-
-            // validasi
-            if (empty($storeName)) {
-                return $this->error('Nama Toko Wajib Diisi', 400);
-            }
-
-            // handle upload logo jika ada
-            $logoPath = null;
-            if (isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
-                $logoPath = $this->handleLogoUpload($_FILES['store_logo']);
-            }
-
-            // buat toko baru
-            $storeData = [
-                'user_id' => $currentUserId,
-                'store_name' => $storeName,
-                'store_description' => $storeDescription,
-                'store_logo_path' => $logoPath
-            ];
-
-            $newStore = $this->storeModel->create($storeData);
-
-            if (!$newStore) {
-                return $this->error('Gagal Membuat Toko', 500);
-            }
-
-            return $this->success('Toko Berhasil Dibuat', $newStore);
-
-        } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
-        }
-    }
-
-    // API untuk update informasi toko
+    // API untuk update informasi toko (seller)
     public function update() {
         try {
-            $currentUserId = $_SESSION['user_id'] ?? null;
+            $sellerId = $this->authService->getCurrentUserId();
+            $store = $this->storeModel->findByUserId($sellerId);
             
-            if (!$currentUserId) {
-                return $this->error('Unauthorized', 401);
+            if (!$store) {
+                return $this->error('Toko tidak ditemukan', 404);
             }
 
             // ambil data toko
-            $store = $this->storeModel->findByUserId($currentUserId);
-            
-            if (!$store) {
-                return $this->error('Toko Tidak Ditemukan', 404);
-            }
-
-            // ambil data input
-            $updateData = [];
-            
-            if (isset($_POST['store_name'])) {
-                $updateData['store_name'] = $_POST['store_name'];
-            }
-            
-            if (isset($_POST['store_description'])) {
-                $updateData['store_description'] = $_POST['store_description'];
-            }
-
-            // handle upload logo baru jika ada
-            if (isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
-                $logoPath = $this->handleLogoUpload($_FILES['store_logo']);
-                $updateData['store_logo_path'] = $logoPath;
-                
-                // hapus logo lama jika ada
-                if (!empty($store['store_logo_path']) && file_exists($this->uploadDir . basename($store['store_logo_path']))) {
-                    @unlink($this->uploadDir . basename($store['store_logo_path']));
-                }
-            }
-
-            if (empty($updateData)) {
-                return $this->error('Tidak Ada Data yang Diubah', 400);
-            }
-
-            // update toko
-            $updated = $this->storeModel->update($store['store_id'], $updateData);
-
-            if (!$updated) {
-                return $this->error('Gagal Mengupdate Toko', 500);
-            }
-
-            return $this->success('Toko Berhasil Diupdate');
-
-        } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
-        }
-    }
-
-    // API untuk mendapatkan statistik dashboard
-    public function getStats() {
-        try {
-            $currentUserId = $_SESSION['user_id'] ?? null;
-            
-            if (!$currentUserId) {
-                return $this->error('Unauthorized', 401);
-            }
-
-            $store = $this->storeModel->findByUserId($currentUserId);
-            
-            if (!$store) {
-                return $this->error('Toko Tidak Ditemukan', 404);
-            }
-
-            $storeId = $store['store_id'];
-            
-            $stats = [
-                'total_products' => $this->storeModel->getTotalProducts($storeId),
-                'low_stock_products' => $this->storeModel->getLowStockProducts($storeId, 10),
-                'pending_orders' => $this->orderModel->getPendingOrdersCount($storeId),
-                'total_revenue' => $this->orderModel->getTotalRevenue($storeId)
+            $data = [
+                'store_name' => $_POST['store_name'] ?? '',
+                'store_description' => $_POST['store_description'] ?? ''
             ];
+            $fileData = $_FILES['store_logo'] ?? null;
+            
+            // validasi data
+            if (!$this->validator->validateUpdate($data, $fileData)) {
+                return $this->error('Validasi gagal', 400, $this->validator->getErrors());
+            }
 
-            return $this->success('Statistik Berhasil Diambil', $stats);
+            // handle file upload jika ada 
+            if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
+                // Panggil FileService untuk upload dan hapus yang lama
+                $this->fileService->deleteFile($store['store_logo_path']);
+                $data['store_logo_path'] = $this->fileService->handleUpload($fileData, 'logos', ['image/jpeg', 'image/png', 'image/webp'], 2*1024*1024);
+            }
+            
+            // update database
+            $this->storeModel->update($store['store_id'], $data);
+            
+            return $this->success('Informasi toko berhasil diperbarui.', $data);
 
         } catch (Exception $e) {
             return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
         }
-    }
-
-    // helper function untuk handle upload logo
-    private function handleLogoUpload($file) {
-        // validasi file
-        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-        $maxSize = 2 * 1024 * 1024; // 2MB
-
-        if (!in_array($file['type'], $allowedTypes)) {
-            throw new Exception('Format File Tidak Didukung. Gunakan JPG, PNG, atau GIF');
-        }
-
-        if ($file['size'] > $maxSize) {
-            throw new Exception('Ukuran File Terlalu Besar. Maksimal 2MB');
-        }
-
-        // generate nama file unik
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'store_' . uniqid() . '.' . $extension;
-        $targetPath = $this->uploadDir . $filename;
-
-        // upload file
-        if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-            throw new Exception('Gagal Mengupload File');
-        }
-
-        // return relative path
-        return '/uploads/stores/' . $filename;
     }
 }
