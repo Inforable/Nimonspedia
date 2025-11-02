@@ -50,7 +50,31 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
 
         // Tambahkan event listener ke form yang baru dibuat
-        document.getElementById('dynamicEditStoreForm').addEventListener('submit', handleFormSubmit);
+        const dynamicForm = document.getElementById('dynamicEditStoreForm');
+        dynamicForm.addEventListener('submit', handleFormSubmit);
+
+        // Handle Enter key - submit form on Enter in text inputs, but not in textarea
+        const storeNameInput = document.getElementById('store_name');
+        const storeDescTextarea = document.getElementById('store_description');
+
+        if (storeNameInput) {
+            storeNameInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    dynamicForm.requestSubmit(); // Trigger form submit
+                }
+            });
+        }
+
+        // Prevent Enter in textarea from submitting form (allow newlines)
+        if (storeDescTextarea) {
+            storeDescTextarea.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    // Allow default behavior (insert newline)
+                    e.stopPropagation();
+                }
+            });
+        }
 
         editModal.classList.add('modal-open');
     };
@@ -105,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
         xhr.onload = function() {
             submitBtn.disabled = false;
             submitBtn.innerHTML = 'Simpan Perubahan';
-            
+
             try {
                 const response = JSON.parse(xhr.responseText);
 
@@ -136,11 +160,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (storeDescEl && updatedStore.store_description) {
                         storeDescEl.textContent = updatedStore.store_description;
                         // Tampilkan element jika sebelumnya hidden (dari empty state)
-                        storeDescEl.style.display = '';
+                        storeDescEl.classList.remove('hidden');
                         // Hide empty state jika ada
                         const emptyState = document.querySelector('.empty-state-inline');
                         if (emptyState) {
-                            emptyState.style.display = 'none';
+                            emptyState.classList.add('hidden');
                         }
                     }
 
@@ -156,7 +180,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     showToast(response.message || 'Terjadi kesalahan.', 'error');
                 }
             } catch (err) {
-                showToast('Gagal memproses respons server.', 'error');
+                // Log the actual error for debugging
+                console.error('Error parsing server response:', err);
+                console.error('Response status:', xhr.status);
+                console.error('Response text:', xhr.responseText);
+                showToast('Gagal memproses respons server. Periksa console untuk detail.', 'error');
             }
         };
         

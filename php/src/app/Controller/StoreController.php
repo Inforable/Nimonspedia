@@ -145,7 +145,7 @@ class StoreController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            
+
             if (!$store) {
                 return $this->error('Toko tidak ditemukan', 404);
             }
@@ -156,25 +156,30 @@ class StoreController extends Controller
                 'store_description' => $_POST['store_description'] ?? ''
             ];
             $fileData = $_FILES['store_logo'] ?? null;
-            
-            // validasi data
-            if (!$this->validator->validateUpdate($data, $fileData)) {
-                return $this->error('Validasi gagal', 400, $this->validator->getErrors());
-            }
 
-            // handle file upload jika ada 
+            // validasi data - validator melempar ValidationException jika gagal
+            $this->validator->validateUpdate($data, $fileData, $store['store_id']);
+
+            // handle file upload jika ada
             if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
                 // Panggil FileService untuk upload dan hapus yang lama
                 $this->fileService->deleteFile($store['store_logo_path']);
                 $data['store_logo_path'] = $this->fileService->handleUpload($fileData, 'logos', ['image/jpeg', 'image/png', 'image/webp'], 2*1024*1024);
             }
-            
+
             // update database
             $this->storeModel->update($store['store_id'], $data);
-            
-            return $this->success('Informasi toko berhasil diperbarui.', $data);
 
+            // Ambil data toko yang sudah diupdate untuk dikembalikan ke frontend
+            $updatedStore = $this->storeModel->findByUserId($sellerId);
+
+            return $this->success('Informasi toko berhasil diperbarui.', $updatedStore);
+
+        } catch (\Exception\ValidationException $e) {
+            // Handle validation errors
+            return $this->error($e->getMessage(), 400, $e->getErrors());
         } catch (Exception $e) {
+            $this->logger->logError('Error updating store', ['seller_id' => $sellerId ?? null, 'error' => $e->getMessage()]);
             return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
         }
     }

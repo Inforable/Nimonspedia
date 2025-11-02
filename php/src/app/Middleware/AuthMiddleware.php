@@ -21,8 +21,19 @@ class AuthMiddleware
 
     // helper: cek apakah request adalah ajax
     private function isAjaxRequest() {
-        return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-               strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        // Check header X-Requested-With
+        $isXhrHeader = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+                       strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
+        // Check if Content-Type is JSON
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        $isJsonContent = strpos($contentType, 'application/json') !== false;
+
+        // Check if URL starts with /api/
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        $isApiPath = strpos($requestUri, '/api/') !== false;
+
+        return $isXhrHeader || $isJsonContent || $isApiPath;
     }
 
     // helper: return json error
@@ -63,16 +74,24 @@ class AuthMiddleware
 
     // cek apakah user adalah seller
     public function handleSeller($next) {
+        error_log('=== SELLER MIDDLEWARE DEBUG ===');
+        error_log('Request URI: ' . ($_SERVER['REQUEST_URI'] ?? 'N/A'));
+        error_log('Is logged in: ' . ($this->authService->isLoggedIn() ? 'YES' : 'NO'));
+        error_log('Is seller: ' . ($this->authService->isSeller() ? 'YES' : 'NO'));
+
         if (!$this->authService->isSeller()) {
+            error_log('ERROR: User is not a seller, redirecting to /');
+
             if ($this->isAjaxRequest()) {
                 $this->jsonError('akses ditolak. anda bukan seller', 403);
             }
-            
+
             $this->authService->setFlashMessage('error', 'akses ditolak. anda bukan seller');
             header("Location: /");
             exit();
         }
 
+        error_log('SUCCESS: User is seller, proceeding...');
         return $next();
     }
 

@@ -100,7 +100,13 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            $productId = (int)($params['id'] ?? 0);
+
+            // Handle both string and array params
+            if (is_array($params)) {
+                $productId = (int)($params['id'] ?? 0);
+            } else {
+                $productId = (int)$params;
+            }
 
             $product = $this->productModel->find($productId);
             if (!$product || $product['store_id'] != $store['store_id']) {
@@ -123,19 +129,35 @@ class ProductController extends Controller
     // api untuk mengupdate produk(seller)
     public function update($params) {
         try {
+            error_log('=== UPDATE PRODUCT DEBUG ===');
+            error_log('Params: ' . json_encode($params));
+            error_log('POST data: ' . json_encode(array_keys($_POST)));
+            error_log('FILES data: ' . json_encode(array_keys($_FILES)));
+
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            $productId = (int)($params['id'] ?? 0);
-            
+
+            // Handle both string and array params
+            if (is_array($params)) {
+                $productId = (int)($params['id'] ?? 0);
+            } else {
+                $productId = (int)$params;
+            }
+
+            error_log('Product ID: ' . $productId);
+
             $product = $this->productModel->find($productId);
             if (!$product || $product['store_id'] != $store['store_id']) {
+                error_log('ERROR: Product not found or access denied');
                 return $this->error('Akses ditolak.', 403);
             }
 
+            error_log('Product found, proceeding with update...');
+
             $data = $_POST;
             $fileData = $_FILES['main_image'] ?? null;
-            
-            $this->validator->validate($data, $fileData, $productId);
+
+            $this->productValidator->validate($data, $fileData, $productId);
 
             $updateData = [
                 'product_name' => $data['product_name'],
@@ -147,7 +169,7 @@ class ProductController extends Controller
             if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
                 $this->fileService->deleteFile($product['main_image_path']);
                 $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                $updateData['main_image_path'] = $this->fileService->upload($fileData, 'products', $allowedTypes, 2*1024*1024);
+                $updateData['main_image_path'] = $this->fileService->handleUpload($fileData, 'products', $allowedTypes, 2*1024*1024);
             }
 
             $this->productModel->beginTransaction();
@@ -179,16 +201,23 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            
+
+            // debug log
+            error_log('=== PRODUCT STORE DEBUG ===');
+            error_log('POST data: ' . json_encode(array_keys($_POST)));
+            error_log('FILES data: ' . json_encode(array_keys($_FILES)));
+            error_log('category_ids: ' . json_encode($_POST['category_ids'] ?? 'NOT SET'));
+            error_log('main_image error: ' . ($_FILES['main_image']['error'] ?? 'NOT SET'));
+
             // validasi input
-            $this->validator->validateStore($_POST, $_FILES);
-            
+            $this->productValidator->validate($_POST, $_FILES['main_image'] ?? null, false);
+
             $data = $_POST;
-            
+
             // handle upload image
             $imagePath = null;
             if (isset($_FILES['main_image']) && $_FILES['main_image']['error'] === UPLOAD_ERR_OK) {
-                $imagePath = $this->fileService->upload($_FILES['main_image'], 'products');
+                $imagePath = $this->fileService->handleUpload($_FILES['main_image'], 'products', ['image/jpeg', 'image/png', 'image/webp'], 2*1024*1024);
             }
 
             $this->productModel->beginTransaction();
@@ -220,23 +249,52 @@ class ProductController extends Controller
         }
     }
 
-    // api untuk menampilkan form edit produk(seller)
+    // menampilkan form edit produk(seller)
     public function edit($params) {
         try {
+            error_log('=== EDIT PRODUCT DEBUG ===');
+            error_log('Params: ' . json_encode($params));
+            error_log('Params type: ' . gettype($params));
+
             $sellerId = $this->authService->getCurrentUserId();
+            error_log('Seller ID: ' . $sellerId);
+
             $store = $this->storeModel->findByUserId($sellerId);
-            $productId = (int)($params['id'] ?? 0);
+            error_log('Store: ' . json_encode($store));
+
+            // Handle both string and array params
+            if (is_array($params)) {
+                $productId = (int)($params['id'] ?? 0);
+            } else {
+                $productId = (int)$params;
+            }
+            error_log('Product ID: ' . $productId);
+
+            if (!$productId) {
+                error_log('ERROR: Product ID is 0 or invalid');
+                $this->authService->setFlashMessage('error', 'ID produk tidak valid.');
+                return $this->redirect('/seller/products');
+            }
 
             $product = $this->productModel->find($productId);
-            
+            error_log('Product found: ' . json_encode($product));
+
             // Otorisasi: Pastikan produk milik seller ini
-            if (!$product || $product['store_id'] != $store['store_id']) {
-                return $this->error('Produk tidak ditemukan atau Anda tidak memiliki akses.', 404);
+            if (!$product) {
+                error_log('ERROR: Product not found');
+                $this->authService->setFlashMessage('error', 'Produk tidak ditemukan.');
+                return $this->redirect('/seller/products');
             }
-            
+
+            if ($product['store_id'] != $store['store_id']) {
+                error_log('ERROR: Store ID mismatch. Product store: ' . $product['store_id'] . ', User store: ' . $store['store_id']);
+                $this->authService->setFlashMessage('error', 'Anda tidak memiliki akses ke produk ini.');
+                return $this->redirect('/seller/products');
+            }
+
             $categories = $this->categoryModel->all();
             $productCategories = $this->productModel->getProductCategories($productId);
-            
+
             return $this->view('seller/edit-product', [
                 'product' => $product,
                 'categories' => $categories,

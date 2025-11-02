@@ -186,7 +186,7 @@ $stats = $stats ?? [
                                 </svg>
                                 <p class="empty-text">Belum ada deskripsi toko. Tambahkan deskripsi untuk menarik lebih banyak pembeli.</p>
                                 <button onclick="openEditStoreModal()" class="btn-secondary-small">Tambah Deskripsi</button>
-                                <p id="store-description-display" style="display:none;"></p>
+                                <p id="store-description-display" class="hidden"></p>
                             </div>
                         <?php endif; ?>
                     </div>

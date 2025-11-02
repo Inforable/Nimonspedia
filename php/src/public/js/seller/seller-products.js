@@ -132,18 +132,19 @@ function renderProducts(products) {
     const productsTable = document.getElementById('productsTable');
 
     // hide loading
-    loadingState.style.display = 'none';
+    loadingState.classList.add('hidden');
 
     if (!products || products.length === 0) {
         // show empty state
-        productsTable.style.display = 'none';
-        emptyState.style.display = 'flex';
+        productsTable.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
         return;
     }
 
     // show table
-    emptyState.style.display = 'none';
-    productsTable.style.display = 'block';
+    emptyState.classList.add('hidden');
+    productsTable.classList.remove('hidden');
 
     // render table rows
     tableBody.innerHTML = products.map(product => createProductRow(product)).join('');
@@ -228,16 +229,17 @@ function createProductRow(product) {
 
 function renderPagination(pagination) {
     const container = document.getElementById('paginationContainer');
-    
+
     if (!pagination || pagination.total_pages <= 1) {
-        container.style.display = 'none';
+        container.classList.add('hidden');
         return;
     }
 
     totalPages = pagination.total_pages;
     currentPage = pagination.current_page;
 
-    container.style.display = 'flex';
+    container.classList.remove('hidden');
+    container.classList.add('flex');
     container.innerHTML = `
         <div class="pagination-info">
             Halaman ${currentPage} dari ${totalPages} (Total: ${pagination.total_items} Produk)
@@ -282,14 +284,15 @@ function showDeleteModal(productId, productName) {
     deleteProductId = productId;
     const modal = document.getElementById('deleteModal');
     const message = document.getElementById('deleteModalMessage');
-    
+
     message.textContent = `Apakah Anda yakin ingin menghapus "${productName}"? Tindakan ini tidak dapat dibatalkan.`;
-    modal.style.display = 'flex';
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 }
 
 function closeDeleteModal() {
     deleteProductId = null;
-    document.getElementById('deleteModal').style.display = 'none';
+    document.getElementById('deleteModal').classList.add('hidden');
 }
 
 async function confirmDelete() {
@@ -305,14 +308,15 @@ async function confirmDelete() {
         const csrfToken = csrfData.data.token;
 
         // delete product
-        const response = await fetch('/api/seller/products', {
-            method: 'DELETE',
+        const response = await fetch(`/api/seller/products/delete/${deleteProductId}`, {
+            method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-Token': csrfToken
+                'X-CSRF-Token': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
             },
             body: JSON.stringify({
-                product_id: deleteProductId
+                csrf_token: csrfToken
             })
         });
 
@@ -339,7 +343,7 @@ async function confirmDelete() {
 // =================================================================
 
 function editProduct(productId) {
-    window.location.href = `/seller/products/edit?id=${productId}`;
+    window.location.href = `/seller/products/edit/${productId}`;
 }
 
 // =================================================================
@@ -347,15 +351,17 @@ function editProduct(productId) {
 // =================================================================
 
 function showLoadingState() {
-    document.getElementById('loadingState').style.display = 'flex';
-    document.getElementById('emptyState').style.display = 'none';
-    document.getElementById('productsTable').style.display = 'none';
+    document.getElementById('loadingState').classList.remove('hidden');
+    document.getElementById('loadingState').classList.add('flex');
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('productsTable').classList.add('hidden');
 }
 
 function showErrorState() {
-    document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'flex';
-    document.getElementById('productsTable').style.display = 'none';
+    document.getElementById('loadingState').classList.add('hidden');
+    document.getElementById('emptyState').classList.remove('hidden');
+    document.getElementById('emptyState').classList.add('flex');
+    document.getElementById('productsTable').classList.add('hidden');
 }
 
 // =================================================================

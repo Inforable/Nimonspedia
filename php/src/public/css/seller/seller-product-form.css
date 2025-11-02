@@ -286,6 +286,13 @@ body {
     object-fit: contain;
 }
 
+.preview-overlay {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
 .btn-change-image {
     display: flex;
     align-items: center;

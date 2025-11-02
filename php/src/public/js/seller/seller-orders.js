@@ -118,7 +118,7 @@ function renderOrderDetail(order) {
         rejectReasonHTML = `
             <div class="detail-row">
                 <span class="detail-label">Alasan Penolakan:</span>
-                <span class="detail-value" style="color: #e74c3c;">${escapeHtml(order.reject_reason)}</span>
+                <span class="detail-value text-danger">${escapeHtml(order.reject_reason)}</span>
             </div>
         `;
     }
@@ -176,21 +176,21 @@ function renderOrderDetail(order) {
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Alamat Pengiriman:</span>
-                    <span class="detail-value" style="text-align: left; margin-left: auto; max-width: 60%;">
+                    <span class="detail-value text-left ml-auto max-w-60">
                         ${escapeHtml(order.shipping_address)}
                     </span>
                 </div>
             </div>
         </div>
-        
+
         <div class="detail-section">
             <h3 class="detail-section-title">Item Pesanan</h3>
             <div class="order-items-list">
                 ${itemsHTML}
             </div>
-            <div class="detail-row" style="border-top: 2px solid #e8eaed; padding-top: 16px; margin-top: 16px;">
-                <span class="detail-label" style="font-size: 1rem; font-weight: 700;">Total:</span>
-                <span class="detail-value" style="font-size: 1.25rem; color: #42b549;">
+            <div class="detail-row border-t-2 pt-4 mt-4">
+                <span class="detail-label text-base font-bold">Total:</span>
+                <span class="detail-value text-xl text-success">
                     Rp ${formatPrice(order.total_price)}
                 </span>
             </div>
@@ -213,13 +213,13 @@ function approveOrder(orderId) {
     content.innerHTML = `
         <div class="detail-section">
             <h3 class="detail-section-title">Terima Pesanan</h3>
-            <p style="margin-bottom: 20px; color: #6d7588;">Masukkan estimasi waktu pengiriman untuk pesanan ini:</p>
-            
+            <p class="mb-5 text-secondary">Masukkan estimasi waktu pengiriman untuk pesanan ini:</p>
+
             <div class="input-group">
                 <label class="input-label" for="deliveryTime">Estimasi Waktu Pengiriman</label>
-                <input type="date" id="deliveryTime" class="input-field" 
+                <input type="date" id="deliveryTime" class="input-field"
                        min="${new Date().toISOString().split('T')[0]}" required>
-                <small style="color: #6d7588; margin-top: 4px; display: block;">
+                <small class="text-secondary mt-1 visible">
                     Pilih tanggal perkiraan barang sampai ke pembeli
                 </small>
             </div>
@@ -294,12 +294,12 @@ function showRejectForm(orderId) {
     content.innerHTML = `
         <div class="detail-section">
             <h3 class="detail-section-title">Tolak Pesanan</h3>
-            <p style="margin-bottom: 20px; color: #6d7588;">Berikan alasan penolakan pesanan ini:</p>
-            
+            <p class="mb-5 text-secondary">Berikan alasan penolakan pesanan ini:</p>
+
             <div class="input-group">
                 <label class="input-label" for="rejectReason">Alasan Penolakan</label>
-                <textarea id="rejectReason" class="input-field" 
-                          placeholder="Contoh: Stok produk habis, produk tidak tersedia lagi, dll." 
+                <textarea id="rejectReason" class="input-field"
+                          placeholder="Contoh: Stok produk habis, produk tidak tersedia lagi, dll."
                           required></textarea>
             </div>
             
@@ -417,14 +417,14 @@ function showError(message) {
     const content = document.getElementById('orderDetailContent');
     content.innerHTML = `
         <div class="empty-state">
-            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #e74c3c; margin-bottom: 16px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-danger mb-4">
                 <circle cx="12" cy="12" r="10"/>
                 <line x1="15" y1="9" x2="9" y2="15"/>
                 <line x1="9" y1="9" x2="15" y2="15"/>
             </svg>
             <h3 class="empty-title">Terjadi Kesalahan</h3>
             <p class="empty-desc">${escapeHtml(message)}</p>
-            <div style="margin-top: 24px;">
+            <div class="mt-6">
                 <button class="btn-action btn-secondary" onclick="closeOrderDetailModal()">Tutup</button>
             </div>
         </div>

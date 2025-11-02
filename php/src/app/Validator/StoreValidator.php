@@ -26,8 +26,8 @@ class StoreValidator
             $errors['store_name'] = 'Nama toko tidak boleh lebih dari 100 karakter.';
         } else {
             // validasi unik nama toko
-            $existing = $this->storeModel->findByName($data['store_name']);
-            
+            $existing = $this->storeModel->findByStoreName($data['store_name']);
+
             if ($existing && $existing['store_id'] != $currentStoreId) {
                 $errors['store_name'] = 'Nama toko ini sudah digunakan.';
             }

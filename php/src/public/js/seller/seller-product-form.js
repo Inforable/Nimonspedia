@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function() {
     initFormHandlers();
     initImageUpload();
     initCharCounters();
-    fetchCsrfToken();
 });
 
 // =================================================================
@@ -131,13 +130,19 @@ async function handleFormSubmit(e) {
         }
 
         // debug: log csrf token
-        console.log('csrf token:', csrfTokenElement.value);
+        const csrfTokenValue = csrfTokenElement.value;
+        console.log('csrf token value:', csrfTokenValue);
+        console.log('csrf token length:', csrfTokenValue.length);
+
+        if (!csrfTokenValue || csrfTokenValue.length === 0) {
+            throw new Error('csrf token kosong. silakan refresh halaman.');
+        }
 
         formData.append('product_name', productNameElement.value.trim());
         formData.append('description', descriptionElement.value);
         formData.append('price', priceElement.value);
         formData.append('stock', stockElement.value);
-        formData.append('csrf_token', csrfTokenElement.value);
+        formData.append('csrf_token', csrfTokenValue);
 
         // tambahkan kategori yang dipilih
         const selectedCategories = document.querySelectorAll('input[name="category_ids[]"]:checked');
@@ -149,10 +154,30 @@ async function handleFormSubmit(e) {
         // tambahkan image jika ada
         const imageInput = document.getElementById('mainImage');
         if (imageInput && imageInput.files && imageInput.files.length > 0) {
-            console.log('image file:', imageInput.files[0].name, imageInput.files[0].size);
+            console.log('appending image file:', imageInput.files[0].name, imageInput.files[0].size, imageInput.files[0].type);
             formData.append('main_image', imageInput.files[0]);
         } else {
-            console.log('no image selected');
+            console.log('ERROR: no image selected - this should not happen!');
+        }
+
+        // debug: verify formdata AFTER all appends
+        console.log('=== FormData Final Contents ===');
+        let hasFile = false;
+        for (let [key, value] of formData.entries()) {
+            if (key === 'csrf_token') {
+                console.log(`  ${key}: ${value.substring(0, 20)}...`);
+            } else if (key === 'main_image') {
+                hasFile = true;
+                console.log(`  ${key}: [File: ${value.name}, Size: ${value.size}, Type: ${value.type}]`);
+            } else if (typeof value === 'string') {
+                console.log(`  ${key}: ${value.substring(0, 50)}${value.length > 50 ? '...' : ''}`);
+            } else {
+                console.log(`  ${key}:`, value);
+            }
+        }
+        console.log('Has file in FormData:', hasFile);
+        if (!hasFile) {
+            throw new Error('CRITICAL: File not in FormData!');
         }
 
         // debug: log request
@@ -161,6 +186,9 @@ async function handleFormSubmit(e) {
         // kirim data via ajax
         const response = await fetch('/api/seller/products', {
             method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: formData
         });
 
@@ -187,7 +215,30 @@ async function handleFormSubmit(e) {
                 window.location.href = '/seller/products';
             }, 1500);
         } else {
-            throw new Error(data.message || 'gagal menyimpan produk');
+            // cek apakah ada error validasi detail
+            if (data.data && typeof data.data === 'object') {
+                // tampilkan error untuk setiap field
+                Object.keys(data.data).forEach(field => {
+                    const errorMsg = data.data[field];
+                    // map field name ke error element id
+                    const errorElementMap = {
+                        'product_name': 'nameError',
+                        'description': 'descError',
+                        'price': 'priceError',
+                        'stock': 'stockError',
+                        'category_ids': 'categoryError',
+                        'main_image': 'imageError'
+                    };
+
+                    const errorElementId = errorElementMap[field];
+                    if (errorElementId) {
+                        showError(errorElementId, errorMsg);
+                    }
+                });
+                throw new Error(data.error || 'validasi gagal, periksa form anda');
+            } else {
+                throw new Error(data.error || data.message || 'gagal menyimpan produk');
+            }
         }
 
     } catch (error) {
@@ -277,9 +328,12 @@ function validateForm() {
         isValid = false;
     }
 
-    // validasi image (optional - hanya validasi jika ada file)
+    // validasi image (wajib untuk tambah produk)
     const imageInput = document.getElementById('mainImage');
-    if (imageInput && imageInput.files && imageInput.files.length > 0) {
+    if (!imageInput || !imageInput.files || imageInput.files.length === 0) {
+        showError('imageError', 'foto produk wajib diupload');
+        isValid = false;
+    } else {
         const file = imageInput.files[0];
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
         const maxSize = 2 * 1024 * 1024; // 2mb
@@ -318,10 +372,12 @@ function initImageUpload() {
         return;
     }
 
-    // click handler untuk upload area
+    // click handler untuk upload area dan tombol ganti foto
     uploadArea.addEventListener('click', function(e) {
-        // jangan trigger jika user klik tombol ganti foto
-        if (!e.target.closest('.btn-change-image')) {
+        // trigger file input saat klik area atau tombol ganti foto
+        if (e.target.closest('.btn-change-image') || e.target.closest('.upload-placeholder')) {
+            e.preventDefault();
+            e.stopPropagation();
             imageInput.click();
         }
     });
@@ -378,6 +434,13 @@ function handleImageSelect(file) {
         return;
     }
 
+    // clear error jika ada
+    const imageError = document.getElementById('imageError');
+    if (imageError) {
+        imageError.classList.remove('show');
+        imageError.textContent = '';
+    }
+
     // preview image
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -388,61 +451,27 @@ function handleImageSelect(file) {
 }
 
 function showImagePreview(imageSrc) {
-    const uploadArea = document.getElementById('uploadArea');
-    if (!uploadArea) return;
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImage = document.getElementById('previewImage');
 
-    uploadArea.innerHTML = `
-        <div class="image-preview">
-            <img src="${imageSrc}" alt="preview">
-            <div class="preview-overlay">
-                <button type="button" class="btn-change-image" onclick="changeImage(event)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="17 8 12 3 7 8"/>
-                        <line x1="12" y1="3" x2="12" y2="15"/>
-                    </svg>
-                    <span>ganti foto</span>
-                </button>
-            </div>
-        </div>
-    `;
-}
-
-function changeImage(e) {
-    e.stopPropagation();
-    const imageInput = document.getElementById('mainImage');
-    if (imageInput) {
-        imageInput.click();
+    if (!uploadPlaceholder || !imagePreview || !previewImage) {
+        console.error('preview elements not found');
+        return;
     }
+
+    // update preview image source
+    previewImage.src = imageSrc;
+
+    // hide placeholder, show preview
+    uploadPlaceholder.classList.add('hidden');
+    imagePreview.classList.remove('hidden');
+    imagePreview.classList.add('flex');
 }
 
 // =================================================================
-// CSRF TOKEN
+// CSRF TOKEN - Token sudah di-set dari server di view
 // =================================================================
-
-async function fetchCsrfToken() {
-    try {
-        console.log('fetching csrf token...');
-        const response = await fetch('/api/csrf-token');
-        
-        console.log('csrf token response status:', response.status);
-        
-        const data = await response.json();
-        console.log('csrf token data:', data);
-        
-        if (data.success && data.data && data.data.token) {
-            const csrfTokenElement = document.getElementById('csrfToken');
-            if (csrfTokenElement) {
-                csrfTokenElement.value = data.data.token;
-                console.log('csrf token set:', data.data.token.substring(0, 10) + '...');
-            }
-        } else {
-            console.error('gagal mendapatkan csrf token:', data);
-        }
-    } catch (error) {
-        console.error('error fetching csrf token:', error);
-    }
-}
 
 // =================================================================
 // LOADING & TOAST
@@ -451,30 +480,31 @@ async function fetchCsrfToken() {
 function showLoading() {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay) {
-        overlay.style.display = 'flex';
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
     }
 }
 
 function hideLoading() {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay) {
-        overlay.style.display = 'none';
+        overlay.classList.add('hidden');
     }
 }
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toastMessage');
-    
+
     if (toast && toastMessage) {
         toastMessage.textContent = message;
         toast.className = 'toast show ' + type;
-        toast.style.display = 'block';
+        toast.classList.remove('hidden');
 
         setTimeout(() => {
             toast.classList.remove('show');
             setTimeout(() => {
-                toast.style.display = 'none';
+                toast.classList.add('hidden');
             }, 300);
         }, 3000);
     }

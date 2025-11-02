@@ -16,6 +16,31 @@ $oldInput = $oldInput ?? [];
     <link rel="stylesheet" href="/css/auth/register.css">
     <!-- Untuk sementara gini dulu dah icon, ntar diganti -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Include Quill stylesheet -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <style>
+        /* Quill editor styling */
+        #editor-container {
+            background-color: white;
+            min-height: 150px;
+        }
+        
+        #editor-container .ql-editor {
+            background-color: white;
+            min-height: 150px;
+        }
+        
+        .ql-toolbar.ql-snow {
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-bottom: none;
+        }
+        
+        .ql-container.ql-snow {
+            background-color: white;
+            border: 1px solid #ced4da;
+        }
+    </style>
 </head>
 <body>
     <div class="register-container">
@@ -124,7 +149,12 @@ $oldInput = $oldInput ?? [];
 
                         <div class="input-group">
                             <label for="store_description">Deskripsi Toko</label>
-                            <textarea id="store_description" name="store_description" placeholder="Deskripsi Toko Anda"><?php echo htmlspecialchars($oldInput['store_description'] ?? ''); ?></textarea>
+                            <div id="editor-container">
+                                <?php 
+                                $storeDesc = $oldInput['store_description'] ?? '';
+                                ?>
+                            </div>
+                            <textarea id="store_description" name="store_description" style="display:none;"><?php echo htmlspecialchars($oldInput['store_description'] ?? ''); ?></textarea>
                             </div>
 
                         <div class="input-group">
@@ -140,6 +170,42 @@ $oldInput = $oldInput ?? [];
         </div>
     </div>
 
-    <script src="/js/auth/register.js"></script> 
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    
+    <script src="/js/auth/register.js"></script>
+
+    <script>
+        let quill = null;
+        
+        function initQuill() {
+            if (!quill) {
+                quill = new Quill('#editor-container', {
+                    theme: 'snow',
+                    placeholder: 'Deskripsi Toko Anda'
+                });
+                
+
+                quill.on('text-change', function() {
+                    document.getElementById('store_description').value = quill.root.innerHTML;
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const sellerRadio = document.getElementById('role_seller');
+            if (sellerRadio && sellerRadio.checked) {
+                initQuill();
+            }
+            
+            const roleRadios = document.querySelectorAll('input[name="role"]');
+            roleRadios.forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'SELLER') {
+                        setTimeout(initQuill, 100);
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>

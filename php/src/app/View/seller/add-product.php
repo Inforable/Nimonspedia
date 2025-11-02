@@ -30,7 +30,7 @@ $categories = $categories ?? [];
         <div class="form-container">
             <form id="productForm" class="product-form" enctype="multipart/form-data">
                 <!-- input csrf token -->
-                <input type="hidden" name="csrf_token" id="csrfToken" value="">
+                <input type="hidden" name="csrf_token" id="csrfToken" value="<?= htmlspecialchars($_token ?? '') ?>">
 
                 <!-- section: informasi dasar -->
                 <div class="form-section">
@@ -154,16 +154,18 @@ $categories = $categories ?? [];
                                 <p class="upload-text">Klik Untuk Upload Foto</p>
                                 <p class="upload-hint">Format: JPG, PNG, WEBP (Max 2MB)</p>
                             </div>
-                            <div class="image-preview" id="imagePreview" style="display: none;">
+                            <div class="image-preview hidden" id="imagePreview">
                                 <img src="" alt="Preview" id="previewImage">
-                                <button type="button" class="btn-change-image" id="changeImageBtn">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                        <polyline points="17 8 12 3 7 8"/>
-                                        <line x1="12" y1="3" x2="12" y2="15"/>
-                                    </svg>
-                                    <span>Ganti Foto</span>
-                                </button>
+                                <div class="preview-overlay">
+                                    <button type="button" class="btn-change-image" id="changeImageBtn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                            <polyline points="17 8 12 3 7 8"/>
+                                            <line x1="12" y1="3" x2="12" y2="15"/>
+                                        </svg>
+                                        <span>Ganti Foto</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="error-message" id="imageError"></div>
@@ -187,7 +189,7 @@ $categories = $categories ?? [];
     </div>
 
     <!-- loading overlay -->
-    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div id="loadingOverlay" class="loading-overlay hidden">
         <div class="loading-content">
             <div class="loader"></div>
             <p>Menyimpan Produk...</p>
@@ -195,7 +197,7 @@ $categories = $categories ?? [];
     </div>
 
     <!-- toast notification -->
-    <div id="toast" class="toast" style="display: none;">
+    <div id="toast" class="toast hidden">
         <div class="toast-content">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="toast-icon">
                 <polyline points="20 6 9 17 4 12"/>
@@ -206,6 +208,6 @@ $categories = $categories ?? [];
 
     <!-- quill editor library -->
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-    <script src="/js/seller/seller-product-form.js"></script>
+    <script src="/js/seller/seller-product-form.js?v=<?= time() ?>"></script>
 </body>
 </html>

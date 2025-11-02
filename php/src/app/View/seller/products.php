@@ -80,13 +80,13 @@ $categories = $categories ?? [];
             </section>
 
             <!-- loading state -->
-            <section id="loadingState" class="loading-state" style="display: none;">
+            <section id="loadingState" class="loading-state hidden">
                 <div class="loading-spinner"></div>
                 <p>Memuat Produk...</p>
             </section>
 
             <!-- empty state -->
-            <section id="emptyState" class="empty-state" style="display: none;">
+            <section id="emptyState" class="empty-state hidden">
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none" class="empty-illustration">
                     <circle cx="100" cy="100" r="80" fill="#F3F4F6" opacity="0.5"/>
                     <rect x="60" y="70" width="80" height="60" rx="8" fill="white" stroke="#D1D5DB" stroke-width="2"/>
@@ -107,7 +107,7 @@ $categories = $categories ?? [];
             </section>
 
             <!-- products table -->
-            <section id="productsTable" class="products-table" style="display: none;">
+            <section id="productsTable" class="products-table hidden">
                 <table>
                     <thead>
                         <tr>
@@ -126,14 +126,14 @@ $categories = $categories ?? [];
             </section>
 
             <!-- pagination -->
-            <div id="paginationContainer" class="pagination-container" style="display: none;">
+            <div id="paginationContainer" class="pagination-container hidden">
                 <!-- pagination akan di-populate via javascript -->
             </div>
         </div>
     </div>
 
     <!-- modal konfirmasi delete -->
-    <div id="deleteModal" class="modal" style="display: none;">
+    <div id="deleteModal" class="modal hidden">
         <div class="modal-overlay" onclick="closeDeleteModal()"></div>
         <div class="modal-content">
             <div class="modal-header">
@@ -170,7 +170,7 @@ $categories = $categories ?? [];
     </div>
 
     <!-- toast notification -->
-    <div id="toast" class="toast" style="display: none;">
+    <div id="toast" class="toast hidden">
         <div class="toast-content">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="toast-icon">
                 <polyline points="20 6 9 17 4 12"/>
@@ -179,6 +179,6 @@ $categories = $categories ?? [];
         </div>
     </div>
 
-    <script src="/js/seller/seller-products.js"></script>
+    <script src="/js/seller/seller-products.js?v=<?= time() ?>"></script>
 </body>
 </html>
