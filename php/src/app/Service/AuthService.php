@@ -14,6 +14,7 @@ class AuthService
         $_SESSION['user_email'] = $user['email'];
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['user_role'] = $user['role'];
+        $_SESSION['user_balance'] = $user['balance'] ?? 0;
         $_SESSION['logged_in'] = true;
 
         session_regenerate_id(true);
@@ -45,7 +46,8 @@ class AuthService
             'user_id' => $_SESSION['user_id'],
             'email' => $_SESSION['user_email'],
             'name' => $_SESSION['user_name'],
-            'role' => $_SESSION['user_role']
+            'role' => $_SESSION['user_role'],
+            'balance' => $_SESSION['user_balance'] ?? 0
         ];
     }
 
