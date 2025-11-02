@@ -15,7 +15,9 @@ $userBalance = (int)($currentUser['balance']);
                 <path d="M20 10L28 15V25L20 30L12 25V15L20 10Z" fill="white"/>
                 <path d="M20 10V20M12 15L20 20L28 15" stroke="#10B981" stroke-width="1.5"/>
             </svg>
-            <h1>Nimonspedia</h1>
+            <span class="navbar-brand-text">
+                Nimonspedia
+            </span>
         </a>
 
         <ul class="navbar-menu" id="navbarMenu">
@@ -43,25 +45,6 @@ $userBalance = (int)($currentUser['balance']);
             <div class="navbar-balance">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
                 <span>Rp <?= number_format($userBalance) ?></span>
-            </div>
-
-            <div class="navbar-user-wrapper">
-                <button class="navbar-user" id="userDropdownToggle">
-                    <div class="navbar-avatar"><?= strtoupper(substr($userName, 0, 1)) ?></div>
-                    <span class="navbar-user-name"><?= $userName ?></span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-icon"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                
-                <div id="userDropdownMenu" class="user-dropdown" style="display: none;">
-                    <a href="/profile" class="dropdown-item">Profil</a> <div class="dropdown-divider"></div>
-                    <form action="/logout" method="POST" class="logout-form">
-                        <input type="hidden" name="_token" value="<?= $csrfToken ?>">
-                        <button type="submit" class="dropdown-item logout-btn">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                            <span>Keluar</span>
-                        </button>
-                    </form>
-                </div>
             </div>
 
             <button class="navbar-toggle" id="mobileMenuToggle" aria-label="Toggle Menu">

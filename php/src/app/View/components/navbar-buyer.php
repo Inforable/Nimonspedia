@@ -16,7 +16,9 @@ $userBalance = (int)($currentUser['balance']);
                 <path d="M20 10L28 15V25L20 30L12 25V15L20 10Z" fill="white"/>
                 <path d="M20 10V20M12 15L20 20L28 15" stroke="#10B981" stroke-width="1.5"/>
             </svg>
-            <h1>Nimonspedia</h1>
+            <span class="navbar-brand-text">
+                Nimonspedia
+            </span>
         </a>
 
         <!-- navigation links -->
