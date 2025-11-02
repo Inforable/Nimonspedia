@@ -764,15 +764,30 @@ body {
     box-shadow: 0 4px 12px rgba(0, 86, 179, 0.3);
 }
 
+/* ✅ Button Export CSV - sama persis dengan products page */
 .btn-secondary {
-    background: #f5f7fa;
-    color: #6d7588;
-    border: 1px solid #e8eaed;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--color-white);
+    color: var(--color-text-primary);
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s var(--transition-smooth);
 }
 
 .btn-secondary:hover {
-    background: #e8eaed;
-    color: #31353b;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn-secondary svg {
+    flex-shrink: 0;
 }
 
 /* input untuk delivery time dan reject reason */
