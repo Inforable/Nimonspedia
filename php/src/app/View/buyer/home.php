@@ -12,6 +12,9 @@ $isBuyer = $isBuyer ?? false;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Discovery</title>
     <link rel="stylesheet" href="/css/buyer/home.css">
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-buyer.css">
+    <link rel="stylesheet" href="/css/components/navbar-guest.css">
 </head>
 <body>
     <!-- navbar untuk buyer/guest -->
@@ -168,5 +171,6 @@ $isBuyer = $isBuyer ?? false;
 
     <!-- JavaScript -->
     <script src="/js/buyer/home.js"></script>
+    <script src="/js/components/navbar-buyer.js"></script>
 </body>
 </html>
