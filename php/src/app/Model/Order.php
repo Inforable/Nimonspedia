@@ -108,9 +108,9 @@ class Order extends Model
                 WHERE o.store_id = :store_id";
         
         $bindings = [':store_id' => $storeId];
-        
-        // filter status
-        if (!empty($filters['status'])) {
+
+        // filter status (skip jika "all")
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $sql .= " AND o.status = :status";
             $bindings[':status'] = $filters['status'];
         }

@@ -138,9 +138,9 @@ class AuthController extends Controller
             // Validasi Input
             $this->validator->validateRegistration($userData, $fileData);
             
-            // Upload file jika ada
+            // Upload file jika ada (gunakan handleUpload untuk path lengkap)
             if ($userData['role'] === 'SELLER' && $fileData && $fileData['error'] === UPLOAD_ERR_OK) {
-                $logoPath = $this->fileService->upload($fileData, 'logos');
+                $logoPath = $this->fileService->handleUpload($fileData, 'logos', ['image/jpeg', 'image/png', 'image/webp'], 2*1024*1024);
             }
 
             // Buat User Baru

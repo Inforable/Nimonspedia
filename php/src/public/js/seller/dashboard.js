@@ -2,77 +2,78 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     // Ambil elemen-elemen penting
-    const editBtn = document.getElementById('editStoreInfoBtn'); // Tombol "Edit Info Toko" di header
     const editModal = document.getElementById('editStoreModal'); // Modal
     const closeModalBtn = document.getElementById('modal-close-btn'); // Tombol close modal
     const editFormContainer = document.getElementById('editStoreFormContainer'); // Kontainer form di modal
-    
+
     // Ambil data toko saat ini dari view
     const storeNameEl = document.getElementById('store-name-display');
     const storeDescEl = document.getElementById('store-description-display');
     const storeLogoEl = document.getElementById('store-logo-preview');
-    const csrfToken = document.getElementById('csrf_token_input').value; // Ambil token dari input hidden
 
     /**
      * Membuka modal dan mengisi form
+     * Function ini akan dipanggil dari button onclick="openEditStoreModal()"
      */
-    function openEditStoreModal() {
+    window.openEditStoreModal = function() {
         // Isi form dengan data terbaru
+        const currentStoreName = storeNameEl ? storeNameEl.textContent : '';
+        const currentStoreDesc = storeDescEl ? storeDescEl.textContent : '';
+
         editFormContainer.innerHTML = `
             <form id="dynamicEditStoreForm" enctype="multipart/form-data">
                 <input type="hidden" name="_token" value="${escapeHtml(CSRF_TOKEN)}">
-                
+
                 <div class="form-group">
                     <label for="store_name">Nama Toko</label>
-                    <input type="text" id="store_name" name="store_name" class="form-input" value="${escapeHtml(storeNameEl.textContent)}">
+                    <input type="text" id="store_name" name="store_name" class="form-input" value="${escapeHtml(currentStoreName)}">
                     <span class="error-message" id="error-store_name"></span>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="store_description">Deskripsi Toko</label>
-                    <textarea id="store_description" name="store_description" class="form-textarea" rows="5">${escapeHtml(storeDescEl.textContent)}</textarea>
+                    <textarea id="store_description" name="store_description" class="form-textarea" rows="5">${escapeHtml(currentStoreDesc)}</textarea>
                     <span class="error-message" id="error-store_description"></span>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="store_logo">Ganti Logo </label>
                     <input type="file" id="store_logo" name="store_logo" class="form-input" accept="image/jpeg, image/png, image/webp">
                     <span class="error-message" id="error-store_logo"></span>
                 </div>
-                
+
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeEditStoreModal()">Batal</button>
                     <button type="submit" class="btn btn-primary" id="saveBtn">Simpan Perubahan</button>
                 </div>
             </form>
         `;
-        
+
         // Tambahkan event listener ke form yang baru dibuat
         document.getElementById('dynamicEditStoreForm').addEventListener('submit', handleFormSubmit);
-        
+
         editModal.classList.add('modal-open');
-    }
+    };
 
     /**
      * Menutup modal
+     * Function ini akan dipanggil dari button onclick="closeEditStoreModal()"
      */
-    function closeEditStoreModal() {
+    window.closeEditStoreModal = function() {
         editModal.classList.remove('modal-open');
         editFormContainer.innerHTML = '<p class="placeholder-text">Form edit toko akan dimuat...</p>';
+    };
+
+    // Pasang event listener ke tombol close
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', window.closeEditStoreModal);
     }
 
-    // Pasang event listener ke tombol-tombol
-    if (editBtn) {
-        editBtn.addEventListener('click', openEditStoreModal);
-    }
-    if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', closeEditStoreModal);
-    }
     // Tutup modal jika klik di luar
     if (editModal) {
         editModal.addEventListener('click', function(e) {
             if (e.target === editModal) {
-                closeEditStoreModal();
+                window.closeEditStoreModal();
             }
         });
     }
@@ -122,16 +123,34 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else if (xhr.status >= 200 && xhr.status < 300 && response.success) {
                     // --- Handle Success (200) ---
                     showToast(response.message, 'success');
-                    
+
                     // Update tampilan dashboard secara real-time
                     const updatedStore = response.data;
-                    storeNameEl.textContent = updatedStore.store_name;
-                    storeDescEl.textContent = updatedStore.store_description;
-                    if (updatedStore.store_logo_path) {
-                        storeLogoEl.src = updatedStore.store_logo_path;
+
+                    // Update store name di hero section
+                    if (storeNameEl && updatedStore.store_name) {
+                        storeNameEl.textContent = updatedStore.store_name;
                     }
-                    
-                    closeEditStoreModal();
+
+                    // Update store description
+                    if (storeDescEl && updatedStore.store_description) {
+                        storeDescEl.textContent = updatedStore.store_description;
+                        // Tampilkan element jika sebelumnya hidden (dari empty state)
+                        storeDescEl.style.display = '';
+                        // Hide empty state jika ada
+                        const emptyState = document.querySelector('.empty-state-inline');
+                        if (emptyState) {
+                            emptyState.style.display = 'none';
+                        }
+                    }
+
+                    // Update logo di hero section jika ada perubahan
+                    if (storeLogoEl && updatedStore.store_logo_path) {
+                        storeLogoEl.src = updatedStore.store_logo_path;
+                        storeLogoEl.classList.remove('placeholder');
+                    }
+
+                    window.closeEditStoreModal();
                 } else {
                     // --- Handle Other Errors (400, 500) ---
                     showToast(response.message || 'Terjadi kesalahan.', 'error');

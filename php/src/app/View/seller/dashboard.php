@@ -13,6 +13,8 @@ $stats = $stats ?? [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Seller - Nimonspedia</title>
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-seller.css">
     <link rel="stylesheet" href="/css/seller/dashboard.css">
     <link rel="stylesheet" href="/css/seller/seller-common.css">
 </head>
@@ -28,13 +30,13 @@ $stats = $stats ?? [
                 <div class="store-info-hero">
                     <div class="store-logo-large">
                         <?php if (isset($store['store_logo_path']) && !empty($store['store_logo_path'])): ?>
-                            <img src="<?= htmlspecialchars($store['store_logo_path']) ?>" alt="Logo Toko" class="logo-image">
+                            <img id="store-logo-preview" src="<?= htmlspecialchars($store['store_logo_path']) ?>" alt="Logo Toko" class="logo-image">
                         <?php else: ?>
-                            <img src="/asset/placeholder-store-logo.jpg" alt="Default Logo" class="logo-image placeholder">
+                            <img id="store-logo-preview" src="/asset/placeholder-store-logo.jpg" alt="Default Logo" class="logo-image placeholder">
                         <?php endif; ?>
                     </div>
                     <div class="store-details-hero">
-                        <h1 class="store-name"><?= htmlspecialchars($store['store_name'] ?? 'Nama Toko') ?></h1>
+                        <h1 id="store-name-display" class="store-name"><?= htmlspecialchars($store['store_name'] ?? 'Nama Toko') ?></h1>
                         <p class="store-tagline">Dashboard Penjualan & Manajemen Toko</p>
                     </div>
                 </div>
@@ -172,7 +174,7 @@ $stats = $stats ?? [
                     <h2 class="section-title">Deskripsi Toko</h2>
                     <div class="description-content">
                         <?php if (isset($store['store_description']) && !empty($store['store_description'])): ?>
-                            <?= $store['store_description'] ?>
+                            <p id="store-description-display"><?= $store['store_description'] ?></p>
                         <?php else: ?>
                             <div class="empty-state-inline">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 280 280" fill="none" class="empty-icon-small">
@@ -184,6 +186,7 @@ $stats = $stats ?? [
                                 </svg>
                                 <p class="empty-text">Belum ada deskripsi toko. Tambahkan deskripsi untuk menarik lebih banyak pembeli.</p>
                                 <button onclick="openEditStoreModal()" class="btn-secondary-small">Tambah Deskripsi</button>
+                                <p id="store-description-display" style="display:none;"></p>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -197,14 +200,14 @@ $stats = $stats ?? [
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Edit Informasi Toko</h2>
-                <button class="modal-close" onclick="closeEditStoreModal()">
+                <button class="modal-close" id="modal-close-btn" onclick="closeEditStoreModal()">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/>
                         <line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" id="editStoreFormContainer">
                 <form id="editStoreForm" enctype="multipart/form-data">
                     <!-- form fields akan ditambahkan via JavaScript -->
                     <p class="placeholder-text">Form edit toko akan dimuat...</p>
@@ -213,6 +216,10 @@ $stats = $stats ?? [
         </div>
     </div>
 
+    <script>
+        // Inject CSRF Token untuk JavaScript
+        const CSRF_TOKEN = <?= json_encode($_token ?? '') ?>;
+    </script>
     <script src="/js/seller/dashboard.js"></script>
 </body>
 </html>
