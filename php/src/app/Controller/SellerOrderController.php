@@ -154,16 +154,10 @@ class SellerOrderController extends Controller
     // Export orders to CSV
     public function export() {
         try {
-            error_log('=== EXPORT ORDERS DEBUG START ===');
-
             $sellerId = $this->authService->getCurrentUserId();
-            error_log('Seller ID: ' . $sellerId);
-
             $store = $this->storeModel->findByUserId($sellerId);
-            error_log('Store found: ' . json_encode($store));
 
             if (!$store) {
-                error_log('Export failed: Store not found');
                 $this->authService->setFlashMessage('error', 'Toko tidak ditemukan.');
                 return $this->redirect('/seller/dashboard');
             }
@@ -171,42 +165,29 @@ class SellerOrderController extends Controller
             // Get filters from query params
             $filters = [
                 'status' => $_GET['status'] ?? 'all',
-                'search' => $_GET['search'] ?? null
+                'search' => $_GET['search'] ?? null,
+                'page' => 1,
+                'limit' => 10000  // Get all orders (large limit for export)
             ];
-            error_log('Filters: ' . json_encode($filters));
 
             // Get all orders for this store (without pagination for export)
             $orderData = $this->orderModel->getOrdersForSeller($store['store_id'], $filters);
             $orders = $orderData['orders'] ?? [];
-            error_log('Orders count: ' . count($orders));
-
-            // If no orders, still generate empty CSV
-            if (empty($orders)) {
-                $orders = [];
-            }
 
             // Generate CSV
             $csvContent = $this->csvExportService->exportOrders($orders);
-            error_log('CSV content length: ' . strlen($csvContent));
 
             // Generate filename with timestamp
             $storeName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $store['store_name']);
             $statusLabel = $filters['status'] === 'all' ? 'semua' : $filters['status'];
             $filename = 'orders_' . $storeName . '_' . $statusLabel . '_' . date('Y-m-d_His') . '.csv';
-            error_log('Filename: ' . $filename);
 
             // Send CSV download
-            error_log('Sending CSV download...');
             $this->csvExportService->downloadCSV($csvContent, $filename);
 
-            // This should not be reached due to exit in downloadCSV
-            error_log('=== EXPORT ORDERS DEBUG END ===');
-
         } catch (Exception $e) {
-            error_log('Export exception: ' . $e->getMessage());
-            error_log('Stack trace: ' . $e->getTraceAsString());
-            $this->logger->logError('Gagal export orders', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-            $this->authService->setFlashMessage('error', 'Gagal export orders: ' . $e->getMessage());
+            $this->logger->logError('Gagal export orders', ['error' => $e->getMessage()]);
+            $this->authService->setFlashMessage('error', 'Gagal export orders.');
             return $this->redirect('/seller/orders');
         }
     }
