@@ -330,7 +330,6 @@ class AuthController extends Controller
         echo "<h3>Debug Info:</h3>";
         echo "<pre>";
         echo "Session ID: " . session_id() . "\n";
-        echo "Session Status: " . print_r(session_status(), true) . "\n"; // Lebih informatif
         echo "Session Data: " . print_r($_SESSION, true);
         echo "</pre>";
     }
