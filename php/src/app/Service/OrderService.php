@@ -134,4 +134,24 @@ class OrderService
 
         return true;
     }
+
+    // Memproses persetujuan order oleh seller
+    public function approveOrder(int $orderId, int $sellerId, string $deliveryTime) {
+        $order = $this->orderModel->find($orderId);
+        
+        if (!$order || $order['store_id'] != $this->userModel->findByUserId($sellerId)['store_id']) {
+            throw new Exception('Pesanan tidak ditemukan atau Anda tidak memiliki akses.');
+        }
+        if ($order['status'] !== Order::STATUS_WAITING_APPROVAL) {
+            throw new Exception('Pesanan ini tidak bisa disetujui.');
+        }
+
+        $deliveryTimestamp = date('Y-m-d H:i:s', strtotime("+$deliveryTime"));
+
+        return $this->orderModel->update($orderId, [
+            'status' => Order::STATUS_APPROVED,
+            'confirmed_at' => date('Y-m-d H:i:s'),
+            'delivery_time' => $deliveryTimestamp
+        ]);
+    }
 }
