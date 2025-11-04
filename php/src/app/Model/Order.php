@@ -229,6 +229,28 @@ class Order extends Model
         $stmt->execute();
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
+        // get items untuk setiap order
+        foreach ($orders as &$order) {
+            $itemsSql = "SELECT 
+                            oi.*,
+                            p.product_name,
+                            p.main_image_path
+                        FROM order_items oi
+                        JOIN products p ON oi.product_id = p.product_id
+                        WHERE oi.order_id = :order_id
+                        ORDER BY oi.order_item_id";
+            
+            $itemsStmt = $this->db->prepare($itemsSql);
+            $itemsStmt->bindValue(':order_id', $order['order_id'], PDO::PARAM_INT);
+            $itemsStmt->execute();
+            
+            $order['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            // add item count untuk display
+            $order['item_count'] = count($order['items']);
+        }
+        unset($order); // break reference
+        
         $totalPages = ceil($totalItems / $limit);
         
         return [
@@ -242,6 +264,41 @@ class Order extends Model
                 'has_prev' => $page > 1
             ]
         ];
+    }
+
+    // get counts untuk status order (untuk tab filter)
+    public function getOrderStatusCounts($buyerId) {
+        $sql = "SELECT 
+                    status,
+                    COUNT(*) as count
+                FROM {$this->table}
+                WHERE buyer_id = :buyer_id
+                GROUP BY status";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':buyer_id', $buyerId, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        $counts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        // format untuk mudah digunakan di view
+        $statusCounts = [
+            'all' => 0,
+            'waiting_approval' => 0,
+            'approved' => 0,
+            'on_delivery' => 0,
+            'received' => 0,
+            'rejected' => 0
+        ];
+        
+        $total = 0;
+        foreach ($counts as $count) {
+            $statusCounts[$count['status']] = (int)$count['count'];
+            $total += (int)$count['count'];
+        }
+        $statusCounts['all'] = $total;
+        
+        return $statusCounts;
     }
 
     // get order detail dengan items
