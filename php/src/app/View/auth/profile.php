@@ -14,13 +14,22 @@ $oldInput = $oldInput ?? [];
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profile</title>
+    <title>Profile - Nimonspedia</title>
     <link rel="stylesheet" href="/css/auth/profile.css" />
+    <link rel="stylesheet" href="/css/buyer/base.css" />
+    <link rel="stylesheet" href="/css/components/navbar-base.css" />
+    <link rel="stylesheet" href="/css/components/navbar-buyer.css" />
+    <link rel="stylesheet" href="/css/components/toast.css" />
+    <link rel="stylesheet" href="/css/components/footer.css" />
+    <!-- Untuk sementara gini dulu dah icon, ntar diganti -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
+    <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
     
-    <div class="profile-container">
+    <div class="main-content">
+        <div class="container">
+            <div class="profile-container">
         <h1>Profile Saya</h1>
 
         <?php if (!empty($successMessage)): ?>
@@ -69,12 +78,21 @@ $oldInput = $oldInput ?? [];
             </form>
         </div>
 
-        <p style="text-align: center; margin-top: 20px;">
-            <a href="/profile/password">Ubah Password Anda</a>
-        </p>
+            <p style="text-align: center; margin-top: 20px;">
+                <a href="/profile/password">Ubah Password Anda</a>
+            </p>
 
+            </div>
+        </div>
     </div>
 
+    <?php include __DIR__ . '/../components/footer.php'; ?>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/js/components/toast.js"></script>
     <script src="/js/auth/profile.js"></script>
+    <script src="/js/components/navbar-buyer.js"></script>
 </body>
 </html>
