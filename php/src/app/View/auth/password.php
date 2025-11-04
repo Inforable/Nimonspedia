@@ -18,8 +18,6 @@ $errors = $errors ?? [];
     <link rel="stylesheet" href="/css/components/navbar-buyer.css" />
     <link rel="stylesheet" href="/css/components/toast.css" />
     <link rel="stylesheet" href="/css/components/footer.css" />
-    <!-- Untuk sementara gini dulu dah icon, ntar diganti -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
@@ -49,9 +47,16 @@ $errors = $errors ?? [];
 
                 <div class="input-group password-group">
                     <label for="current_password">Password Lama</label>
-                    <input type="password" id="current_password" name="current_password" required
-                           class="<?php echo isset($errors['current_password']) ? 'is-invalid' : ''; ?>">
-                    <span class="icon icon-eye password-toggle" id="toggleOld" onclick="togglePassword('current_password', 'toggleOld')"></span>
+                    <div class="input-icon-wrapper">
+                        <input type="password" id="current_password" name="current_password" required
+                               class="<?php echo isset($errors['current_password']) ? 'is-invalid' : ''; ?>">
+                        <button type="button" class="password-toggle" id="toggleOld" onclick="togglePassword('current_password', 'toggleOld')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                     <?php if (isset($errors['current_password'])): ?>
                         <span class="error-message"><?php echo htmlspecialchars($errors['current_password']); ?></span>
                     <?php endif; ?>
@@ -59,9 +64,16 @@ $errors = $errors ?? [];
                 
                 <div class="input-group password-group">
                     <label for="new_password">Password Baru</label>
-                    <input type="password" id="new_password" name="new_password" placeholder="Minimal 8 karakter, huruf, angka, simbol" required
-                           class="<?php echo isset($errors['new_password']) ? 'is-invalid' : ''; ?>">
-                    <span class="icon icon-eye password-toggle" id="toggleNew" onclick="togglePassword('new_password', 'toggleNew')"></span>
+                    <div class="input-icon-wrapper">
+                        <input type="password" id="new_password" name="new_password" placeholder="Minimal 8 karakter, huruf, angka, simbol" required
+                               class="<?php echo isset($errors['new_password']) ? 'is-invalid' : ''; ?>">
+                        <button type="button" class="password-toggle" id="toggleNew" onclick="togglePassword('new_password', 'toggleNew')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                     <?php if (isset($errors['new_password'])): ?>
                         <span class="error-message"><?php echo htmlspecialchars($errors['new_password']); ?></span>
                     <?php endif; ?>
@@ -69,9 +81,16 @@ $errors = $errors ?? [];
 
                 <div class="input-group password-group">
                     <label for="new_password_confirm">Konfirmasi Password Baru</label>
-                    <input type="password" id="new_password_confirm" name="new_password_confirm" placeholder="Ulangi password baru" required
-                           class="<?php echo isset($errors['new_password_confirm']) ? 'is-invalid' : ''; ?>">
-                    <span class="icon icon-eye password-toggle" id="toggleConfirm" onclick="togglePassword('new_password_confirm', 'toggleConfirm')"></span>
+                    <div class="input-icon-wrapper">
+                        <input type="password" id="new_password_confirm" name="new_password_confirm" placeholder="Ulangi password baru" required
+                               class="<?php echo isset($errors['new_password_confirm']) ? 'is-invalid' : ''; ?>">
+                        <button type="button" class="password-toggle" id="toggleConfirm" onclick="togglePassword('new_password_confirm', 'toggleConfirm')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                     <?php if (isset($errors['new_password_confirm'])): ?>
                         <span class="error-message"><?php echo htmlspecialchars($errors['new_password_confirm']); ?></span>
                     <?php endif; ?>
@@ -81,7 +100,7 @@ $errors = $errors ?? [];
             </form>
         </div>
         
-            <p style="text-align: center; margin-top: 20px;">
+            <p class="link-center">
                 <a href="/profile">Kembali ke Profile</a>
             </p>
             </div>

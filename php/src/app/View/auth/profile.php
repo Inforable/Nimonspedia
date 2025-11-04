@@ -21,8 +21,6 @@ $oldInput = $oldInput ?? [];
     <link rel="stylesheet" href="/css/components/navbar-buyer.css" />
     <link rel="stylesheet" href="/css/components/toast.css" />
     <link rel="stylesheet" href="/css/components/footer.css" />
-    <!-- Untuk sementara gini dulu dah icon, ntar diganti -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
@@ -78,7 +76,7 @@ $oldInput = $oldInput ?? [];
             </form>
         </div>
 
-            <p style="text-align: center; margin-top: 20px;">
+            <p class="link-center">
                 <a href="/profile/password">Ubah Password Anda</a>
             </p>
 

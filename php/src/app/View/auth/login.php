@@ -15,7 +15,6 @@ $emailInput = $oldInput['email'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login</title>
     <link rel="stylesheet" href="/css/auth/login.css">
-    <link rel="stylesheet" href="/css/icons.css">
 </head>
 <body>
     <div class="login-container">
@@ -51,7 +50,10 @@ $emailInput = $oldInput['email'] ?? '';
                 <input type="hidden" name="_token" value="<?php echo htmlspecialchars($token); ?>">
 
                 <div class="input-group">
-                    <span class="icon icon-envelope"></span>
+                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
                     <input type="email" name="email" placeholder="Masukkan Email" required
                            value="<?php echo htmlspecialchars($emailInput); ?>">
                     <?php if (isset($errors['email'])): ?>
@@ -60,9 +62,18 @@ $emailInput = $oldInput['email'] ?? '';
                 </div>
                 
                 <div class="input-group password-group">
-                    <span class="icon icon-lock"></span>
+                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <circle cx="12" cy="16" r="1"></circle>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
                     <input type="password" name="password" id="password" placeholder="Masukkan Password" required>
-                    <span class="icon icon-eye password-toggle" id="passwordToggleIcon" onclick="togglePassword()"></span>
+                    <button type="button" class="password-toggle" id="passwordToggleIcon" onclick="togglePassword()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
                     <?php if (isset($errors['password'])): ?>
                         <span class="error-message"><?php echo htmlspecialchars($errors['password']); ?></span>
                     <?php endif; ?>
