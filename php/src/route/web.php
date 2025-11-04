@@ -45,12 +45,16 @@ $router->get('/', 'ProductDiscoveryController@index');
 
 // API for Top Up Balance (with API-specific middleware)
 $router->post('/api/user/topup', 'Controller\BalanceController@topUp')
-       ->middleware(['api-auth']);
+       ->middleware(['auth', 'csrf']);
+
+// API for Get Current Balance
+$router->get('/api/user/balance', 'Controller\BalanceController@getCurrentBalance')
+       ->middleware(['auth']);
 
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');
 
-// Product Detail Page
+// Product Detail Page (CSRF token needed for add to cart)
 $router->get('/product/{id}', 'ProductDiscoveryController@showProduct');
 
 // Store Detail Page
@@ -167,5 +171,5 @@ $router->post('/api/seller/orders/reject/{id}', 'Controller\SellerOrderControlle
 $router->post('/api/seller/orders/set-delivery/{id}', 'Controller\SellerOrderController@setDelivery')
        ->middleware(['auth', 'seller', 'csrf']);
 
-// Debungging route
-$router->get('/clear-session', 'AuthController@clearSession');
+// API for Get CSRF Token
+$router->get('/api/csrf-token', 'AuthController@getCsrfToken');

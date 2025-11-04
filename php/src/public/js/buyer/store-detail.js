@@ -54,9 +54,27 @@ function initializeEventListeners() {
         });
     }
 
-    if (categoryFilter) categoryFilter.addEventListener('change', () => { currentPage = 1; loadProducts(); });
-    if (minPriceInput) minPriceInput.addEventListener('change', () => { currentPage = 1; loadProducts(); });
-    if (maxPriceInput) maxPriceInput.addEventListener('change', () => { currentPage = 1; loadProducts(); });
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', () => { 
+            currentPage = 1; 
+            loadProducts(); 
+        });
+    }
+    
+    if (minPriceInput) {
+        minPriceInput.addEventListener('change', () => { 
+            currentPage = 1; 
+            loadProducts(); 
+        });
+    }
+    
+    if (maxPriceInput) {
+        maxPriceInput.addEventListener('change', () => { 
+            currentPage = 1; 
+            loadProducts(); 
+        });
+    }
+    
     if (sortBySelect) {
         sortBySelect.addEventListener('change', function(e) {
             const selectedOption = e.target.options[e.target.selectedIndex];
@@ -67,7 +85,9 @@ function initializeEventListeners() {
         });
     }
     
-    if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetFilters);
+    if (resetFiltersBtn) {
+        resetFiltersBtn.addEventListener('click', resetFilters);
+    }
 
     const btnPrevPage = document.getElementById('btnPrevPage');
     const btnNextPage = document.getElementById('btnNextPage');
@@ -84,15 +104,23 @@ function loadProducts(isInitialLoad = false) {
         showLoadingState();
     }
 
-    // collect filter values
-    filterState.categoryId = document.getElementById('categoryFilter').value;
-    filterState.minPrice = document.getElementById('minPrice').value;
-    filterState.maxPrice = document.getElementById('maxPrice').value;
-    filterState.search = document.getElementById('mainSearchInput').value;
+    // collect filter values safely
+    const categoryFilter = document.getElementById('categoryFilter');
+    const minPriceInput = document.getElementById('minPrice');
+    const maxPriceInput = document.getElementById('maxPrice');
+    const searchInput = document.getElementById('mainSearchInput');
+    const sortSelect = document.getElementById('sortBy');
+    
+    filterState.categoryId = categoryFilter ? categoryFilter.value : '';
+    filterState.minPrice = minPriceInput ? minPriceInput.value : '';
+    filterState.maxPrice = maxPriceInput ? maxPriceInput.value : '';
+    filterState.search = searchInput ? searchInput.value : '';
 
-    const selectedSort = document.getElementById('sortBy').options[document.getElementById('sortBy').selectedIndex];
-    filterState.sortBy = selectedSort.value;
-    filterState.sortOrder = selectedSort.dataset.order || 'DESC';
+    if (sortSelect && sortSelect.selectedIndex >= 0) {
+        const selectedSort = sortSelect.options[sortSelect.selectedIndex];
+        filterState.sortBy = selectedSort.value;
+        filterState.sortOrder = selectedSort.dataset.order || 'DESC';
+    }
 
     // build query parameters
     const params = new URLSearchParams({
@@ -130,6 +158,7 @@ function loadProducts(isInitialLoad = false) {
                     showError(data.message || 'Gagal memuat data produk.');
                 }
             } catch (e) {
+                console.error('JSON Parse Error:', e);
                 showError('Gagal memproses respons dari server.');
             }
         } else {
@@ -164,37 +193,30 @@ function renderProducts(products) {
 
 function createProductCard(product) {
     const price = formatPrice(product.price);
-    const imagePath = product.main_image_path 
-        ? `/uploads/products/${escapeHtml(product.main_image_path)}` 
-        : '/asset/placeholder-product.jpg';
+    const imagePath = product.main_image_path || '/asset/placeholder-product.jpg';
+    const stockText = product.stock > 0 ? `Stok: ${product.stock}` : 'Stok Habis';
     
-    const isOutOfStock = product.stock <= 0;
-    const stockClass = isOutOfStock ? 'out-of-stock' : '';
-
-    let cartButtonHtml = '';
-    if (IS_LOGGED_IN && IS_BUYER && !isOutOfStock) {
-        cartButtonHtml = `<button class="btn-add-to-cart" data-product-id="${product.product_id}">
-                            <i class="fas fa-cart-plus"></i>
-                          </button>`;
-    }
-
+    // blurkan jika stok habis
+    const outOfStockClass = product.stock === 0 ? ' out-of-stock' : '';
+    
     return `
-        <div class="product-card ${stockClass}">
-            <a href="/product/${product.product_id}" class="product-link">
-                <div class="product-image-wrapper">
-                    <img src="${imagePath}" 
-                         alt="${escapeHtml(product.product_name)}" 
-                         class="product-image"
-                         loading="lazy"
-                         onerror="this.src='/asset/placeholder-product.jpg'">
-                </div>
-                <div class="product-content">
-                    <h3 class="product-name">${escapeHtml(product.product_name)}</h3>
-                    <p class="product-price">${price}</p>
-                    <p class="product-store">${escapeHtml(product.store_name)}</p>
-                </div>
-            </a>
-            ${cartButtonHtml}
+        <div class="product-card${outOfStockClass}" onclick="goToProduct(${product.product_id})">
+            <div class="product-image-wrapper">
+                <img 
+                    src="${escapeHtml(imagePath)}" 
+                    alt="${escapeHtml(product.product_name)}" 
+                    class="product-image"
+                    onerror="this.src='/asset/placeholder-product.jpg'"
+                >
+                ${product.stock === 0 ? '<span class="product-badge out-of-stock-badge">Stok Habis</span>' : 
+                  (product.stock < 10 && product.stock > 0 ? '<span class="product-badge">Stok Terbatas</span>' : '')}
+            </div>
+            <div class="product-content">
+                <h3 class="product-name">${escapeHtml(product.product_name)}</h3>
+                <p class="product-store">${escapeHtml(product.store_name)}</p>
+                <p class="product-price">${price}</p>
+                ${product.stock > 0 ? `<p class="product-stock">${stockText}</p>` : ''}
+            </div>
         </div>
     `;
 }
@@ -276,8 +298,8 @@ function initializeAddToCartButtons() {
         if (button.dataset.listenerAttached) return;
 
         button.addEventListener('click', function(e) {
-            e.preventDefault(); // Hentikan navigasi link
-            e.stopPropagation(); // Hentikan event klik pada card
+            e.preventDefault(); 
+            e.stopPropagation();
             
             const productId = this.dataset.productId;
             handleAddToCartClick(productId, this);
@@ -328,28 +350,44 @@ function handleAddToCartClick(productId, buttonElement) {
 }
 
 function showLoadingState() {
-    document.getElementById('loadingState').style.display = 'grid';
-    document.getElementById('productsGrid').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'none';
-    document.getElementById('paginationContainer').style.display = 'none';
+    const loadingState = document.getElementById('loadingState');
+    const productsGrid = document.getElementById('productsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const paginationContainer = document.getElementById('paginationContainer');
+    
+    if (loadingState) loadingState.style.display = 'block';
+    if (productsGrid) productsGrid.style.display = 'none';
+    if (emptyState) emptyState.style.display = 'none';
+    if (paginationContainer) paginationContainer.style.display = 'none';
 }
 
 function hideAllStates() {
-    document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('productsGrid').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'none';
+    const loadingState = document.getElementById('loadingState');
+    const productsGrid = document.getElementById('productsGrid');
+    const emptyState = document.getElementById('emptyState');
+    
+    if (loadingState) loadingState.style.display = 'none';
+    if (productsGrid) productsGrid.style.display = 'none';
+    if (emptyState) emptyState.style.display = 'none';
 }
 
 function showError(message) {
     hideAllStates();
     const emptyState = document.getElementById('emptyState');
-    emptyState.style.display = 'block';
-    emptyState.querySelector('h3').textContent = 'Terjadi Kesalahan';
-    emptyState.querySelector('p').textContent = message;
+    if (emptyState) {
+        emptyState.style.display = 'block';
+        const h3Element = emptyState.querySelector('h3');
+        const pElement = emptyState.querySelector('p');
+        if (h3Element) h3Element.textContent = 'Terjadi Kesalahan';
+        if (pElement) pElement.textContent = message;
+    }
 }
 
 function updateProductsCount(total) {
-    document.getElementById('productsCount').textContent = `Menampilkan ${total} Produk`;
+    const productsCountEl = document.getElementById('productsCount');
+    if (productsCountEl) {
+        productsCountEl.textContent = `Menampilkan ${total} Produk`;
+    }
 }
 
 function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -392,4 +430,8 @@ function updateCartBadge(count) {
         badge.textContent = count;
         badge.style.display = count > 0 ? 'flex' : 'none';
     }
+}
+
+function goToProduct(productId) {
+    window.location.href = `/product/${productId}`;
 }

@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function togglePassword() {
     const passwordField = document.getElementById('password'); 
-    const passwordToggleIcon = document.getElementById('passwordToggleIcon'); // Tambahkan ID ke ikon mata di HTML
+    const passwordToggleIcon = document.getElementById('passwordToggleIcon');
 
     if (passwordField && passwordToggleIcon) {
         if (passwordField.type === 'password') {

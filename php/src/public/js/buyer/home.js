@@ -234,7 +234,7 @@ function createProductCard(product) {
                 <h3 class="product-name">${escapeHtml(product.product_name)}</h3>
                 <p class="product-store">${escapeHtml(product.store_name)}</p>
                 <p class="product-price">${price}</p>
-                <p class="product-stock">${stockText}</p>
+                ${product.stock > 0 ? `<p class="product-stock">${stockText}</p>` : ''}
             </div>
         </div>
     `;

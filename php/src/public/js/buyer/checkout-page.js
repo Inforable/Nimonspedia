@@ -36,12 +36,20 @@ function processTopUp() {
 }
 
 function processCheckout() {
-    const deliveryAddress = document.getElementById('deliveryAddress').value.trim() || DEFAULT_ADDRESS;
+    console.log('processCheckout() function called');
+    
+    const deliveryAddressField = document.getElementById('deliveryAddress');
+    const enteredAddress = deliveryAddressField ? deliveryAddressField.value.trim() : '';
+    const finalAddress = enteredAddress || DEFAULT_ADDRESS;
+    
+    console.log('Delivery address field value:', enteredAddress);
+    console.log('DEFAULT_ADDRESS:', DEFAULT_ADDRESS);
+    console.log('Final address to use:', finalAddress);
+    console.log('CSRF_TOKEN:', CSRF_TOKEN);
+    console.log('TOTAL_PRICE:', TOTAL_PRICE);
 
-    if (!deliveryAddress) {
-        showToast('Mohon isi alamat pengiriman', 'error');
-        return;
-    }
+    // Use the final address for delivery
+    const deliveryAddress = finalAddress;
 
     console.log('Processing checkout with address:', deliveryAddress);
 
@@ -50,16 +58,25 @@ function processCheckout() {
 
     const formData = new FormData();
     formData.append('delivery_address', deliveryAddress);
+    formData.append('grand_total_confirmation', TOTAL_PRICE);
     formData.append('_token', CSRF_TOKEN);
 
-    fetch('/checkout/process', {
+    fetch('/api/checkout', {
         method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
         body: formData
     })
     .then(response => {
         console.log('Response status:', response.status);
         console.log('Response headers:', response.headers.get('Content-Type'));
         
+        // Check if response indicates redirect to login (status 200 but HTML content)
+        if (response.status === 200 && response.headers.get('Content-Type') && 
+            response.headers.get('Content-Type').includes('text/html')) {
+            throw new Error('Authentication required. Please login first.');
+        }
 
         return response.text().then(text => {
             console.log('Response text:', text);
@@ -70,7 +87,13 @@ function processCheckout() {
             } catch (e) {
                 console.error('JSON Parse Error:', e);
                 console.error('Response is not valid JSON:', text);
-                throw new Error('Invalid JSON response: ' + text.substring(0, 100));
+                
+                // Check if it's a login page
+                if (text.includes('<title>Login</title>') || text.includes('loginForm')) {
+                    throw new Error('Session expired. Please login again.');
+                }
+                
+                throw new Error('Invalid response from server. Please try again.');
             }
         });
     })
@@ -80,6 +103,13 @@ function processCheckout() {
 
         if (data.success) {
             showToast(data.message, 'success');
+            
+            // Update navbar balance jika ada new_balance dari server
+            if (data.data && data.data.new_balance !== undefined) {
+                if (typeof updateNavbarBalance === 'function') {
+                    updateNavbarBalance(data.data.new_balance);
+                }
+            }
             
             setTimeout(() => {
                 window.location.href = '/orders';
@@ -92,7 +122,16 @@ function processCheckout() {
     .catch(error => {
         hideLoading();
         console.error('Checkout error:', error);
-        showToast('Network error: ' + error.message, 'error');
+        
+        // Show appropriate error message
+        if (error.message.includes('Authentication required') || error.message.includes('Session expired')) {
+            showToast(error.message + ' Redirecting to login...', 'error');
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 2000);
+        } else {
+            showToast('Checkout failed: ' + error.message, 'error');
+        }
     });
 }
 
@@ -121,3 +160,30 @@ window.onclick = function(event) {
         event.target.classList.remove('active');
     }
 }
+
+// Add debugging for button clicks
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, setting up event listeners');
+    
+    // Debug: check if the button exists
+    const confirmButton = document.querySelector('.btn-confirm');
+    if (confirmButton) {
+        console.log('Confirm button found:', confirmButton);
+        
+        // Add additional event listener as backup
+        confirmButton.addEventListener('click', function(e) {
+            console.log('Confirm button clicked via event listener');
+            e.preventDefault();
+            processCheckout();
+        });
+    } else {
+        console.error('Confirm button not found!');
+    }
+    
+    // Check if all required variables are defined
+    console.log('JavaScript variables check:');
+    console.log('CSRF_TOKEN exists:', typeof CSRF_TOKEN !== 'undefined');
+    console.log('USER_BALANCE exists:', typeof USER_BALANCE !== 'undefined');
+    console.log('TOTAL_PRICE exists:', typeof TOTAL_PRICE !== 'undefined');
+    console.log('DEFAULT_ADDRESS exists:', typeof DEFAULT_ADDRESS !== 'undefined');
+});

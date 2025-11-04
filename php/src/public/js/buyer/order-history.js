@@ -11,8 +11,9 @@ function showOrderDetail(order) {
     order.items.forEach(item => {
         itemsHtml += `
             <div class="order-item">
-                <img src="${item.main_image_path || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect fill=\'%23f0f0f0\' width=\'60\' height=\'60\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'24\'%3E📦%3C/text%3E%3C/svg%3E'}" 
-                        alt="Product" class="item-thumbnail">
+                <img src="${item.main_image_path || '/asset/images/default-product.svg'}" 
+                        alt="Product" class="item-thumbnail"
+                        onerror="this.src='/asset/images/default-product.svg'">
                 <div class="item-details">
                     <div class="item-name">${escapeHtml(item.product_name)}</div>
                     <div class="item-quantity">Qty: ${item.quantity} × Rp ${formatRupiah(item.price_at_order)}</div>
@@ -128,7 +129,8 @@ function confirmDelivery(orderId) {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': CSRF_TOKEN
+            'X-CSRF-TOKEN': CSRF_TOKEN,
+            'X-Requested-With': 'XMLHttpRequest'
         }
     })
     .then(response => response.json())
@@ -159,16 +161,7 @@ function hideLoading() {
     document.getElementById('loadingOverlay').classList.remove('active');
 }
 
-function showToast(message, type = 'success') {
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.remove();
-    }, 4000);
-}
+// showToast function is now provided by toast.js component
 
 function formatRupiah(number) {
     return new Intl.NumberFormat('id-ID').format(number);
