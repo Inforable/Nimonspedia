@@ -16,6 +16,9 @@ body {
     border-radius: 16px;
     padding: 15px;
     margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .page-header h1 {
@@ -26,6 +29,41 @@ body {
 .page-header p {
     color: #666;
     font-size: 14px;
+}
+
+/* Sort Control */
+.sort-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sort-control label {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+.sort-select {
+    padding: 8px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    outline: none;
+}
+
+.sort-select:hover {
+    border-color: #00a860;
+}
+
+.sort-select:focus {
+    border-color: #00a860;
+    box-shadow: 0 0 0 3px rgba(0, 168, 96, 0.1);
 }
 
 /* Filter Tabs */
@@ -54,6 +92,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    font-family: inherit;
 }
 
 .filter-tab:hover {
@@ -452,13 +491,17 @@ body {
 }
 
 .btn-shop {
-    background: linear-gradient(135deg, var(--text-primary) 0%, #764ba2 100%);
+    background: var(--text-primary);
     color: white;
     padding: 12px 30px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
     display: inline-block;
+}
+.btn-shop:hover {
+    background: #02824b;
+    transform: translateY(-1px);
 }
 
 /* Loading */

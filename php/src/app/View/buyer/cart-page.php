@@ -5,32 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keranjang Belanja</title>
     <link rel="stylesheet" href="/css/buyer/base.css">
-    <link rel="stylesheet" href="/css/buyer/cart-page.css">
     <link rel="stylesheet" href="/css/components/navbar-base.css">
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
-    <link rel="stylesheet" href="/css/components/footer.css">
+    <link rel="stylesheet" href="/css/buyer/cart-page.css">
 </head>
 <body>
     <!-- Navbar -->
     <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
 
-    <!-- Main Content Wrapper -->
     <div class="main-content">
-        <!-- Header -->
-        <div class="header">
-            <div class="header-content">
-                <h1>
-                    Keranjang Belanja
-                    <span class="cart-badge" id="cartBadge"><?= $cartSummary['total_items_quantity'] ?> Item</span>
-                </h1>
-                <a href="/" class="continue-shopping">← Lanjut Belanja</a>
-            </div>
-        </div>
-
-        <!-- Container -->
         <div class="container">
-        <!-- Cart Items Section -->
-        <div class="cart-items-section">
+            <!-- Left Column: Cart Items -->
+            <div class="cart-section">
+                <h1>Keranjang Belanja</h1>
+                <a href="/" class="continue-shopping">← Lanjut Belanja</a>
             <?php if ($cartSummary['is_empty']): ?>
                 <!-- Empty State -->
                 <div class="empty-state">
@@ -43,7 +31,7 @@
                     </div>
                     <h2>Keranjang Belanja Kosong</h2>
                     <p>Belum ada produk yang ditambahkan ke keranjang Anda</p>
-                    <a href="/" class="btn-shop">🛍️ Mulai Belanja</a>
+                    <a href="/" class="btn-shop"> Mulai Belanja</a>
                 </div>
             <?php else: ?>
                 <!-- Store Groups -->
@@ -85,6 +73,7 @@
                                     
                                     <!-- Quantity Selector -->
                                     <div class="quantity-selector">
+                                        <div class="qty-controls">
                                         <button 
                                             class="qty-btn" 
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
@@ -105,7 +94,7 @@
                                             <?= $item['quantity'] >= $item['stock'] ? 'disabled' : '' ?>
                                         >+</button>
                                         </div>
-                                         <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
+                                        <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <polyline points="3,6 5,6 21,6"/>
                                                 <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
@@ -113,6 +102,7 @@
                                                 <line x1="14" y1="11" x2="14" y2="17"/>
                                             </svg>
                                         </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -121,9 +111,6 @@
                                     <div class="item-subtotal">
                                         Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
                                     </div>
-                                    <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
-                                        🗑️ Hapus
-                                    </button>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -136,11 +123,11 @@
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>
-        </div>
+            </div>
 
-        <!-- Summary Panel -->
-        <?php if (!$cartSummary['is_empty']): ?>
-            <div class="summary-panel">
+            <!-- Right Column: Summary Panel -->
+            <?php if (!$cartSummary['is_empty']): ?>
+                <div class="summary-panel">
                 <h2 class="summary-title">Ringkasan Belanja</h2>
                 
                 <div class="summary-row">
@@ -168,8 +155,9 @@
                 <button class="checkout-btn" onclick="checkout()" <?= $cartSummary['is_empty'] ? 'disabled' : '' ?>>
                     Checkout (<?= $cartSummary['store_count'] ?> Toko)
                 </button>
-            </div>
-        <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
     </div>
 
     <!-- Delete Confirmation Modal -->
@@ -189,14 +177,12 @@
                 <p>Apakah Anda yakin ingin menghapus <strong id="productNameToRemove"></strong> dari keranjang?</p>
             </div>
             <div class="modal-footer">
-                <button class="btn-cancel" onclick="closeModal()">Batal</button>
-                <button class="btn-confirm" onclick="removeItem()">Hapus</button>
+                <button class="btn btn-cancel" onclick="closeModal()">Batal</button>
+                <button class="btn btn-confirm" onclick="removeItem()">Hapus</button>
             </div>
         </div>
         </div>
     </div>
-
-    <?php include __DIR__ . '/../components/footer.php'; ?>
 
     <!-- Loading Overlay -->
     <div id="loadingOverlay" class="loading-overlay">
@@ -209,7 +195,7 @@
     <script>
         const CSRF_TOKEN = '<?= $_token ?? '' ?>';
     </script>
-    <script src="/js/buyer/cart-page.js"></script>
+    <script src="/js/components/navbar-buyer.js"></script>
     <script src="/js/buyer/cart-page.js"></script>
 </body>
 </html>

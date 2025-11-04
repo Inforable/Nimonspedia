@@ -35,19 +35,29 @@ class OrderController extends Controller
         $buyerId = $this->authService->getCurrentUserId();
 
         $status = $this->request->get('status', 'all');
+        $sortOrder = $this->request->get('sort', 'desc'); // 'asc' or 'desc'
 
         $filters = [
             'status' => ($status === 'all') ? null : $status,
             'page'  => (int)($this->request->get('page', 1)),
             'limit' => 10,
             'sort_by' => 'created_at',
-            'sort_order' => 'DESC'
+            'sort_order' => strtoupper($sortOrder)
         ];
 
         try {
             $orderData = $this->orderModel->getOrdersForBuyer($buyerId, $filters);
             $statusCounts = $this->orderModel->getOrderStatusCounts($buyerId);
             $currentUser = $this->authService->getCurrentUser();
+            
+            if ($this->isAjax()) {
+                return $this->json([
+                    'success' => true,
+                    'orders' => $orderData['orders'],
+                    'pagination' => $orderData['pagination']
+                ]);
+            }
+            
             return $this->view('buyer/order-history', [
                 'orders' => $orderData['orders'],
                 'pagination' => $orderData['pagination'],
@@ -58,6 +68,14 @@ class OrderController extends Controller
             ]); 
         } catch (Exception $e) {
             $this->logger->logError('Failed to load buyer orders', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
+            
+            if ($this->isAjax()) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Gagal memuat riwayat pesanan.'
+                ], 500);
+            }
+            
             $this->authService->setFlashMessage('error', 'Gagal memuat riwayat pesanan.');
             return $this->redirect('/');
         } 
@@ -93,14 +111,42 @@ class OrderController extends Controller
     // Konfirmasi penerimaan barang (buyer)
     public function confirmReception($params) {
         $buyerId = $this->authService->getCurrentUserId();
-        $orderId = (int)($params['id'] ?? 0);
+        
+        // Handle params bisa berupa array atau langsung value
+        if (is_array($params)) {
+            $orderId = (int)($params['id'] ?? $params[0] ?? 0);
+        } else {
+            $orderId = (int)$params;
+        }
 
         try {
             $this->orderService->completeOrder($orderId, $buyerId);
 
+            // Check if request is AJAX
+            if ($this->isAjax()) {
+                return $this->json([
+                    'success' => true,
+                    'message' => 'Pesanan telah diselesaikan. Terima kasih!'
+                ]);
+            }
+
             $this->authService->setFlashMessage('success', 'Pesanan telah diselesaikan. Terima kasih!');
             return $this->redirect('/orders/' . $orderId);
         } catch (Exception $e) {
+            $this->logger->logError('Failed to confirm order reception', [
+                'order_id' => $orderId, 
+                'buyer_id' => $buyerId, 
+                'error' => $e->getMessage()
+            ]);
+
+            // Check if request is AJAX
+            if ($this->isAjax()) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Gagal konfirmasi pesanan: ' . $e->getMessage()
+                ], 400);
+            }
+
             $this->authService->setFlashMessage('error', 'Gagal konfirmasi pesanan: ' . $e->getMessage());
             return $this->redirect('/orders/' . $orderId);
         }
