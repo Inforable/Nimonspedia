@@ -142,12 +142,12 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 - **Login**: 13523156
 - **Register**: 13523156
 - **Logout**: 13523156
-- **Profile Management**: 13523156
+- **Profile Management**: 13523156, 13523136
 
 #### Product Management
-- **Product CRUD (Create, Read, Update, Delete)**: 
-- **Product Discovery & Search**:
-- **Category Management**:
+- **Product CRUD (Create, Read, Update, Delete)**: 13523156, 13523136
+- **Product Discovery & Search**: 13523156, 13523136
+- **Category Management**: 13523156
 
 #### Shopping & Order
 - **Shopping Cart**: 13523153
@@ -156,9 +156,9 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 - **Order Management (Seller)**: 13523153
 
 #### Store Management
-- **Store CRUD**: 13522xxx
-- **Store Dashboard**: 13522xxx
-- **Balance Management**: 13522xxx
+- **Store CRUD**: 13523156
+- **Store Dashboard**: 13523156
+- **Balance Management**: 13523156
 
 #### Core & Utilities
 - **Router & MVC Setup**: 13523156
@@ -174,12 +174,12 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 #### Authentication Pages
 - **Login Page (HTML/CSS/JS)**: 13523156
 - **Register Page (HTML/CSS/JS)**:13523156
-- **Register Page - Quill Integration**: 13523156
+- **Register Page - Quill Integration**: 13523153
 
 #### Buyer Pages
-- **Home Page**: 
-- **Product Discovery Page**:
-- **Product Detail Page**: 
+- **Home Page**: 13523156
+- **Product Discovery Page**: 13523156
+- **Product Detail Page**: 13523156
 - **Shopping Cart Page**: 13523153
 - **Checkout Page**: 13523153
 - **Order History Page**: 13523153
@@ -191,9 +191,9 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 - **Seller Orders Page**: 13523153, 13523136
 
 #### Shared Components
-- **Navbar (Guest/Buyer/Seller)**: 13523136
-- **Profile Page**: 
-- **Base Styles**: 13523153
+- **Navbar (Guest/Buyer/Seller)**: 13523136, 13523156
+- **Profile Page**: 13523156, 13523136
+- **Base Styles**: 13523153, 13523156
 
 ## Team
 
@@ -203,4 +203,3 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 - 13523136 - Danendra Shafi Athallah 
 
 **© 2025 Nimonspedia - IF3110 Web-Based Development K03-06**
-
