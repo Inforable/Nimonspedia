@@ -89,36 +89,44 @@ function loadOrders() {
     
     console.log('Loading orders with params:', { status: currentStatus, sort: currentSort });
     
-    fetch(`/orders?${params.toString()}`, {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', `/orders?${params.toString()}`, true);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.setRequestHeader('Accept', 'application/json');
+    
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            hideLoading();
+            
+            if (xhr.status === 200) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    console.log('Received data:', data);
+                    
+                    if (data.success) {
+                        console.log('Rendering', data.orders.length, 'orders');
+                        renderOrders(data.orders);
+                    } else {
+                        Toast.error('Error!', data.message || 'Gagal memuat data orders');
+                    }
+                } catch (e) {
+                    console.error('JSON Parse Error:', e);
+                    Toast.error('Error!', 'Terjadi kesalahan saat memproses data');
+                }
+            } else {
+                console.error('HTTP error! status:', xhr.status);
+                Toast.error('Error!', 'Terjadi kesalahan saat memuat data');
+            }
         }
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
-    })
-    .then(data => {
+    };
+    
+    xhr.onerror = function() {
         hideLoading();
-        
-        console.log('Received data:', data);
-        
-        if (data.success) {
-            console.log('Rendering', data.orders.length, 'orders');
-            renderOrders(data.orders);
-        } else {
-            Toast.error('Error!', data.message || 'Gagal memuat data orders');
-        }
-    })
-    .catch(error => {
-        hideLoading();
-        console.error('Error loading orders:', error);
-        Toast.error('Error!', 'Terjadi kesalahan saat memuat data');
-    });
+        console.error('Network error occurred');
+        Toast.error('Error!', 'Terjadi kesalahan jaringan');
+    };
+    
+    xhr.send();
 }
 
 function renderOrders(orders) {
@@ -435,70 +443,79 @@ async function proceedConfirmDelivery() {
 
     const csrfToken = getCsrfToken();
 
-    fetch(`/orders/${pendingOrderId}/confirm`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrfToken,
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(response => {
-        const contentType = response.headers.get('content-type');
-        
-        if (contentType && contentType.includes('application/json')) {
-            return response.json().then(data => {
-                if (!response.ok) {
-                    return Promise.reject({ status: response.status, data: data });
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/orders/${pendingOrderId}/confirm`, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('X-CSRF-TOKEN', csrfToken);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            hideLoading();
+            
+            // Reset buttons
+            confirmBtn.disabled = false;
+            cancelBtn.disabled = false;
+            confirmBtn.textContent = 'Ya, Saya Sudah Terima';
+            
+            if (xhr.status === 200) {
+                const contentType = xhr.getResponseHeader('content-type');
+                
+                if (contentType && contentType.includes('application/json')) {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        closeConfirmModal();
+                        
+                        if (data.success) {
+                            Toast.success('Berhasil!', data.message || 'Pesanan telah diselesaikan. Terima kasih!');
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            Toast.error('Gagal!', data.message || 'Gagal konfirmasi order');
+                        }
+                    } catch (e) {
+                        closeConfirmModal();
+                        console.error('JSON Parse Error:', e);
+                        Toast.error('Error!', 'Terjadi kesalahan saat memproses data');
+                    }
+                } else {
+                    closeConfirmModal();
+                    console.error('Server returned non-JSON response');
+                    Toast.error('Error!', 'Server returned non-JSON response');
                 }
-                return data;
-            });
-        } else {
-            // Not JSON, return error
-            return response.text().then(text => {
-                return Promise.reject({ 
-                    status: response.status, 
-                    message: 'Server returned non-JSON response',
-                    body: text
-                });
-            });
+            } else {
+                closeConfirmModal();
+                console.error('HTTP error! status:', xhr.status);
+                
+                let errorMessage = 'Terjadi kesalahan';
+                try {
+                    const errorData = JSON.parse(xhr.responseText);
+                    if (errorData.message) {
+                        errorMessage = errorData.message;
+                    }
+                } catch (e) {
+                    errorMessage = `HTTP error! status: ${xhr.status}`;
+                }
+                
+                Toast.error('Error!', errorMessage);
+            }
         }
-    })
-    .then(data => {
+    };
+    
+    xhr.onerror = function() {
         hideLoading();
         closeConfirmModal();
         
-        if (data.success) {
-            Toast.success('Berhasil!', data.message || 'Pesanan telah diselesaikan. Terima kasih!');
-            setTimeout(() => {
-                window.location.reload();
-            }, 1500);
-        } else {
-            Toast.error('Gagal!', data.message || 'Gagal konfirmasi order');
-        }
-    })
-    .catch(error => {
-        hideLoading();
-        closeConfirmModal();
-        
-        let errorMessage = 'Terjadi kesalahan';
-        
-        // Handle error from server with JSON response
-        if (error.data && error.data.message) {
-            errorMessage = error.data.message;
-        } else if (error.message) {
-            errorMessage = error.message;
-        } else if (error.status) {
-            errorMessage = `HTTP error! status: ${error.status}`;
-        }
-        
-        Toast.error('Error!', errorMessage);
-    })
-    .finally(() => {
         confirmBtn.disabled = false;
         cancelBtn.disabled = false;
         confirmBtn.textContent = 'Ya, Saya Sudah Terima';
-    });
+        
+        console.error('Network error occurred');
+        Toast.error('Error!', 'Terjadi kesalahan jaringan');
+    };
+    
+    xhr.send();
 }
 
 function showLoading() {

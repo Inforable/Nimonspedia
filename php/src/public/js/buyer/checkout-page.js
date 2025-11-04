@@ -67,83 +67,82 @@ function processCheckout() {
     showLoading();
     Toast.info('Processing', 'Memproses pembayaran...');
 
-    const formData = new FormData();
-    formData.append('delivery_address', deliveryAddress);
-    formData.append('grand_total_confirmation', TOTAL_PRICE);
-    formData.append('_token', CSRF_TOKEN);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/checkout', true);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
-    fetch('/api/checkout', {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: formData
-    })
-    .then(response => {
-        console.log('Response status:', response.status);
-        console.log('Response headers:', response.headers.get('Content-Type'));
-        
-        // Check if response indicates redirect to login (status 200 but HTML content)
-        if (response.status === 200 && response.headers.get('Content-Type') && 
-            response.headers.get('Content-Type').includes('text/html')) {
-            throw new Error('Authentication required. Please login first.');
-        }
-
-        return response.text().then(text => {
-            console.log('Response text:', text);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            hideLoading();
             
-            // Try to parse as JSON
-            try {
-                return JSON.parse(text);
-            } catch (e) {
-                console.error('JSON Parse Error:', e);
-                console.error('Response is not valid JSON:', text);
-                
-                // Check if it's a login page
-                if (text.includes('<title>Login</title>') || text.includes('loginForm')) {
-                    throw new Error('Session expired. Please login again.');
+            console.log('Response status:', xhr.status);
+            console.log('Response headers Content-Type:', xhr.getResponseHeader('Content-Type'));
+            console.log('Response text:', xhr.responseText);
+            
+            if (xhr.status === 200) {
+                // Check if response is HTML (redirect to login)
+                const contentType = xhr.getResponseHeader('Content-Type');
+                if (contentType && contentType.includes('text/html')) {
+                    console.error('Authentication required - received HTML instead of JSON');
+                    Toast.error('Authentication Error', 'Authentication required. Please login first. Redirecting to login...');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                    return;
                 }
                 
-                throw new Error('Invalid response from server. Please try again.');
-            }
-        });
-    })
-    .then(data => {
-        hideLoading();
-        console.log('Response data:', data);
-
-        if (data.success) {
-            Toast.success('Checkout Berhasil', data.message || 'Pesanan Anda sedang diproses.');
-            
-            // Update navbar balance jika ada new_balance dari server
-            if (data.data && data.data.new_balance !== undefined) {
-                if (typeof updateNavbarBalance === 'function') {
-                    updateNavbarBalance(data.data.new_balance);
+                // Try to parse JSON response
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    console.log('Response data:', data);
+                    
+                    if (data.success) {
+                        Toast.success('Checkout Berhasil', data.message || 'Pesanan Anda sedang diproses.');
+                        
+                        // Update navbar balance jika ada new_balance dari server
+                        if (data.data && data.data.new_balance !== undefined) {
+                            if (typeof updateNavbarBalance === 'function') {
+                                updateNavbarBalance(data.data.new_balance);
+                            }
+                        }
+                        
+                        setTimeout(() => {
+                            window.location.href = '/orders';
+                        }, 2500);
+                    } else {
+                        console.error('Checkout failed:', data.message);
+                        Toast.error('Checkout Gagal', data.message || 'Silakan coba lagi.');
+                    }
+                } catch (e) {
+                    console.error('JSON Parse Error:', e);
+                    console.error('Response is not valid JSON:', xhr.responseText);
+                    
+                    // Check if it's a login page
+                    if (xhr.responseText.includes('<title>Login</title>') || xhr.responseText.includes('loginForm')) {
+                        Toast.error('Authentication Error', 'Session expired. Please login again. Redirecting to login...');
+                        setTimeout(() => {
+                            window.location.href = '/login';
+                        }, 2000);
+                    } else {
+                        Toast.error('Checkout Gagal', 'Invalid response from server. Please try again.');
+                    }
                 }
+            } else {
+                console.error('HTTP Error:', xhr.status);
+                Toast.error('Checkout Gagal', 'Terjadi kesalahan. Silakan coba lagi.');
             }
-            
-            setTimeout(() => {
-                window.location.href = '/orders';
-            }, 2500);
-        } else {
-            console.error('Checkout failed:', data.message);
-            Toast.error('Checkout Gagal', data.message || 'Silakan coba lagi.');
         }
-    })
-    .catch(error => {
+    };
+
+    xhr.onerror = function() {
         hideLoading();
-        console.error('Checkout error:', error);
-        
-        // Show appropriate error message
-        if (error.message.includes('Authentication required') || error.message.includes('Session expired')) {
-            Toast.error('Authentication Error', error.message + ' Redirecting to login...');
-            setTimeout(() => {
-                window.location.href = '/login';
-            }, 2000);
-        } else {
-            Toast.error('Checkout Gagal', error.message);
-        }
-    });
+        console.error('Network error occurred');
+        Toast.error('Checkout Gagal', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+    };
+
+    const params = `delivery_address=${encodeURIComponent(deliveryAddress)}&grand_total_confirmation=${encodeURIComponent(TOTAL_PRICE)}&_token=${encodeURIComponent(CSRF_TOKEN)}`;
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    xhr.send(params);
 }
 
 function showLoading() {
