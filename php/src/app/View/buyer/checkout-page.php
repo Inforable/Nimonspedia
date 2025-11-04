@@ -18,11 +18,11 @@
         <div class="container">
         <!-- Main Checkout Section -->
         <div class="checkout-section">
-            <h1>🛒 Checkout</h1>
+            <h1> Checkout</h1>
 
             <!-- Delivery Address Form -->
             <div class="delivery-form">
-                <h2>📍 Alamat Pengiriman</h2>
+                <h2> Alamat Pengiriman</h2>
                 <div class="form-group">
                     <label>Alamat Saat Ini</label>
                     <div class="current-address">

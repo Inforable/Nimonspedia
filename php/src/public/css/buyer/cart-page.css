@@ -194,7 +194,7 @@ body {
 .qty-btn {
     width: 32px;
     height: 32px;
-    background: white;
+    background: none;
     cursor: pointer;
     font-size: 18px;
     font-weight: 600;
@@ -240,6 +240,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    padding: 10px;
     gap: 12px;
 }
 
@@ -254,7 +255,7 @@ body {
     padding: 8px 16px;
     background: #fff;
     border: 2px solid #e9ecef;
-    color: #dc3545;
+    color: #6b6b6b;
     border-radius: 15px;
     cursor: pointer;
     font-size: 14px;
@@ -264,7 +265,7 @@ body {
 
 .btn-remove:hover {
     background: #e9ecef;
-    color: white;
+    color: rgb(255, 0, 0);
 }
 
 /* Store Subtotal */
@@ -373,8 +374,8 @@ body {
     margin-bottom: 24px;
     opacity: 0.3;
     display: flex;
+    color: white;
     justify-content: center;
-    color: #6c757d;
 }
 
 .empty-state h2 {
@@ -392,7 +393,7 @@ body {
 .btn-shop {
     display: inline-block;
     padding: 14px 32px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-color: #00a860;
     color: white;
     text-decoration: none;
     border-radius: 8px;
@@ -402,8 +403,33 @@ body {
 
 .btn-shop:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    background-color: #008f5c;
 }
+
+.btn-cancel{
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+.btn-cancel:hover {
+    background-color: #5a6268;
+}
+
+.btn-confirm{
+    background-color: #00a860;
+    color: white;
+}
+
+.btn-confirm:hover {
+    background-color: #008f5c;
+}   
 
 /* Responsive */
 @media (max-width: 968px) {

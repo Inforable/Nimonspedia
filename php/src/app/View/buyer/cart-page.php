@@ -43,7 +43,7 @@
                     </div>
                     <h2>Keranjang Belanja Kosong</h2>
                     <p>Belum ada produk yang ditambahkan ke keranjang Anda</p>
-                    <a href="/" class="btn-shop">🛍️ Mulai Belanja</a>
+                    <a href="/" class="btn-shop"> Mulai Belanja</a>
                 </div>
             <?php else: ?>
                 <!-- Store Groups -->
@@ -85,6 +85,7 @@
                                     
                                     <!-- Quantity Selector -->
                                     <div class="quantity-selector">
+                                        <div class="qty-controls">
                                         <button 
                                             class="qty-btn" 
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
@@ -105,7 +106,7 @@
                                             <?= $item['quantity'] >= $item['stock'] ? 'disabled' : '' ?>
                                         >+</button>
                                         </div>
-                                         <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
+                                        <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <polyline points="3,6 5,6 21,6"/>
                                                 <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
@@ -113,6 +114,7 @@
                                                 <line x1="14" y1="11" x2="14" y2="17"/>
                                             </svg>
                                         </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -121,9 +123,6 @@
                                     <div class="item-subtotal">
                                         Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
                                     </div>
-                                    <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
-                                        🗑️ Hapus
-                                    </button>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -189,8 +188,8 @@
                 <p>Apakah Anda yakin ingin menghapus <strong id="productNameToRemove"></strong> dari keranjang?</p>
             </div>
             <div class="modal-footer">
-                <button class="btn-cancel" onclick="closeModal()">Batal</button>
-                <button class="btn-confirm" onclick="removeItem()">Hapus</button>
+                <button class="btn btn-cancel" onclick="closeModal()">Batal</button>
+                <button class="btn btn-confirm" onclick="removeItem()">Hapus</button>
             </div>
         </div>
         </div>

@@ -365,11 +365,14 @@ select.form-control {
 
 .modal-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     margin-bottom: var(--spacing-xl);
     padding-bottom: var(--spacing-lg);
     border-bottom: 2px solid var(--border-color);
+}
+
+.modal-header h3{
+    margin: 15px;
 }
 
 .modal-title {
