@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout</title>
-    <link rel="stylesheet" href="/css/buyer/checkout-page.css">
     <link rel="stylesheet" href="/css/buyer/base.css">
+    <link rel="stylesheet" href="/css/buyer/checkout-page.css">
     <link rel="stylesheet" href="/css/components/navbar-base.css">
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
     <link rel="stylesheet" href="/css/components/footer.css">

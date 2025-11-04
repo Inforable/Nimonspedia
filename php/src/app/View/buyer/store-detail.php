@@ -17,11 +17,11 @@ $logoPath = $store['store_logo_path']
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($store['store_name']); ?></title>
-    <link rel="stylesheet" href="/css/buyer/home.css"> 
+    <link rel="stylesheet" href="/css/buyer/base.css">
+    <link rel="stylesheet" href="/css/buyer/store-detail.css">
     <link rel="stylesheet" href="/css/components/navbar-base.css">
     <link rel="stylesheet" href="/css/components/navbar-guest.css">
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
-    <link rel="stylesheet" href="/css/buyer/store-detail.css"> 
     <link rel="stylesheet" href="/css/components/footer.css">
 </head>
 <body>

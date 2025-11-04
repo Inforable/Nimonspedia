@@ -89,6 +89,21 @@ try {
     } else {
         echo "Warning: categories.sql tidak ditemukan, seeding dilewati." . $newline;
     }
+
+    // seeding testing
+    echo $newline . "--- Seeding Data Testing ---" . $newline;
+    $seedTestSqlPath = __DIR__ . '/seed/testing.sql';
+    if (file_exists($seedTestSqlPath)) {
+        $seedTestSql = file_get_contents($seedTestSqlPath);
+        if (!empty($seedTestSql)) {
+            $db->exec($seedTestSql);
+            echo "Data testing berhasil di-seed." . $newline;
+        } else {
+            echo "Warning: testing_data.sql kosong, seeding dilewati." . $newline;
+        }
+    } else {
+        echo "Warning: testing_data.sql tidak ditemukan, seeding dilewati." . $newline;
+    }
     
     echo $newline . "--- Database Setup Selesai ---" . $newline;
 } catch (PDOException $e) {
