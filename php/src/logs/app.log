@@ -46,3 +46,7 @@
 [2025-11-04 12:09:48] [INFO]: TopUp success {"buyer_id":4,"amount":10000,"new_balance":1010000}
 [2025-11-04 13:02:55] [INFO]: Checkout successful {"buyer_id":4,"total_price":450000}
 [2025-11-04 13:02:55] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-04 13:12:42] [INFO]: Checkout successful {"buyer_id":4,"total_price":450000}
+[2025-11-04 13:12:42] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-04 13:13:13] [INFO]: Checkout successful {"buyer_id":4,"total_price":60000}
+[2025-11-04 13:13:13] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}

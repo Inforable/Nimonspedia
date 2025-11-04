@@ -5,8 +5,10 @@ function showConfirmModal() {
     if (modal) {
         modal.classList.add('active');
         console.log('Added active class to modal');
+        Toast.info('Info', 'Periksa detail pesanan Anda sebelum melanjutkan');
     } else {
         console.error('confirmModal element not found!');
+        Toast.error('Error', 'Modal tidak ditemukan');
     }
 }
 
@@ -31,11 +33,11 @@ function processTopUp() {
     const amount = parseInt(document.getElementById('topupAmount').value);
 
     if (!amount || amount < 10000) {
-        showToast('Minimal top-up Rp 10.000', 'error');
+        Toast.error('Error', 'Minimal top-up Rp 10.000');
         return;
     }
 
-    showToast('Fitur top-up akan segera hadir! (Demo: saldo otomatis bertambah)', 'success');
+    Toast.success('Top-up', 'Fitur top-up akan segera hadir! (Demo: saldo otomatis bertambah)');
     
     // Simulate top-up (in production, this would be a real payment gateway)
     setTimeout(() => {
@@ -63,6 +65,7 @@ function processCheckout() {
 
     closeConfirmModal();
     showLoading();
+    Toast.info('Processing', 'Memproses pembayaran...');
 
     const formData = new FormData();
     formData.append('delivery_address', deliveryAddress);
@@ -110,7 +113,7 @@ function processCheckout() {
         console.log('Response data:', data);
 
         if (data.success) {
-            showToast(data.message, 'success');
+            Toast.success('Checkout Berhasil', data.message || 'Pesanan Anda sedang diproses.');
             
             // Update navbar balance jika ada new_balance dari server
             if (data.data && data.data.new_balance !== undefined) {
@@ -121,10 +124,10 @@ function processCheckout() {
             
             setTimeout(() => {
                 window.location.href = '/orders';
-            }, 2000);
+            }, 2500);
         } else {
             console.error('Checkout failed:', data.message);
-            showToast(data.message || 'Checkout failed', 'error');
+            Toast.error('Checkout Gagal', data.message || 'Silakan coba lagi.');
         }
     })
     .catch(error => {
@@ -133,12 +136,12 @@ function processCheckout() {
         
         // Show appropriate error message
         if (error.message.includes('Authentication required') || error.message.includes('Session expired')) {
-            showToast(error.message + ' Redirecting to login...', 'error');
+            Toast.error('Authentication Error', error.message + ' Redirecting to login...');
             setTimeout(() => {
                 window.location.href = '/login';
             }, 2000);
         } else {
-            showToast('Checkout failed: ' + error.message, 'error');
+            Toast.error('Checkout Gagal', error.message);
         }
     });
 }
@@ -151,16 +154,7 @@ function hideLoading() {
     document.getElementById('loadingOverlay').classList.remove('active');
 }
 
-function showToast(message, type = 'success') {
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.remove();
-    }, 4000);
-}
+// Toast notifications now use the global Toast component
 
 // Close modal on outside click
 window.onclick = function(event) {

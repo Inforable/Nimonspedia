@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/buyer/base.css">
     <link rel="stylesheet" href="/css/components/navbar-base.css">
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
+    <link rel="stylesheet" href="/css/components/toast.css">
     <link rel="stylesheet" href="/css/components/footer.css">
 </head>
 <body>
@@ -231,6 +232,7 @@
 
     <?php include __DIR__ . '/../components/footer.php'; ?>
     
+    <script src="/js/components/toast.js"></script>
     <script src="/js/buyer/checkout-page.js"></script>
     <script src="/js/components/navbar-buyer.js"></script>
 </body>
