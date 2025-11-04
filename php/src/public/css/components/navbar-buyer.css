@@ -249,7 +249,7 @@ body.modal-open {
     overflow: hidden;
 }
 
-/* Responsive */
+/* Responsive for 768px and below */
 @media (max-width: 768px) {
     .navbar-container {
         padding: 0 16px;
@@ -282,5 +282,38 @@ body.modal-open {
 
     .dropdown-icon {
         display: none;
+    }
+}
+
+/* Responsive for 400px and below */
+@media (max-width: 400px) {
+    .navbar-container {
+        padding: 0 12px;
+        height: 56px;
+    }
+
+    .navbar-brand h1 {
+        font-size: 1.25rem;
+    }
+
+    .navbar-actions {
+        gap: 8px;
+    }
+
+    .navbar-balance {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        min-width: auto;
+    }
+
+    .cart-count {
+        width: 16px;
+        height: 16px;
+        font-size: 0.625rem;
+    }
+
+    .user-dropdown {
+        width: auto;
+        min-width: 120px;
     }
 }
