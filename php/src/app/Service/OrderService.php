@@ -156,11 +156,21 @@ class OrderService
 
     // Memproses penerimaan order oleh buyer
     public function completeOrder(int $orderId, int $buyerId) {
-        $order = $this->orderModel->find($orderId);
+        $order = $this->orderModel->getOrderById($orderId);
 
-        // validasi kepemilikan dan status order
-        if (!$order || $order['status'] !== Order::STATUS_SHIPPED || $order['buyer_id'] !== $buyerId) {
-            throw new Exception("Order tidak valid untuk diselesaikan.");
+        // validasi order exists
+        if (!$order) {
+            throw new Exception("Order tidak ditemukan.");
+        }
+
+        // validasi kepemilikan
+        if ($order['buyer_id'] !== $buyerId) {
+            throw new Exception("Anda tidak memiliki akses ke order ini.");
+        }
+
+        // validasi status order
+        if ($order['status'] !== Order::STATUS_ON_DELIVERY) {
+            throw new Exception("Order hanya bisa dikonfirmasi jika status sedang On Delivery. Status saat ini: " . $order['status']);
         }
 
         $this->userModel->beginTransaction();
@@ -175,7 +185,7 @@ class OrderService
             // update status order
             $this->orderModel->update($orderId, [
                 'status' => Order::STATUS_RECEIVED, 
-                'received_at' => 'CURRENT_TIMESTAMP'
+                'received_at' => date('Y-m-d H:i:s')
             ]);
             
             $this->userModel->commit();

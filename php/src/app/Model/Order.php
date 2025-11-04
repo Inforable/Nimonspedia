@@ -216,7 +216,15 @@ class Order extends Model
         $totalItems = (int)$countStmt->fetch(PDO::FETCH_ASSOC)['total'];
         
         // sorting
-        $sql .= " ORDER BY o.created_at DESC";
+        $sortBy = $filters['sort_by'] ?? 'created_at';
+        $sortOrder = strtoupper($filters['sort_order'] ?? 'DESC');
+        
+        // Validate sort order 
+        if (!in_array($sortOrder, ['ASC', 'DESC'])) {
+            $sortOrder = 'DESC';
+        }
+        
+        $sql .= " ORDER BY o.{$sortBy} {$sortOrder}";
         
         // pagination
         $page = max(1, (int)($filters['page'] ?? 1));
