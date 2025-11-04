@@ -3,11 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order History - Nimonspedia</title>
+    <title>Order History</title>
     <link rel="stylesheet" href="/css/buyer/order-history.css">
-    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/buyer/base.css">
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-buyer.css">
+    <link rel="stylesheet" href="/css/components/toast.css">
+    <link rel="stylesheet" href="/css/components/footer.css">
 </head>
 <body>
+    <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
+    
     <div class="container">
         <!-- Page Header -->
         <div class="page-header">
@@ -100,21 +106,24 @@
                     <!-- Store Info -->
                     <div class="store-info">
                         <img 
-                            src="<?= htmlspecialchars($order['store_logo_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\'%3E%3Crect fill=\'%23ddd\' width=\'40\' height=\'40\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'20\'%3E🏪%3C/text%3E%3C/svg%3E') ?>" 
+                            src="<?= htmlspecialchars($order['store_logo_path'] ?? '/asset/images/default-store.svg') ?>" 
                             alt="Store Logo"
                             class="store-logo"
+                            onerror="this.src='/asset/images/default-store.svg'"
                         >
                         <span class="store-name"><?= htmlspecialchars($order['store_name']) ?></span>
                     </div>
 
                     <!-- Order Items -->
                     <div class="order-items">
-                        <?php foreach ($order['items'] as $item): ?>
+                        <?php if (!empty($order['items'])): ?>
+                            <?php foreach ($order['items'] as $item): ?>
                             <div class="order-item">
                                 <img 
-                                    src="<?= htmlspecialchars($item['main_image_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect fill=\'%23f0f0f0\' width=\'60\' height=\'60\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'24\'%3E📦%3C/text%3E%3C/svg%3E') ?>" 
+                                    src="<?= htmlspecialchars($item['main_image_path'] ?? '/asset/images/default-product.svg') ?>" 
                                     alt="Product"
                                     class="item-thumbnail"
+                                    onerror="this.src='/asset/images/default-product.svg'"
                                 >
                                 <div class="item-details">
                                     <div class="item-name"><?= htmlspecialchars($item['product_name']) ?></div>
@@ -125,6 +134,13 @@
                                 </div>
                             </div>
                         <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="order-item">
+                                <div class="item-details">
+                                    <div class="item-name">Tidak ada item dalam pesanan ini</div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Refund Info (for rejected orders) -->
@@ -183,16 +199,15 @@
         </div>
     </div>
 
+    <?php include __DIR__ . '/../components/footer.php'; ?>
+
     <!-- Loading Overlay -->
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
     </div>
 
-    <script>
-        const CSRF_TOKEN = '<?= $_token ?? '' ?>';
-
-        
-    </script>
+    <script src="/js/components/toast.js"></script>
+    <script src="/js/components/navbar-buyer.js"></script>
     <script src="/js/buyer/order-history.js"></script>
 </body>
 </html>

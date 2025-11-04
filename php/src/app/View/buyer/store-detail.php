@@ -6,18 +6,9 @@ $isLoggedIn = $isLoggedIn ?? false;
 $isBuyer = $isBuyer ?? false;
 $_token = $_token ?? '';
 $currentUser = $currentUser ?? null;
-
-// Handle jika toko tidak ditemukan (fallback)
-if (!$store) {
-    http_response_code(404);
-    echo "<h1>404 Not Found</h1><p>Toko tidak ditemukan.</p>";
-    exit();
-}
-
-// Path untuk logo toko (dengan fallback)
 $logoPath = $store['store_logo_path'] 
     ? htmlspecialchars($store['store_logo_path']) 
-    : '/asset/placeholder-store-logo.png'; 
+    : '/asset/placeholder-store-logo.jpg'; 
 ?>
 
 <!DOCTYPE html>
@@ -25,9 +16,13 @@ $logoPath = $store['store_logo_path']
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($store['store_name']); ?> - Nimonspedia</title>
+    <title><?php echo htmlspecialchars($store['store_name']); ?></title>
     <link rel="stylesheet" href="/css/buyer/home.css"> 
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-guest.css">
+    <link rel="stylesheet" href="/css/components/navbar-buyer.css">
     <link rel="stylesheet" href="/css/buyer/store-detail.css"> 
+    <link rel="stylesheet" href="/css/components/footer.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
@@ -90,7 +85,7 @@ $logoPath = $store['store_logo_path']
                     </select>
                 </div>
 
-                <button class="btn-reset" onclick="resetFilters()">
+                <button class="btn-reset" id="resetFiltersButton">
                     Reset Filter
                 </button>
             </div>
@@ -103,7 +98,11 @@ $logoPath = $store['store_logo_path']
             </div>
 
             <div id="loadingState" class="loading-state">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Memuat produk...</p>
                 </div>
+            </div>
             
             <div id="productsGrid" class="products-grid" style="display: none;"></div>
             <div id="emptyState" class="empty-state" style="display: none;">
@@ -111,7 +110,14 @@ $logoPath = $store['store_logo_path']
                 <p>Toko ini belum memiliki produk yang sesuai dengan filter Anda.</p>
             </div>
             <div id="paginationContainer" class="pagination-container" style="display: none;">
-                </div>
+                <button id="btnPrevPage" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-left"></i> Sebelumnya
+                </button>
+                <div id="paginationNumbers" class="pagination-numbers"></div>
+                <button id="btnNextPage" class="pagination-btn" disabled>
+                    Selanjutnya <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
         </section>
     </div>
 
@@ -122,7 +128,10 @@ $logoPath = $store['store_logo_path']
             csrfToken: '<?php echo htmlspecialchars($_token); ?>'
         };
     </script>
+
+    <?php include __DIR__ . '/../components/footer.php'; ?>
     
     <script src="/js/buyer/store-detail.js"></script>
+    <script src="/js/components/navbar-buyer.js"></script>
 </body>
 </html>

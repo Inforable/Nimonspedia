@@ -3,48 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Keranjang Belanja - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/cartPage.css">
-    <link rel="stylesheet" href="/css/base.css">
+    <title>Keranjang Belanja</title>
+    <link rel="stylesheet" href="/css/buyer/cart-page.css">
+    <link rel="stylesheet" href="/css/buyer/base.css">
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-buyer.css">
+    <link rel="stylesheet" href="/css/components/footer.css">
 </head>
 <body>
     <!-- Navbar -->
     <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
 
-    <!-- Header -->
-    <div class="header">
-        <div class="header-content">
-            <h1>
-                Keranjang Belanja
-                <span class="cart-badge" id="cartBadge"><?= $totalItems ?> Item</span>
-            </h1>
-            <a href="/" class="continue-shopping">← Lanjut Belanja</a>
+    <!-- Main Content Wrapper -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1>
+                    Keranjang Belanja
+                    <span class="cart-badge" id="cartBadge"><?= $cartSummary['total_items_quantity'] ?> Item</span>
+                </h1>
+                <a href="/" class="continue-shopping">← Lanjut Belanja</a>
+            </div>
         </div>
-    </div>
 
-    <!-- Container -->
-    <div class="container">
+        <!-- Container -->
+        <div class="container">
         <!-- Cart Items Section -->
         <div class="cart-items-section">
-            <?php if (empty($cartItems)): ?>
+            <?php if ($cartSummary['is_empty']): ?>
                 <!-- Empty State -->
                 <div class="empty-state">
-                    <div class="empty-icon">🛒</div>
+                    <div class="empty-icon">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="8" cy="21" r="1"/>
+                            <circle cx="19" cy="21" r="1"/>
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                    </div>
                     <h2>Keranjang Belanja Kosong</h2>
                     <p>Belum ada produk yang ditambahkan ke keranjang Anda</p>
                     <a href="/" class="btn-shop"> Mulai Belanja</a>
                 </div>
             <?php else: ?>
                 <!-- Store Groups -->
-                <?php foreach ($cartItems as $storeId => $store): ?>
+                <?php foreach ($cartSummary['stores'] as $storeId => $store): ?>
                     <div class="store-group" data-store-id="<?= $storeId ?>">
                         <!-- Store Header -->
                         <div class="store-header">
                             <img 
-                                src="<?= htmlspecialchars($store['store_logo_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ddd%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2220%22%3E🏪%3C/text%3E%3C/svg%3E') ?>" 
+                                src="<?= htmlspecialchars($store['store_logo_path'] ?? '/asset/placeholder-store-logo.jpg') ?>" 
                                 alt="Store Logo" 
                                 class="store-logo"
-                                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ddd%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2220%22%3E🏪%3C/text%3E%3C/svg%3E'"
+                                onerror="this.src='/asset/placeholder-store-logo.jpg'"
                             >
                             <div class="store-info">
                                 <h3><?= htmlspecialchars($store['store_name']) ?></h3>
@@ -54,16 +65,7 @@
 
                         <!-- Cart Items -->
                         <?php foreach ($store['items'] as $item): ?>
-                            <?php 
-                            // DEBUG: Check if cart_item_id exists
-                            if (!isset($item['cart_item_id']) || empty($item['cart_item_id'])) {
-                                error_log("WARNING: cart_item_id is missing for product_id: " . ($item['product_id'] ?? 'unknown'));
-                                error_log("Item data: " . print_r($item, true));
-                            }
-                            ?>
-                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?? 'null' ?>" data-product-id="<?= $item['product_id'] ?? 'null' ?>">
-                                <!-- DEBUG INFO (remove in production) -->
-                                <!-- cart_item_id: <?= $item['cart_item_id'] ?? 'NULL' ?>, product_id: <?= $item['product_id'] ?? 'NULL' ?> -->
+                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?>" data-product-id="<?= $item['product_id'] ?>">
                                 
                                 <!-- Product Image -->
                                 <img 
@@ -105,7 +107,12 @@
                                         >+</button>
                                         </div>
                                          <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
-                                            🗑️
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="3,6 5,6 21,6"/>
+                                                <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                                                <line x1="10" y1="11" x2="10" y2="17"/>
+                                                <line x1="14" y1="11" x2="14" y2="17"/>
+                                            </svg>
                                         </button>
                                     </div>
                                 </div>
@@ -131,21 +138,21 @@
         </div>
 
         <!-- Summary Panel -->
-        <?php if (!empty($cartItems)): ?>
+        <?php if (!$cartSummary['is_empty']): ?>
             <div class="summary-panel">
                 <h2 class="summary-title">Ringkasan Belanja</h2>
                 
                 <div class="summary-row">
                     <span>Total Toko:</span>
-                    <span><?= $storeCount ?> toko</span>
+                    <span><?= $cartSummary['store_count'] ?> toko</span>
                 </div>
                 
                 <div class="summary-row">
                     <span>Total Item:</span>
-                    <span id="totalItemsDisplay"><?= $totalItems ?> item</span>
+                    <span id="totalItemsDisplay"><?= $cartSummary['total_items_quantity'] ?> item</span>
                 </div>
                 
-                <?php foreach ($cartItems as $storeId => $store): ?>
+                <?php foreach ($cartSummary['stores'] as $storeId => $store): ?>
                     <div class="summary-row">
                         <span><?= htmlspecialchars($store['store_name']) ?>:</span>
                         <span>Rp <?= number_format($store['subtotal'], 0, ',', '.') ?></span>
@@ -154,11 +161,11 @@
                 
                 <div class="summary-row total">
                     <span class="label">TOTAL:</span>
-                    <span class="value" id="grandTotal">Rp <?= number_format($totalPrice, 0, ',', '.') ?></span>
+                    <span class="value" id="grandTotal">Rp <?= number_format($cartSummary['grand_total'], 0, ',', '.') ?></span>
                 </div>
                 
-                <button class="checkout-btn" onclick="checkout()" <?= empty($cartItems) ? 'disabled' : '' ?>>
-                    Checkout (<?= $storeCount ?> Toko)
+                <button class="checkout-btn" onclick="checkout()" <?= $cartSummary['is_empty'] ? 'disabled' : '' ?>>
+                    Checkout (<?= $cartSummary['store_count'] ?> Toko)
                 </button>
             </div>
         <?php endif; ?>
@@ -168,7 +175,13 @@
     <div id="deleteModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <span class="modal-icon">⚠️</span>
+                <span class="modal-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </span>
                 <h3>Hapus dari Keranjang?</h3>
             </div>
             <div class="modal-body">
@@ -179,7 +192,10 @@
                 <button class="btn-confirm" onclick="removeItem()">Hapus</button>
             </div>
         </div>
+        </div>
     </div>
+
+    <?php include __DIR__ . '/../components/footer.php'; ?>
 
     <!-- Loading Overlay -->
     <div id="loadingOverlay" class="loading-overlay">
@@ -192,6 +208,6 @@
     <script>
         const CSRF_TOKEN = '<?= $_token ?? '' ?>';
     </script>
-    <script src="/js/cartPage.js"></script>
+    <script src="/js/buyer/cart-page.js"></script>
 </body>
 </html>

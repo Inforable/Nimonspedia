@@ -15,6 +15,7 @@ $isBuyer = $isBuyer ?? false;
     <link rel="stylesheet" href="/css/components/navbar-base.css">
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
     <link rel="stylesheet" href="/css/components/navbar-guest.css">
+    <link rel="stylesheet" href="/css/components/footer.css">
 </head>
 <body>
     <!-- navbar untuk buyer/guest -->
@@ -144,30 +145,7 @@ $isBuyer = $isBuyer ?? false;
         </section>
     </div>
 
-    <!-- footer -->
-    <footer class="footer-section">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <h3>Nimonspedia</h3>
-                <p>Marketplace Produk Kerajinan Berkualitas</p>
-            </div>
-            <div class="footer-links">
-                <div class="footer-column">
-                    <h4>Tentang</h4>
-                    <a href="#">Tentang Kami</a>
-                    <a href="#">Kontak</a>
-                </div>
-                <div class="footer-column">
-                    <h4>Bantuan</h4>
-                    <a href="#">Cara Berbelanja</a>
-                    <a href="#">FAQ</a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2025 Nimonspedia. Semua Hak Dilindungi.</p>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/../components/footer.php'; ?>
 
     <!-- JavaScript -->
     <script src="/js/buyer/home.js"></script>

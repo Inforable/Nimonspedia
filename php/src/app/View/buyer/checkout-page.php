@@ -3,14 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/checkout.css">
-    <link rel="stylesheet" href="/css/base.css">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="/css/buyer/checkout-page.css">
+    <link rel="stylesheet" href="/css/buyer/base.css">
+    <link rel="stylesheet" href="/css/components/navbar-base.css">
+    <link rel="stylesheet" href="/css/components/navbar-buyer.css">
+    <link rel="stylesheet" href="/css/components/footer.css">
 </head>
 <body>
      <!-- Navbar -->
     <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
-    <div class="container">
+    
+    <div class="main-content">
+        <div class="container">
         <!-- Main Checkout Section -->
         <div class="checkout-section">
             <h1>Checkout</h1>
@@ -21,7 +26,7 @@
                 <div class="form-group">
                     <label>Alamat Saat Ini</label>
                     <div class="current-address">
-                        <?= htmlspecialchars($user['address'] ?? 'Alamat belum diisi') ?>
+                        <?= htmlspecialchars($currentUser['address'] ?? 'Alamat belum diisi') ?>
                     </div>
                 </div>
                 <div class="form-group">
@@ -36,15 +41,16 @@
             </div>
 
             <!-- Order Items Grouped by Store -->
-            <h2> Pesanan Anda (<?= $storeCount ?> Toko)</h2>
+            <h2> Pesanan Anda (<?= $cartSummary['store_count'] ?> Toko)</h2>
             
-            <?php foreach ($stores as $storeId => $store): ?>
+            <?php foreach ($cartSummary['stores'] as $storeId => $store): ?>
                 <div class="store-group">
                     <div class="store-header">
                         <img 
-                            src="<?= htmlspecialchars($store['store_logo_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\'%3E%3Crect fill=\'%23ddd\' width=\'40\' height=\'40\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'24\'%3E🏪%3C/text%3E%3C/svg%3E') ?>" 
+                            src="<?= htmlspecialchars($store['store_logo_path'] ?? '/asset/placeholder-store-logo.jpg') ?>" 
                             alt="Store Logo"
                             class="store-logo"
+                            onerror="this.src='/asset/placeholder-store-logo.jpg'"
                         >
                         <span class="store-name"><?= htmlspecialchars($store['store_name']) ?></span>
                     </div>
@@ -52,9 +58,10 @@
                     <?php foreach ($store['items'] as $item): ?>
                         <div class="checkout-item">
                             <img 
-                                src="<?= htmlspecialchars($item['main_image_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect fill=\'%23f0f0f0\' width=\'60\' height=\'60\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'24\'%3E📦%3C/text%3E%3C/svg%3E') ?>" 
+                                src="<?= htmlspecialchars($item['main_image_path'] ?? '/asset/placeholder-product.jpg') ?>" 
                                 alt="Product"
                                 class="item-image"
+                                onerror="this.src='/asset/placeholder-product.jpg'"
                             >
                             <div class="item-details">
                                 <div class="item-name"><?= htmlspecialchars($item['product_name']) ?></div>
@@ -81,55 +88,56 @@
             
             <div class="summary-row">
                 <span>Total Toko:</span>
-                <span><?= $storeCount ?> toko</span>
+                <span><?= $cartSummary['store_count'] ?> toko</span>
             </div>
             
             <div class="summary-row">
                 <span>Total Item:</span>
-                <span><?= $totalItems ?> item</span>
+                <span><?= $cartSummary['total_items_quantity'] ?> item</span>
             </div>
 
             <div class="balance-info">
                 <div class="balance-row">
                     <span>Saldo Saat Ini:</span>
-                    <strong>Rp <?= number_format($user['balance'], 0, ',', '.') ?></strong>
+                    <strong>Rp <?= number_format($currentUser['balance'], 0, ',', '.') ?></strong>
                 </div>
                 <div class="balance-row">
                     <span>Total Belanja:</span>
-                    <span>Rp <?= number_format($totalPrice, 0, ',', '.') ?></span>
+                    <span>Rp <?= number_format($cartSummary['grand_total'], 0, ',', '.') ?></span>
                 </div>
                 <div class="balance-row">
                     <span>Saldo Setelah Checkout:</span>
-                    <strong style="color: <?= $user['balance'] >= $totalPrice ? '#28a745' : '#dc3545' ?>">
-                        Rp <?= number_format($user['balance'] - $totalPrice, 0, ',', '.') ?>
+                    <strong style="color: <?= $currentUser['balance'] >= $cartSummary['grand_total'] ? '#28a745' : '#dc3545' ?>">
+                        Rp <?= number_format($currentUser['balance'] - $cartSummary['grand_total'], 0, ',', '.') ?>
                     </strong>
                 </div>
             </div>
 
-            <?php if ($user['balance'] < $totalPrice): ?>
+            <?php if ($currentUser['balance'] < $cartSummary['grand_total']): ?>
                 <div class="balance-warning">
-                    <strong>⚠️ Saldo Tidak Cukup!</strong><br>
-                    Kekurangan: Rp <?= number_format($totalPrice - $user['balance'], 0, ',', '.') ?><br>
-                    <a href="#" class="topup-link" onclick="openTopUpModal(); return false;">💳 Top-up Saldo</a>
+                    <strong>Saldo Tidak Cukup!</strong><br>
+                    Kekurangan: Rp <?= number_format($cartSummary['grand_total'] - $currentUser['balance'], 0, ',', '.') ?><br>
+                    <a href="#" class="topup-link" onclick="openTopupModal(); return false;">Top-up Saldo</a>
                 </div>
             <?php endif; ?>
 
             <div class="summary-row total">
                 <span>TOTAL PEMBAYARAN:</span>
-                <span class="total-price">Rp <?= number_format($totalPrice, 0, ',', '.') ?></span>
+                <span class="total-price">Rp <?= number_format($cartSummary['grand_total'], 0, ',', '.') ?></span>
             </div>
 
             <button 
                 class="checkout-btn" 
                 onclick="showConfirmModal()"
-                <?= $user['balance'] < $totalPrice ? 'disabled' : '' ?>
+                <?= $currentUser['balance'] < $cartSummary['grand_total'] ? 'disabled' : '' ?>
             >
-                <?= $user['balance'] < $totalPrice ? 'Saldo Tidak Cukup' : 'Bayar Sekarang' ?>
+                <?= $currentUser['balance'] < $cartSummary['grand_total'] ? 'Saldo Tidak Cukup' : 'Bayar Sekarang' ?>
             </button>
 
             <p class="terms">
                 Dengan melakukan checkout, Anda menyetujui syarat dan ketentuan yang berlaku
             </p>
+        </div>
         </div>
     </div>
 
@@ -142,19 +150,19 @@
                 
                 <div class="confirm-row">
                     <span style="color: black">Total Toko:</span>
-                    <strong><?= $storeCount ?> toko</strong>
+                    <strong><?= $cartSummary['store_count'] ?> toko</strong>
                 </div>
                 <div class="confirm-row">
                     <span style="color: black" >Total Item:</span>
-                    <strong><?= $totalItems ?> item</strong>
+                    <strong><?= $cartSummary['total_items_quantity'] ?> item</strong>
                 </div>
                 <div class="confirm-row">
                     <span style="color: black" >Total Pembayaran:</span>
-                    <strong>Rp <?= number_format($totalPrice, 0, ',', '.') ?></strong>
+                    <strong>Rp <?= number_format($cartSummary['grand_total'], 0, ',', '.') ?></strong>
                 </div>
                 <div class="confirm-row">
                     <span style="color: black" >Saldo Setelah Checkout:</span>
-                    <strong style="color: #28a745;">Rp <?= number_format($user['balance'] - $totalPrice, 0, ',', '.') ?></strong>
+                    <strong style="color: #28a745;">Rp <?= number_format($currentUser['balance'] - $cartSummary['grand_total'], 0, ',', '.') ?></strong>
                 </div>
 
                 <p style="margin-top: 15px; color: #666; font-size: 14px;">
@@ -168,40 +176,7 @@
         </div>
     </div>
 
-    <!-- Top-up Modal -->
-    <div id="topupModal" class="modal">
-        <div class="modal-content topup-modal-content">
-            <div class="modal-header">💰 Top-up Saldo</div>
-            <div class="modal-body">
-                <p style="margin-bottom: 10px;">Pilih nominal atau masukkan jumlah:</p>
-                
-                <div class="quick-amounts">
-                    <div class="quick-amount" onclick="setTopUpAmount(50000)">Rp 50.000</div>
-                    <div class="quick-amount" onclick="setTopUpAmount(100000)">Rp 100.000</div>
-                    <div class="quick-amount" onclick="setTopUpAmount(200000)">Rp 200.000</div>
-                    <div class="quick-amount" onclick="setTopUpAmount(500000)">Rp 500.000</div>
-                    <div class="quick-amount" onclick="setTopUpAmount(1000000)">Rp 1.000.000</div>
-                    <div class="quick-amount" onclick="setTopUpAmount(<?= $totalPrice - $user['balance'] ?>)">
-                        Kekurangan<br>
-                        <small>Rp <?= number_format($totalPrice - $user['balance'], 0, ',', '.') ?></small>
-                    </div>
-                </div>
 
-                <input 
-                    type="number" 
-                    id="topupAmount" 
-                    class="topup-input" 
-                    placeholder="Atau masukkan nominal manual"
-                    min="10000"
-                    step="10000"
-                >
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-cancel" onclick="closeTopUpModal()">Batal</button>
-                <button class="btn btn-confirm" onclick="processTopUp()">Top-up</button>
-            </div>
-        </div>
-    </div>
 
     <!-- Loading Overlay -->
     <div id="loadingOverlay" class="loading-overlay">
@@ -211,10 +186,31 @@
 
     <script>
         const CSRF_TOKEN = '<?= $_token ?>';
-        const USER_BALANCE = <?= $user['balance'] ?>;
-        const TOTAL_PRICE = <?= $totalPrice ?>;
-        const DEFAULT_ADDRESS = '<?= htmlspecialchars($user['address'] ?? '', ENT_QUOTES) ?>';
+        const USER_BALANCE = <?= $currentUser['balance'] ?>;
+        const TOTAL_PRICE = <?= $cartSummary['grand_total'] ?>;
+        const DEFAULT_ADDRESS = '<?= htmlspecialchars($currentUser['address'] ?? '', ENT_QUOTES) ?>';
+        
+        // Initialize topup modal with custom quick amounts for checkout
+        document.addEventListener('DOMContentLoaded', function() {
+            const shortage = TOTAL_PRICE - USER_BALANCE;
+            const customQuickAmounts = [50000, 100000, 200000, 500000, 1000000];
+            
+            // Add shortage amount if user doesn't have enough balance
+            if (shortage > 0) {
+                customQuickAmounts.push(shortage);
+            }
+            
+            // Override default topup modal with custom amounts for checkout
+            if (window.topupModalInstance) {
+                window.topupModalInstance.options.quickAmounts = customQuickAmounts;
+                window.topupModalInstance.createQuickAmountButtons();
+            }
+        });
     </script>
-    <script src="/js/checkout.js"></script>
+
+    <?php include __DIR__ . '/../components/footer.php'; ?>
+    
+    <script src="/js/buyer/checkout-page.js"></script>
+    <script src="/js/components/navbar-buyer.js"></script>
 </body>
 </html>
