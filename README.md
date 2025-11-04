@@ -82,55 +82,55 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 ## Tangkapan Layar Aplikasi
 
 ### 1. Halaman Home (Guest)
-![Home Page](docs/screenshots/home.png)
+![Home Page](document/screenshots/home.png)
 *Halaman utama dengan daftar produk dan kategori*
 
 ### 2. Halaman Login
-![Login Page](docs/screenshots/login.png)
+![Login Page](document/screenshots/login.png)
 *Form login untuk Buyer dan Seller*
 
 ### 3. Halaman Register
-![Register Page](docs/screenshots/register.png)
+![Register Page](document/screenshots/register.png)
 *Form registrasi dengan role selection (Buyer/Seller) dan Quill editor untuk deskripsi toko*
 
 ### 4. Halaman Product Discovery (Buyer)
-![Product Discovery](docs/screenshots/product-discovery.png)
+![Product Discovery](document/screenshots/product-discovery.png)
 *Halaman pencarian dan filter produk*
 
 ### 5. Halaman Product Detail
-![Product Detail](docs/screenshots/product-detail.png)
+![Product Detail](document/screenshots/product-detail.png)
 *Detail produk dengan opsi add to cart*
 
 ### 6. Halaman Shopping Cart
-![Shopping Cart](docs/screenshots/cart.png)
+![Shopping Cart](document/screenshots/cart.png)
 *Keranjang belanja dengan summary harga*
 
 ### 7. Halaman Checkout
-![Checkout Page](docs/screenshots/checkout.png)
+![Checkout Page](document/screenshots/checkout.png)
 *Proses checkout dan pembayaran*
 
 ### 8. Halaman Order History (Buyer)
-![Order History](docs/screenshots/order-history.png)
+![Order History](document/screenshots/order-history.png)
 *Riwayat pesanan buyer*
 
 ### 9. Halaman Seller Dashboard
-![Seller Dashboard](docs/screenshots/seller-dashboard.png)
+![Seller Dashboard](document/screenshots/seller-dashboard.png)
 *Dashboard seller dengan statistik toko*
 
 ### 10. Halaman Product Management (Seller)
-![Product Management](docs/screenshots/seller-products.png)
+![Product Management](document/screenshots/seller-products.png)
 *Manajemen produk seller*
 
 ### 11. Halaman Add/Edit Product (Seller)
-![Product Form](docs/screenshots/seller-product-form.png)
+![Product Form](document/screenshots/seller-product-form.png)
 *Form tambah/edit produk*
 
 ### 12. Halaman Order Management (Seller)
-![Seller Orders](docs/screenshots/seller-orders.png)
+![Seller Orders](document/screenshots/seller-orders.png)
 *Manajemen pesanan masuk seller*
 
 ### 13. Halaman Profile
-![Profile Page](docs/screenshots/profile.png)
+![Profile Page](document/screenshots/profile.png)
 *Halaman profil pengguna dan informasi saldo*
 
 
