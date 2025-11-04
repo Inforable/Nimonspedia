@@ -4,13 +4,13 @@ namespace Base;
 
 use Exception;
 
-abstract class Controller
+class Controller
 {
     protected $data = [];
 
     // Return JSON Response
-    protected function json($data, $status = 200) {
-        http_response_code($status);
+    protected function json($data, $statusCode = 200) {
+        http_response_code($statusCode);
         header('Content-Type: application/json');
         echo json_encode($data);
         exit;
@@ -77,5 +77,43 @@ abstract class Controller
         http_response_code($status);
         header("Location: {$url}");
         exit;
+    }
+
+    # --------------------------------------------------------------------------
+
+    // get request method -> Harusnya di Router
+    protected function getMethod() {
+        return $_SERVER['REQUEST_METHOD'];
+    }
+
+    // check if request is ajax -> Harusnya di Router
+    protected function isAjax() {
+        return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && 
+               strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
+    }
+
+    // get all input data -> Harusnya di Router
+    protected function getInput() {
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        
+        if (strpos($contentType, 'application/json') !== false) {
+            $input = file_get_contents('php://input');
+            return json_decode($input, true) ?? [];
+        }
+        
+        return array_merge($_GET, $_POST);
+    }
+
+    // validate csrf token -> Harusnya di CSRFService
+    protected function validateCsrf() {
+        $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+        
+        if (!$token) {
+            return false;
+        }
+        
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        
+        return $token === $sessionToken;
     }
 }

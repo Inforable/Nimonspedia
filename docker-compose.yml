@@ -6,6 +6,7 @@ services:
     container_name: nimonspedia-app
     volumes:
       - ./php/src:/var/www/html
+      - ./php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini
     networks:
       - nimonspedia-net
 
