@@ -379,12 +379,11 @@ class Product extends Model
             $amountAbs = abs($quantity);
             
             $sql = "UPDATE {$this->table}
-                    SET stock = stock + :quantity
+                    SET stock = stock - :amount_abs
                     WHERE {$this->primaryKey} = :product_id AND stock >= :amount_abs";
             
             $stmt = $this->db->prepare($sql);
             $stmt->bindValue(':amount_abs', $amountAbs, PDO::PARAM_INT);
-            $stmt->bindValue(':quantity', $quantity, PDO::PARAM_INT);
             $stmt->bindValue(':product_id', $productId, PDO::PARAM_INT);
 
             $stmt->execute();
@@ -458,5 +457,27 @@ class Product extends Model
         $stmt->execute();
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Get product suggestions for search autocomplete
+    public function getProductSuggestions($keyword, $limit = 10) {
+        if (strlen($keyword) < 2) {
+            return [];
+        }
+
+        $sql = "SELECT DISTINCT product_name 
+                FROM products 
+                WHERE product_name ILIKE :keyword 
+                AND stock > 0
+                AND deleted_at IS NULL
+                ORDER BY product_name ASC 
+                LIMIT :limit";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':keyword', '%' . $keyword . '%');
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 }
