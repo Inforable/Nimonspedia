@@ -57,68 +57,70 @@
                         </div>
 
                         <!-- Cart Items -->
-                        <?php foreach ($store['items'] as $item): ?>
-                            <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?>" data-product-id="<?= $item['product_id'] ?>">
-                                
-                                <!-- Product Image -->
-                                <img 
-                                    src="<?= htmlspecialchars($item['main_image_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23ddd%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2214%22 fill=%22%23999%22%3ENo Image%3C/text%3E%3C/svg%3E') ?>" 
-                                    alt="<?= htmlspecialchars($item['product_name']) ?>"
-                                    class="item-image"
-                                    onerror="this.style.display='none'"
-                                >
-
-                                <!-- Product Details -->
-                                <div class="item-details">
-                                    <div class="item-name"><?= htmlspecialchars($item['product_name']) ?></div>
-                                    <div class="item-price">Rp <?= number_format($item['price'], 0, ',', '.') ?></div>
-                                    <div class="item-stock <?= $item['stock'] < 10 ? 'low' : '' ?>">
-                                        Stok: <?= $item['stock'] ?> tersedia
-                                    </div>
+                        <div class="cart-items-section">
+                            <?php foreach ($store['items'] as $item): ?>
+                                <div class="cart-item" data-cart-id="<?= $item['cart_item_id'] ?>" data-product-id="<?= $item['product_id'] ?>">
                                     
-                                    <!-- Quantity Selector -->
-                                    <div class="quantity-selector">
-                                        <div class="qty-controls">
-                                        <button 
-                                            class="qty-btn" 
-                                            onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
-                                            <?= $item['quantity'] <= 1 ? 'disabled' : '' ?>
-                                        >−</button>
-                                        <input 
-                                            type="number" 
-                                            class="qty-input" 
-                                            value="<?= $item['quantity'] ?>"
-                                            min="1"
-                                            max="<?= $item['stock'] ?>"
-                                            onchange="updateQuantityDirect(<?= $item['cart_item_id'] ?>, this.value)"
-                                            data-original="<?= $item['quantity'] ?>"
-                                        >
-                                        <button 
-                                            class="qty-btn" 
-                                            onclick="updateQuantity(<?= $item['cart_item_id'] ?>, 1)"
-                                            <?= $item['quantity'] >= $item['stock'] ? 'disabled' : '' ?>
-                                        >+</button>
-                                        </div>
-                                        <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <polyline points="3,6 5,6 21,6"/>
-                                                <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
-                                                <line x1="10" y1="11" x2="10" y2="17"/>
-                                                <line x1="14" y1="11" x2="14" y2="17"/>
-                                            </svg>
-                                        </button>
-                                        </div>
-                                    </div>
-                                </div>
+                                    <!-- Product Image -->
+                                    <img 
+                                        src="<?= htmlspecialchars($item['main_image_path'] ?? 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23ddd%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2214%22 fill=%22%23999%22%3ENo Image%3C/text%3E%3C/svg%3E') ?>" 
+                                        alt="<?= htmlspecialchars($item['product_name']) ?>"
+                                        class="item-image"
+                                        onerror="this.style.display='none'"
+                                    >
 
-                                <!-- Item Actions -->
-                                <div class="item-actions">
-                                    <div class="item-subtotal">
-                                        Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
+                                    <!-- Product Details -->
+                                    <div class="item-details">
+                                        <div class="item-name"><?= htmlspecialchars($item['product_name']) ?></div>
+                                        <div class="item-price">Rp <?= number_format($item['price'], 0, ',', '.') ?></div>
+                                        <div class="item-stock <?= $item['stock'] < 10 ? 'low' : '' ?>">
+                                            Stok: <?= $item['stock'] ?> tersedia
+                                        </div>
+                                        
+                                        <!-- Quantity Selector -->
+                                        <div class="quantity-selector">
+                                            <div class="qty-controls">
+                                            <button 
+                                                class="qty-btn" 
+                                                onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
+                                                <?= $item['quantity'] <= 1 ? 'disabled' : '' ?>
+                                            >−</button>
+                                            <input 
+                                                type="number" 
+                                                class="qty-input" 
+                                                value="<?= $item['quantity'] ?>"
+                                                min="1"
+                                                max="<?= $item['stock'] ?>"
+                                                onchange="updateQuantityDirect(<?= $item['cart_item_id'] ?>, this.value)"
+                                                data-original="<?= $item['quantity'] ?>"
+                                            >
+                                            <button 
+                                                class="qty-btn" 
+                                                onclick="updateQuantity(<?= $item['cart_item_id'] ?>, 1)"
+                                                <?= $item['quantity'] >= $item['stock'] ? 'disabled' : '' ?>
+                                            >+</button>
+                                            </div>
+                                            
+                                            <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polyline points="3,6 5,6 21,6"/>
+                                                    <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                                                    <line x1="10" y1="11" x2="10" y2="17"/>
+                                                    <line x1="14" y1="11" x2="14" y2="17"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Item Actions -->
+                                    <div class="item-actions">
+                                        <div class="item-subtotal">
+                                            Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        <?php endforeach; ?>
+                            <?php endforeach; ?>
+                        </div>
 
                         <!-- Store Subtotal -->
                         <div class="store-subtotal">
