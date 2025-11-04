@@ -30,8 +30,8 @@ $isBuyer = $isBuyer ?? false;
     <section class="hero-section">
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <h1 class="hero-title">Temukan Produk Kerajinan Unik</h1>
-            <p class="hero-subtitle">Marketplace Produk Kerajinan Tangan Berkualitas Dari Seluruh Indonesia</p>
+            <h1 class="hero-title">Temukan Produk Yang Anda Inginkan</h1>
+            <p class="hero-subtitle">Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna untuk berbelanja produk dari berbagai seller dan memungkinkan seller untuk mengelola toko online mereka</p>
             
             <!-- search bar utama -->
             <div class="hero-search-wrapper">
