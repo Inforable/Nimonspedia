@@ -50,3 +50,5 @@
 [2025-11-04 13:12:42] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
 [2025-11-04 13:13:13] [INFO]: Checkout successful {"buyer_id":4,"total_price":60000}
 [2025-11-04 13:13:13] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-04 16:57:00] [ERROR]: Login failed {"email":"farrel@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-04 16:57:07] [ERROR]: Login failed {"email":"farrel@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}

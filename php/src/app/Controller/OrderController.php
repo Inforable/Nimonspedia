@@ -87,9 +87,17 @@ class OrderController extends Controller
         $orderId = (int)($params['id'] ?? 0);
 
         try {
-            $order = $this->orderModel->getOrderDetailWithItems($orderId);
+            // Get order by ID first, then validate buyer ownership
+            $order = $this->orderModel->getOrderById($orderId);
 
             if (!$order || $order['buyer_id'] != $buyerId) {
+                return $this->error('Pesanan tidak ditemukan.', 404);
+            }
+
+            // Get full order details with items
+            $order = $this->orderModel->getOrderDetailForBuyer($orderId, $buyerId);
+
+            if (!$order) {
                 return $this->error('Pesanan tidak ditemukan.', 404);
             }
 
@@ -109,15 +117,9 @@ class OrderController extends Controller
     }
 
     // Konfirmasi penerimaan barang (buyer)
-    public function confirmReception($params) {
+    public function confirmReception($id = null) {
         $buyerId = $this->authService->getCurrentUserId();
-        
-        // Handle params bisa berupa array atau langsung value
-        if (is_array($params)) {
-            $orderId = (int)($params['id'] ?? $params[0] ?? 0);
-        } else {
-            $orderId = (int)$params;
-        }
+        $orderId = (int)$id;
 
         try {
             $this->orderService->completeOrder($orderId, $buyerId);

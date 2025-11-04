@@ -308,4 +308,19 @@ class AuthController extends Controller
         $this->authService->setFlashMessage('success', 'You have been logged out.');
         $this->redirect('/login');
     }
+
+    // Get CSRF Token for AJAX requests
+    public function getCsrfToken() {
+        header('Content-Type: application/json');
+
+        $token = $this->csrfService->getToken();
+
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'token' => $token
+            ]
+        ]);
+        exit;
+    }
 }

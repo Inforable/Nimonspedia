@@ -150,11 +150,7 @@ $router->get('/seller/orders/export', 'Controller\SellerOrderController@export')
 $router->get('/seller/orders', 'Controller\SellerOrderController@index')
        ->middleware(['auth', 'seller']);
 
-// API for Get Orders
-$router->get('/api/seller/orders', 'Controller\SellerOrderController@getOrders')
-       ->middleware(['auth', 'seller']);
-
-// API for Get Order Detail
+// API for Get Order Detail (must be before /api/seller/orders to avoid route conflict)
 $router->get('/api/seller/orders/{id}', 'Controller\SellerOrderController@getOrderDetail')
        ->middleware(['auth', 'seller']);
 

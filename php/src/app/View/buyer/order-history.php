@@ -189,11 +189,16 @@
                             <button class="btn btn-detail" onclick="showOrderDetail(<?= htmlspecialchars(json_encode($order), ENT_QUOTES) ?>)">
                                 Detail Order
                             </button>
+                            <?php // Tombol konfirmasi hanya muncul jika waktu pengiriman sudah terlewat ?>
                             <?php if ($isDeliveryOverdue): ?>
                                 <button class="btn btn-confirm" onclick="confirmDelivery(<?= $order['order_id'] ?>)">
                                     Konfirmasi Diterima
                                 </button>
                             <?php endif; ?>
+                            <?php // TESTING ONLY: Uncomment line below to allow confirmation anytime ?>
+                            <?php // if ($order['status'] === 'on_delivery'): ?>
+                            <?php //     <button class="btn btn-confirm" onclick="confirmDelivery(<?= $order['order_id'] ?>)">Konfirmasi Diterima</button> ?>
+                            <?php // endif; ?>
                         </div>
                     </div>
                 </div>

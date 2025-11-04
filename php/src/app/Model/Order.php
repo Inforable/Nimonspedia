@@ -639,6 +639,51 @@ class Order extends Model
     }
 
     /**
+     * mendapatkan detail pesanan dengan items untuk buyer
+     */
+    public function getOrderDetailForBuyer($orderId, $buyerId)
+    {
+        // Get order with store info
+        $stmt = $this->db->prepare("
+            SELECT
+                o.*,
+                s.store_name,
+                s.store_logo_path,
+                u.name as buyer_name,
+                u.email as buyer_email
+            FROM orders o
+            INNER JOIN stores s ON o.store_id = s.store_id
+            INNER JOIN users u ON o.buyer_id = u.user_id
+            WHERE o.order_id = :order_id AND o.buyer_id = :buyer_id
+        ");
+        $stmt->execute([
+            'order_id' => $orderId,
+            'buyer_id' => $buyerId
+        ]);
+
+        $order = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$order) {
+            return null;
+        }
+
+        // Get order items
+        $stmt = $this->db->prepare("
+            SELECT
+                oi.*,
+                p.product_name,
+                p.main_image_path
+            FROM order_items oi
+            INNER JOIN products p ON oi.product_id = p.product_id
+            WHERE oi.order_id = :order_id
+        ");
+        $stmt->execute(['order_id' => $orderId]);
+
+        $order['items'] = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        return $order;
+    }
+
+    /**
      * update status pesanan
      */
     public function updateOrderStatus($orderId, $updateData)

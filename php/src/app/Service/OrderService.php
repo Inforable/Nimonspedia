@@ -199,22 +199,39 @@ class OrderService
     }
 
     // Memproses persetujuan order oleh seller
-    public function approveOrder(int $orderId, int $sellerId, string $deliveryTime) {
+    public function approveOrder(int $orderId, int $storeId, string $deliveryTime) {
         $order = $this->orderModel->find($orderId);
-        
-        if (!$order || $order['store_id'] != $this->userModel->findByUserId($sellerId)['store_id']) {
+
+        if (!$order || $order['store_id'] != $storeId) {
             throw new Exception('Pesanan tidak ditemukan atau Anda tidak memiliki akses.');
         }
         if ($order['status'] !== Order::STATUS_WAITING_APPROVAL) {
             throw new Exception('Pesanan ini tidak bisa disetujui.');
         }
 
-        $deliveryTimestamp = date('Y-m-d H:i:s', strtotime("+$deliveryTime"));
+        // Convert date string (YYYY-MM-DD) to datetime timestamp
+        $deliveryTimestamp = date('Y-m-d H:i:s', strtotime($deliveryTime . ' 23:59:59'));
 
         return $this->orderModel->update($orderId, [
             'status' => Order::STATUS_APPROVED,
             'confirmed_at' => date('Y-m-d H:i:s'),
             'delivery_time' => $deliveryTimestamp
+        ]);
+    }
+
+    // Mengubah status order menjadi on_delivery oleh seller
+    public function setOrderOnDelivery(int $orderId, int $storeId) {
+        $order = $this->orderModel->find($orderId);
+
+        if (!$order || $order['store_id'] !== $storeId) {
+            throw new Exception('Pesanan tidak ditemukan atau Anda tidak memiliki akses.');
+        }
+        if ($order['status'] !== Order::STATUS_APPROVED) {
+            throw new Exception('Pesanan hanya bisa dikirim jika statusnya sudah disetujui.');
+        }
+
+        return $this->orderModel->update($orderId, [
+            'status' => Order::STATUS_ON_DELIVERY
         ]);
     }
 }
