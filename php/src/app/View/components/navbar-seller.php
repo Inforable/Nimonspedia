@@ -47,9 +47,103 @@ $userBalance = (int)($currentUser['balance']);
                 <span>Rp <?= number_format($userBalance) ?></span>
             </div>
 
+            <!-- user dropdown -->
+            <div class="navbar-user-wrapper">
+                <button class="navbar-user" id="userDropdownToggle">
+                    <div class="user-avatar">
+                        <?= strtoupper(substr($userName, 0, 1)) ?>
+                    </div>
+                    <span class="user-name"><?= $userName ?></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dropdown-icon">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+
+                <!-- dropdown menu -->
+                <div id="userDropdownMenu" class="user-dropdown" style="display: none;">
+                    <a href="/profile" class="dropdown-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span>Profil</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <form action="/logout" method="POST" style="width: 100%;">
+                        <input type="hidden" name="_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                        <button type="submit" class="dropdown-item logout-btn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16 17 21 12 16 7"/>
+                                <line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                            <span>Keluar</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
             <button class="navbar-toggle" id="mobileMenuToggle" aria-label="Toggle Menu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
         </div>
     </div>
 </nav>
+
+<script>
+// Navbar functionality untuk seller
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================
+    // Mobile Menu Toggle
+    // ============================================
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const navbarMenu = document.getElementById('navbarMenu');
+
+    if (mobileMenuToggle && navbarMenu) {
+        mobileMenuToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            // Toggle mobile menu visibility
+            navbarMenu.classList.toggle('navbar-menu-open');
+            navbarMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!mobileMenuToggle.contains(e.target) && !navbarMenu.contains(e.target)) {
+                navbarMenu.classList.remove('navbar-menu-open');
+                navbarMenu.classList.remove('active');
+            }
+        });
+
+        // Close mobile menu when clicking on a menu link
+        const menuLinks = navbarMenu.querySelectorAll('.navbar-link');
+        menuLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                navbarMenu.classList.remove('navbar-menu-open');
+                navbarMenu.classList.remove('active');
+            });
+        });
+    }
+
+    // ============================================
+    // User Dropdown Toggle
+    // ============================================
+    const userDropdownToggle = document.getElementById('userDropdownToggle');
+    const userDropdownMenu = document.getElementById('userDropdownMenu');
+
+    if (userDropdownToggle && userDropdownMenu) {
+        userDropdownToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isVisible = userDropdownMenu.style.display === 'block';
+            userDropdownMenu.style.display = isVisible ? 'none' : 'block';
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!userDropdownToggle.contains(e.target) && !userDropdownMenu.contains(e.target)) {
+                userDropdownMenu.style.display = 'none';
+            }
+        });
+    }
+});
+</script>

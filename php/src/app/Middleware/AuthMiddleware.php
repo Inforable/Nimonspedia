@@ -24,8 +24,19 @@ class AuthMiddleware
 
     // Cek apakah request adalah ajax
     private function isAjaxRequest() {
-        return !empty($this->request->getHeader('X-Requested-With')) && 
-               strtolower($this->request->getHeader('X-Requested-With')) === 'xmlhttprequest';
+        // Check header X-Requested-With
+        $isXhrHeader = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+                       strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
+        // Check if Content-Type is JSON
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        $isJsonContent = strpos($contentType, 'application/json') !== false;
+
+        // Check if URL starts with /api/
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        $isApiPath = strpos($requestUri, '/api/') !== false;
+
+        return $isXhrHeader || $isJsonContent || $isApiPath;
     }
 
     // Return json error
@@ -70,7 +81,7 @@ class AuthMiddleware
             if ($this->isAjaxRequest()) {
                 $this->jsonError('akses ditolak. anda bukan seller', 403);
             }
-            
+
             $this->authService->setFlashMessage('error', 'akses ditolak. anda bukan seller');
             header("Location: /");
             exit();
@@ -100,29 +111,30 @@ class AuthMiddleware
         
         if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'])) {
             // ambil token dari berbagai sumber
-            $token = $this->request->post('csrf_token') ?? 
-                     $this->request->post('_token') ?? 
-                     $this->request->getHeader('X-CSRF-TOKEN') ?? 
+            $token = $_POST['csrf_token'] ?? 
+                     $_POST['_token'] ?? 
+                     $_SERVER['HTTP_X_CSRF_TOKEN'] ?? 
                      '';
 
             // debug log
-            error_log('CSRF validation - method: ' . $method);
-            error_log('CSRF token received: ' . substr($token, 0, 20) . '...');
+            error_log('csrf validation - method: ' . $method);
+            error_log('csrf token received: ' . substr($token, 0, 20) . '...');
+            error_log('csrf token from session: ' . substr($_SESSION['csrf_token'] ?? '', 0, 20) . '...');
 
             if (!$this->csrfService->verify($token)) {
-                error_log('CSRF validation failed!');
+                error_log('csrf validation failed!');
                 
                 if ($this->isAjaxRequest()) {
                     $this->jsonError('token keamanan tidak valid', 403);
                 }
-                
+
                 $this->authService->setFlashMessage('error', 'token keamanan tidak valid. silakan coba lagi');
                 $referer = $this->request->getReferer();
                 header("Location: " . $referer);
                 exit();
             }
             
-            error_log('CSRF validation success!');
+            error_log('csrf validation success!');
         }
 
         return $next();

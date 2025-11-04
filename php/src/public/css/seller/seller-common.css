@@ -367,6 +367,19 @@ img {
    ACCESSIBILITY
    ================================================================= */
 
+/* visually hidden - accessible untuk screen reader tapi tidak terlihat secara visual */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
 /* focus visible untuk keyboard navigation */
 *:focus-visible {
     outline: 2px solid var(--color-primary);
@@ -388,4 +401,176 @@ img {
         --color-border: #000000;
         --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
+}
+
+/* =================================================================
+   UTILITY CLASSES (untuk menghindari CSS manipulation via JS)
+   ================================================================= */
+
+/* Display utilities */
+.hidden {
+    display: none !important;
+}
+
+.visible {
+    display: block !important;
+}
+
+.flex {
+    display: flex !important;
+}
+
+.inline-flex {
+    display: inline-flex !important;
+}
+
+/* Text utilities */
+.text-danger {
+    color: var(--color-danger) !important;
+}
+
+.text-success {
+    color: var(--color-primary) !important;
+}
+
+.text-warning {
+    color: var(--color-secondary) !important;
+}
+
+.text-secondary {
+    color: var(--color-text-secondary) !important;
+}
+
+.text-left {
+    text-align: left !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.text-right {
+    text-align: right !important;
+}
+
+/* Background utilities */
+.bg-success-light {
+    background-color: var(--color-primary-light) !important;
+}
+
+.bg-danger-light {
+    background-color: var(--color-danger-light) !important;
+}
+
+.bg-warning-light {
+    background-color: var(--color-secondary-light) !important;
+}
+
+/* Border utilities */
+.border-success {
+    border-color: var(--color-primary) !important;
+}
+
+.border-danger {
+    border-color: var(--color-danger) !important;
+}
+
+.border-default {
+    border-color: var(--color-border) !important;
+}
+
+/* Drag & Drop states */
+.upload-area.dragover {
+    border-color: var(--color-primary) !important;
+    background-color: var(--color-primary-light) !important;
+}
+
+/* Font size utilities */
+.text-sm {
+    font-size: 0.875rem !important;
+}
+
+.text-base {
+    font-size: 1rem !important;
+}
+
+.text-lg {
+    font-size: 1.125rem !important;
+}
+
+.text-xl {
+    font-size: 1.25rem !important;
+}
+
+/* Font weight utilities */
+.font-normal {
+    font-weight: 400 !important;
+}
+
+.font-medium {
+    font-weight: 500 !important;
+}
+
+.font-semibold {
+    font-weight: 600 !important;
+}
+
+.font-bold {
+    font-weight: 700 !important;
+}
+
+/* Margin utilities */
+.mt-1 {
+    margin-top: 0.25rem !important;
+}
+
+.mt-2 {
+    margin-top: 0.5rem !important;
+}
+
+.mt-4 {
+    margin-top: 1rem !important;
+}
+
+.mt-6 {
+    margin-top: 1.5rem !important;
+}
+
+.mb-1 {
+    margin-bottom: 0.25rem !important;
+}
+
+.mb-2 {
+    margin-bottom: 0.5rem !important;
+}
+
+.mb-4 {
+    margin-bottom: 1rem !important;
+}
+
+.mb-5 {
+    margin-bottom: 1.25rem !important;
+}
+
+.ml-auto {
+    margin-left: auto !important;
+}
+
+/* Padding utilities */
+.pt-4 {
+    padding-top: 1rem !important;
+}
+
+.pb-4 {
+    padding-bottom: 1rem !important;
+}
+
+/* Width utilities */
+.max-w-60 {
+    max-width: 60% !important;
+}
+
+/* Border utilities */
+.border-t-2 {
+    border-top: 2px solid var(--color-border) !important;
 }

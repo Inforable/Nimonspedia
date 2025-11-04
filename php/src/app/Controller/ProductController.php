@@ -11,6 +11,8 @@ use Service\AuthService;
 use Service\CSRFService;
 use Service\FileService;
 use Service\LoggerService;
+use Service\AdvancedSearchService;
+use Service\CSVExportService;
 use Validator\ProductValidator;
 use Exception\ValidationException;
 use Exception;
@@ -26,9 +28,11 @@ class ProductController extends Controller
     private LoggerService $logger;
     private FileService $fileService;
     private ProductValidator $productValidator;
+    private AdvancedSearchService $searchService;
+    private CSVExportService $csvExportService;
 
     // Ctor
-    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel, AuthService $authService, Order $orderModel, CSRFService $csrfService, LoggerService $logger, FileService $fileService, ProductValidator $productValidator) {
+    public function __construct(Product $productModel, Category $categoryModel, Store $storeModel, AuthService $authService, Order $orderModel, CSRFService $csrfService, LoggerService $logger, FileService $fileService, ProductValidator $productValidator, AdvancedSearchService $searchService, CSVExportService $csvExportService) {
         $this->productModel = $productModel;
         $this->categoryModel = $categoryModel;
         $this->storeModel = $storeModel;
@@ -38,6 +42,8 @@ class ProductController extends Controller
         $this->logger = $logger;
         $this->fileService = $fileService;
         $this->productValidator = $productValidator;
+        $this->searchService = $searchService;
+        $this->csvExportService = $csvExportService;
     }
 
     // Menampilkan halaman product management(seller)
@@ -61,7 +67,13 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            
+
+            // Check if store exists
+            if (!$store) {
+                $this->logger->logError('Toko tidak ditemukan untuk seller', ['user_id' => $sellerId]);
+                return $this->error('Toko tidak ditemukan. Silakan buat toko terlebih dahulu.', 404);
+            }
+
             $filters = [
                 'search' => $_GET['search'] ?? '',
                 'category_id' => $_GET['category_id'] ?? null,
@@ -72,7 +84,7 @@ class ProductController extends Controller
             ];
 
             $result = $this->productModel->getProductsForSeller($store['store_id'], $filters);
-            
+
             return $this->success('Produk berhasil dimuat', $result);
         } catch (Exception $e) {
             $this->logger->logError('Gagal mengambil API produk seller', ['error' => $e->getMessage()]);
@@ -100,7 +112,13 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            $productId = (int)($params['id'] ?? 0);
+
+            // Handle both string and array params
+            if (is_array($params)) {
+                $productId = (int)($params['id'] ?? 0);
+            } else {
+                $productId = (int)$params;
+            }
 
             $product = $this->productModel->find($productId);
             if (!$product || $product['store_id'] != $store['store_id']) {
@@ -125,8 +143,14 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            $productId = (int)($params['id'] ?? 0);
-            
+
+            // Handle both string and array params
+            if (is_array($params)) {
+                $productId = (int)($params['id'] ?? 0);
+            } else {
+                $productId = (int)$params;
+            }
+
             $product = $this->productModel->find($productId);
             if (!$product || $product['store_id'] != $store['store_id']) {
                 return $this->error('Akses ditolak.', 403);
@@ -134,8 +158,8 @@ class ProductController extends Controller
 
             $data = $_POST;
             $fileData = $_FILES['main_image'] ?? null;
-            
-            $this->validator->validate($data, $fileData, $productId);
+
+            $this->productValidator->validate($data, $fileData, $productId);
 
             $updateData = [
                 'product_name' => $data['product_name'],
@@ -147,7 +171,7 @@ class ProductController extends Controller
             if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
                 $this->fileService->deleteFile($product['main_image_path']);
                 $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                $updateData['main_image_path'] = $this->fileService->upload($fileData, 'products', $allowedTypes, 2*1024*1024);
+                $updateData['main_image_path'] = $this->fileService->handleUpload($fileData, 'products', $allowedTypes, 2*1024*1024);
             }
 
             $this->productModel->beginTransaction();
@@ -162,6 +186,14 @@ class ProductController extends Controller
             }
             
             $this->productModel->commit();
+
+            // Auto-index for advanced search
+            $updatedProduct = $this->productModel->find($productId);
+            $this->searchService->indexProduct(
+                $productId,
+                $updatedProduct['product_name'],
+                $updatedProduct['description']
+            );
 
             return $this->success('Produk berhasil diperbarui.');
 
@@ -179,16 +211,16 @@ class ProductController extends Controller
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            
+
             // validasi input
-            $this->validator->validateStore($_POST, $_FILES);
-            
+            $this->productValidator->validate($_POST, $_FILES['main_image'] ?? null, false);
+
             $data = $_POST;
-            
+
             // handle upload image
             $imagePath = null;
             if (isset($_FILES['main_image']) && $_FILES['main_image']['error'] === UPLOAD_ERR_OK) {
-                $imagePath = $this->fileService->upload($_FILES['main_image'], 'products');
+                $imagePath = $this->fileService->handleUpload($_FILES['main_image'], 'products', ['image/jpeg', 'image/png', 'image/webp'], 2*1024*1024);
             }
 
             $this->productModel->beginTransaction();
@@ -210,6 +242,13 @@ class ProductController extends Controller
 
             $this->productModel->commit();
 
+            // Auto-index for advanced search
+            $this->searchService->indexProduct(
+                $newProduct['product_id'],
+                $data['product_name'],
+                $data['description']
+            );
+
             return $this->success('Produk berhasil ditambahkan', $newProduct);
         } catch (ValidationException $ve) {
             return $this->error('Validasi gagal', 400, $ve->getErrors());
@@ -220,23 +259,40 @@ class ProductController extends Controller
         }
     }
 
-    // api untuk menampilkan form edit produk(seller)
+    // menampilkan form edit produk(seller)
     public function edit($params) {
         try {
             $sellerId = $this->authService->getCurrentUserId();
             $store = $this->storeModel->findByUserId($sellerId);
-            $productId = (int)($params['id'] ?? 0);
+
+            // Handle both string and array params
+            if (is_array($params)) {
+                $productId = (int)($params['id'] ?? 0);
+            } else {
+                $productId = (int)$params;
+            }
+
+            if (!$productId) {
+                $this->authService->setFlashMessage('error', 'ID produk tidak valid.');
+                return $this->redirect('/seller/products');
+            }
 
             $product = $this->productModel->find($productId);
-            
+
             // Otorisasi: Pastikan produk milik seller ini
-            if (!$product || $product['store_id'] != $store['store_id']) {
-                return $this->error('Produk tidak ditemukan atau Anda tidak memiliki akses.', 404);
+            if (!$product) {
+                $this->authService->setFlashMessage('error', 'Produk tidak ditemukan.');
+                return $this->redirect('/seller/products');
             }
-            
+
+            if ($product['store_id'] != $store['store_id']) {
+                $this->authService->setFlashMessage('error', 'Anda tidak memiliki akses ke produk ini.');
+                return $this->redirect('/seller/products');
+            }
+
             $categories = $this->categoryModel->all();
             $productCategories = $this->productModel->getProductCategories($productId);
-            
+
             return $this->view('seller/edit-product', [
                 'product' => $product,
                 'categories' => $categories,
@@ -246,6 +302,55 @@ class ProductController extends Controller
         } catch (Exception $e) {
             $this->logger->logError('Gagal memuat form edit produk', ['error' => $e->getMessage()]);
             $this->authService->setFlashMessage('error', 'Gagal memuat halaman.');
+            return $this->redirect('/seller/products');
+        }
+    }
+
+    // Export products to CSV
+    public function export() {
+        try {
+            // Middleware already checked auth & seller role, just get user ID
+            $sellerId = $this->authService->getCurrentUserId();
+
+            // Get seller's store
+            $store = $this->storeModel->findByUserId($sellerId);
+
+            if (!$store) {
+                $this->authService->setFlashMessage('error', 'Toko tidak ditemukan.');
+                return $this->redirect('/seller/dashboard');
+            }
+
+            // Get all products for this store (without pagination for export)
+            $result = $this->productModel->getProductsForSeller($store['store_id'], [
+                'page' => 1,
+                'limit' => 10000  // Get all products (large limit)
+            ]);
+            $products = $result['products'] ?? [];
+
+            // Add category name to each product
+            foreach ($products as &$product) {
+                // Get first category name if exists
+                if (!empty($product['categories'])) {
+                    $product['category_name'] = $product['categories'][0]['name'] ?? 'N/A';
+                } else {
+                    $product['category_name'] = 'N/A';
+                }
+            }
+            unset($product); // Break reference
+
+            // Generate CSV
+            $csvContent = $this->csvExportService->exportProducts($products);
+
+            // Generate filename with timestamp (sanitize store name for filename)
+            $storeName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $store['store_name']);
+            $filename = 'products_' . $storeName . '_' . date('Y-m-d_His') . '.csv';
+
+            // Send CSV download
+            $this->csvExportService->downloadCSV($csvContent, $filename);
+
+        } catch (Exception $e) {
+            $this->logger->logError('Gagal export produk', ['error' => $e->getMessage()]);
+            $this->authService->setFlashMessage('error', 'Gagal export produk.');
             return $this->redirect('/seller/products');
         }
     }

@@ -25,26 +25,6 @@ class Product extends Model
         parent::__construct($db);
     }
 
-    // Get products with category name for display
-    public function getProductsWithCategory($storeId) {
-        $sql = "
-            SELECT 
-                p.*,
-                STRING_AGG(c.name, ', ' ORDER BY c.name) as category_names,
-                STRING_AGG(c.category_id::text, ',' ORDER BY c.name) as category_ids
-            FROM products p
-            LEFT JOIN category_items ci ON p.product_id = ci.product_id
-            LEFT JOIN categories c ON ci.category_id = c.category_id
-            WHERE p.store_id = :store_id
-            GROUP BY p.product_id
-            ORDER BY p.created_at DESC
-        ";
-        
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute(['store_id' => $storeId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
     // Mendapatkan produk untuk discovery/public dengan filter
     public function getProductsForDiscovery($filters = []) {
         // dasar query
@@ -58,9 +38,9 @@ class Product extends Model
 
         $bindings = [];
         
-        // filter search
+        // filter search - FIX: Case-insensitive search using LOWER()
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.product_name LIKE :search OR p.description LIKE :search)";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search) OR LOWER(p.search_cache) LIKE LOWER(:search))";
             $bindings[':search'] = '%' . $filters['search'] . '%';
         }
         
@@ -246,9 +226,9 @@ class Product extends Model
         $sql = "SELECT p.* FROM {$this->table} p WHERE p.store_id = :store_id AND p.deleted_at IS NULL";
         $bindings = [':store_id' => $storeId];
         
-        // filter search
+        // filter search - FIX: Case-insensitive search using LOWER()
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.product_name LIKE :search OR p.description LIKE :search)";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search) OR LOWER(p.search_cache) LIKE LOWER(:search))";
             $bindings[':search'] = '%' . $filters['search'] . '%';
         }
         

@@ -23,6 +23,35 @@ class Store extends Model
         parent::__construct($db);
     }
 
+    // Override find method to normalize logo path
+    public function find($id) {
+        $store = parent::find($id);
+        if ($store) {
+            $store = $this->normalizeLogoPath($store);
+        }
+        return $store;
+    }
+
+    // Override first method to normalize logo path
+    public function first($conditions = []) {
+        $store = parent::first($conditions);
+        if ($store) {
+            $store = $this->normalizeLogoPath($store);
+        }
+        return $store;
+    }
+
+    // Helper untuk memastikan logo path selalu dalam format yang benar
+    private function normalizeLogoPath($store) {
+        if (!empty($store['store_logo_path'])) {
+            // Jika path tidak dimulai dengan '/', berarti hanya filename saja
+            if (strpos($store['store_logo_path'], '/') !== 0) {
+                $store['store_logo_path'] = '/uploads/logos/' . $store['store_logo_path'];
+            }
+        }
+        return $store;
+    }
+
     // cari toko berdasarkan user_id
     public function findByUserId($userId) {
         return $this->first(['user_id' => $userId]);
@@ -71,7 +100,7 @@ class Store extends Model
 
     // ambil data toko beserta informasi user pemilik
     public function getStoreWithOwner($storeId) {
-        $sql = "SELECT 
+        $sql = "SELECT
                     s.*,
                     u.user_id,
                     u.name as owner_name,
@@ -79,12 +108,13 @@ class Store extends Model
                 FROM {$this->table} s
                 JOIN users u ON s.user_id = u.user_id
                 WHERE s.{$this->primaryKey} = :store_id";
-        
+
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':store_id', $storeId);
         $stmt->execute();
-        
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $store = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $store ? $this->normalizeLogoPath($store) : null;
     }
 
     // ambil semua toko dengan informasi pemilik

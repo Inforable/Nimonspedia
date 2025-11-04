@@ -43,7 +43,7 @@
                     </div>
                     <h2>Keranjang Belanja Kosong</h2>
                     <p>Belum ada produk yang ditambahkan ke keranjang Anda</p>
-                    <a href="/" class="btn-shop"> Mulai Belanja</a>
+                    <a href="/" class="btn-shop">🛍️ Mulai Belanja</a>
                 </div>
             <?php else: ?>
                 <!-- Store Groups -->
@@ -85,7 +85,6 @@
                                     
                                     <!-- Quantity Selector -->
                                     <div class="quantity-selector">
-                                        <div class="qty-controls">
                                         <button 
                                             class="qty-btn" 
                                             onclick="updateQuantity(<?= $item['cart_item_id'] ?>, -1)"
@@ -122,7 +121,9 @@
                                     <div class="item-subtotal">
                                         Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
                                     </div>
-                                   
+                                    <button class="btn-remove" onclick="confirmRemove(<?= $item['cart_item_id'] ?>, '<?= htmlspecialchars($item['product_name'], ENT_QUOTES) ?>')">
+                                        🗑️ Hapus
+                                    </button>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -208,6 +209,7 @@
     <script>
         const CSRF_TOKEN = '<?= $_token ?? '' ?>';
     </script>
+    <script src="/js/buyer/cart-page.js"></script>
     <script src="/js/buyer/cart-page.js"></script>
 </body>
 </html>

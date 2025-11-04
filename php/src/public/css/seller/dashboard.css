@@ -455,6 +455,189 @@
     padding: 40px 20px;
 }
 
+/* form styles untuk modal pengaturan toko */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #31353b;
+    font-size: 0.9375rem;
+}
+
+.form-input,
+.form-textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e8eaed;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    color: #31353b;
+    background: #fff;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: #42b549;
+    box-shadow: 0 0 0 3px rgba(66, 181, 73, 0.1);
+}
+
+.form-input:hover,
+.form-textarea:hover {
+    border-color: #c5cbd3;
+}
+
+.form-input[type="file"] {
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.form-input[type="file"]::-webkit-file-upload-button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #f8f9fa;
+    color: #31353b;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-right: 12px;
+}
+
+.form-input[type="file"]::-webkit-file-upload-button:hover {
+    background: #42b549;
+    color: white;
+}
+
+.form-textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.error-message {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.875rem;
+    color: #e74c3c;
+    font-weight: 500;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #e8eaed;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #42b549 0%, #38a03f 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(66, 181, 73, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(66, 181, 73, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-secondary {
+    background: #f8f9fa;
+    color: #31353b;
+    border: 2px solid #e8eaed;
+}
+
+.btn-secondary:hover {
+    background: #e8eaed;
+    border-color: #c5cbd3;
+}
+
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* toast notifications */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.toast {
+    padding: 16px 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    min-width: 300px;
+    max-width: 400px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-success {
+    border-left: 4px solid #42b549;
+    color: #31353b;
+}
+
+.toast-error {
+    border-left: 4px solid #e74c3c;
+    color: #31353b;
+}
+
 /* responsive */
 @media (max-width: 768px) {
     .dashboard-hero {
@@ -543,4 +726,110 @@
     will-change: transform;
     transform: translateZ(0);
     backface-visibility: hidden;
+}
+
+/* ============================================
+   ✅ PROGRESS BAR UPLOAD STYLES
+   (AC: Spesifikasi hal 31 - Loading state & progress bar)
+   ============================================ */
+.upload-progress-container {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border: 2px solid #e8eaed;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: opacity 0.3s ease;
+}
+
+.upload-progress-wrapper {
+    width: 100%;
+}
+
+.upload-progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.upload-progress-label {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: #31353b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.upload-progress-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #42b549;
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(1.3);
+    }
+}
+
+.upload-progress-percent {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #42b549;
+    font-variant-numeric: tabular-nums;
+}
+
+.upload-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e8eaed;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.upload-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #42b549 0%, #38a03f 100%);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated shimmer effect */
+.upload-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
 }

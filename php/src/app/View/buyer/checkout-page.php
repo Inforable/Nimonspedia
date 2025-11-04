@@ -18,11 +18,11 @@
         <div class="container">
         <!-- Main Checkout Section -->
         <div class="checkout-section">
-            <h1>Checkout</h1>
+            <h1>🛒 Checkout</h1>
 
             <!-- Delivery Address Form -->
             <div class="delivery-form">
-                <h2> Alamat Pengiriman</h2>
+                <h2>📍 Alamat Pengiriman</h2>
                 <div class="form-group">
                     <label>Alamat Saat Ini</label>
                     <div class="current-address">
@@ -144,9 +144,9 @@
     <!-- Confirmation Modal -->
     <div id="confirmModal" class="modal">
         <div class="modal-content">
-            <div class="modal-header" style="font-weight: bold; font-size: 25px;"> Konfirmasi Pembayaran</div>
+            <div class="modal-header">🛍️ Konfirmasi Pembayaran</div>
             <div class="modal-body">
-                <p style="margin-bottom: 15px; color: black;">Pastikan detail pesanan Anda sudah benar:</p>
+                <p style="margin-bottom: 15px;">Pastikan detail pesanan Anda sudah benar:</p>
                 
                 <div class="confirm-row">
                     <span style="color: black">Total Toko:</span>

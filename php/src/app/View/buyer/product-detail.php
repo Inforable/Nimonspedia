@@ -87,7 +87,7 @@ $imagePath = $product['main_image_path']
                             
                             <?php if ($isLoggedIn && $isBuyer): ?>
                                 <button type="submit" class="btn btn-primary btn-add-to-cart" id="submitBtn">
-                                    <i class="fas fa-shopping-cart"></i> Tambah ke Keranjang
+                                    <span class="icon icon-cart"></span> Tambah ke Keranjang
                                 </button>
                             <?php else: ?>
                                 <a href="/login" class="btn btn-primary">Login untuk Membeli</a>

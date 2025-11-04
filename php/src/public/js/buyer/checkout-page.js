@@ -29,7 +29,7 @@ function processTopUp() {
 
     showToast('Fitur top-up akan segera hadir! (Demo: saldo otomatis bertambah)', 'success');
     
-
+    // Simulate top-up (in production, this would be a real payment gateway)
     setTimeout(() => {
         window.location.reload();
     }, 1500);

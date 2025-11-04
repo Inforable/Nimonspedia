@@ -59,12 +59,45 @@ function initQuillEditor() {
         }
     });
 
+    // Tambahkan aria-labels untuk accessibility
+    addQuillAccessibilityLabels();
+
     // update hidden input saat konten berubah
     quill.on('text-change', function() {
         const html = quill.root.innerHTML;
         document.getElementById('description').value = html;
         updateDescCharCount();
     });
+}
+
+// Menambahkan aria-labels untuk Quill toolbar buttons
+function addQuillAccessibilityLabels() {
+    // Tunggu DOM update setelah Quill diinisialisasi
+    setTimeout(() => {
+        const toolbar = document.querySelector('.ql-toolbar');
+        if (!toolbar) return;
+
+        // Bold button
+        const boldBtn = toolbar.querySelector('.ql-bold');
+        if (boldBtn) boldBtn.setAttribute('aria-label', 'Tebal (Bold)');
+
+        // Italic button
+        const italicBtn = toolbar.querySelector('.ql-italic');
+        if (italicBtn) italicBtn.setAttribute('aria-label', 'Miring (Italic)');
+
+        // Underline button
+        const underlineBtn = toolbar.querySelector('.ql-underline');
+        if (underlineBtn) underlineBtn.setAttribute('aria-label', 'Garis Bawah (Underline)');
+
+        // List buttons
+        const listBtns = toolbar.querySelectorAll('.ql-list');
+        if (listBtns[0]) listBtns[0].setAttribute('aria-label', 'Daftar Bernomor (Ordered List)');
+        if (listBtns[1]) listBtns[1].setAttribute('aria-label', 'Daftar Bullet (Bullet List)');
+
+        // Clean formatting button
+        const cleanBtn = toolbar.querySelector('.ql-clean');
+        if (cleanBtn) cleanBtn.setAttribute('aria-label', 'Hapus Format (Clear Formatting)');
+    }, 100);
 }
 
 // =================================================================
@@ -124,19 +157,43 @@ async function handleFormSubmit(e) {
 
         // tambahkan kategori yang dipilih
         const selectedCategories = document.querySelectorAll('input[name="category_ids[]"]:checked');
+        console.log('Selected categories:', selectedCategories.length);
         selectedCategories.forEach(checkbox => {
             formData.append('category_ids[]', checkbox.value);
         });
 
         // tambahkan image jika ada perubahan
         const imageInput = document.getElementById('mainImage');
-        if (imageInput.files.length > 0) {
+        console.log('=== IMAGE INPUT DEBUG ===');
+        console.log('Image input element:', imageInput);
+        console.log('Files length:', imageInput ? imageInput.files.length : 'N/A');
+        console.log('Has files:', imageInput && imageInput.files.length > 0);
+
+        if (imageInput && imageInput.files.length > 0) {
+            console.log('Appending image file:', imageInput.files[0].name, imageInput.files[0].size, imageInput.files[0].type);
             formData.append('main_image', imageInput.files[0]);
+        } else {
+            console.log('No image file to upload');
+        }
+
+        // Debug: Log FormData contents
+        console.log('=== FormData Contents ===');
+        for (let [key, value] of formData.entries()) {
+            if (key === 'main_image') {
+                console.log(`${key}: [File: ${value.name}, Size: ${value.size}]`);
+            } else {
+                console.log(`${key}: ${value}`);
+            }
         }
 
         // kirim data via AJAX
-        const response = await fetch('/api/seller/products/update', {
+        const productId = document.getElementById('productId').value;
+        console.log('Sending update request to:', `/api/seller/products/update/${productId}`);
+        const response = await fetch(`/api/seller/products/update/${productId}`, {
             method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: formData
         });
 
@@ -230,23 +287,16 @@ function showError(elementId, message) {
 function initImageUpload() {
     const uploadArea = document.getElementById('uploadArea');
     const imageInput = document.getElementById('mainImage');
-    const changeImageBtn = document.getElementById('changeImageBtn');
 
-    // click handler untuk upload area
+    // click handler untuk upload area dan tombol ganti foto
     uploadArea.addEventListener('click', function(e) {
-        // jangan trigger jika klik tombol ganti foto
-        if (!e.target.closest('.btn-change-image')) {
+        // trigger file input saat klik area atau tombol ganti foto
+        if (e.target.closest('.btn-change-image') || e.target.closest('.upload-placeholder')) {
+            e.preventDefault();
+            e.stopPropagation();
             imageInput.click();
         }
     });
-
-    // change image button handler
-    if (changeImageBtn) {
-        changeImageBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            imageInput.click();
-        });
-    }
 
     // file input change handler
     imageInput.addEventListener('change', function(e) {
@@ -259,20 +309,17 @@ function initImageUpload() {
     // drag and drop handlers
     uploadArea.addEventListener('dragover', function(e) {
         e.preventDefault();
-        this.style.borderColor = '#42b549';
-        this.style.background = '#f0fdf4';
+        this.classList.add('dragover');
     });
 
     uploadArea.addEventListener('dragleave', function(e) {
         e.preventDefault();
-        this.style.borderColor = '#e8eaed';
-        this.style.background = '#ffffff';
+        this.classList.remove('dragover');
     });
 
     uploadArea.addEventListener('drop', function(e) {
         e.preventDefault();
-        this.style.borderColor = '#e8eaed';
-        this.style.background = '#ffffff';
+        this.classList.remove('dragover');
         
         const file = e.dataTransfer.files[0];
         if (file && file.type.startsWith('image/')) {
@@ -301,8 +348,12 @@ function handleImageSelect(file) {
         return;
     }
 
-    // clear error
-    document.getElementById('imageError').classList.remove('show');
+    // clear error jika ada
+    const imageError = document.getElementById('imageError');
+    if (imageError) {
+        imageError.classList.remove('show');
+        imageError.textContent = '';
+    }
 
     // set flag bahwa image berubah
     isImageChanged = true;
@@ -310,12 +361,18 @@ function handleImageSelect(file) {
     // preview image
     const reader = new FileReader();
     reader.onload = function(e) {
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const imagePreview = document.getElementById('imagePreview');
         const previewImage = document.getElementById('previewImage');
-        previewImage.src = e.target.result;
-        
-        // show preview, hide placeholder
-        document.getElementById('uploadPlaceholder').style.display = 'none';
-        document.getElementById('imagePreview').style.display = 'flex';
+
+        if (previewImage && imagePreview && uploadPlaceholder) {
+            previewImage.src = e.target.result;
+
+            // show preview, hide placeholder
+            uploadPlaceholder.classList.add('hidden');
+            imagePreview.classList.remove('hidden');
+            imagePreview.classList.add('flex');
+        }
     };
     reader.readAsDataURL(file);
 }
@@ -341,11 +398,13 @@ async function fetchCsrfToken() {
 // =================================================================
 
 function showLoading() {
-    document.getElementById('loadingOverlay').style.display = 'flex';
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
 }
 
 function hideLoading() {
-    document.getElementById('loadingOverlay').style.display = 'none';
+    document.getElementById('loadingOverlay').classList.add('hidden');
 }
 
 function showToast(message, type = 'success') {
