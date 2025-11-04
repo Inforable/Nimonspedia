@@ -1,6 +1,3 @@
-/* Import base styles */
-@import '../base.css';
-
 /* Cart Page Specific Styles */
 body {
     background: #f5f7fa;
@@ -9,35 +6,35 @@ body {
 
 /* Modal specific override */
 .modal-icon {
-    font-size: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Header */
 .header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 24px 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    color: #00a860;
+    padding: 5px;
 }
 
 .header-content {
     max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
+    margin: 20px auto 0;
+    padding: 0 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
 .header h1 {
-    font-size: 28px;
+    font-size: 40px;
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
 .cart-badge {
-    background: rgba(255,255,255,0.2);
+    background: rgb(255, 255, 255);
     padding: 4px 12px;
     border-radius: 16px;
     font-size: 14px;
@@ -46,7 +43,7 @@ body {
 
 .continue-shopping {
     background: white;
-    color: #667eea;
+    color: #00a860;
     padding: 10px 20px;
     border-radius: 8px;
     text-decoration: none;
@@ -164,8 +161,9 @@ body {
 .item-price {
     font-size: 18px;
     font-weight: 700;
-    color: #667eea;
+    color: #00a860;
     margin-bottom: 12px;
+    white-space: nowrap;
 }
 
 .item-stock {
@@ -186,12 +184,17 @@ body {
     gap: 12px;
 }
 
+.qty-controls {
+    display: flex;
+    padding: 4px;
+    border: 2px solid #e9ecef;
+    border-radius: 20px;
+}
+
 .qty-btn {
     width: 32px;
     height: 32px;
-    border: 2px solid #e9ecef;
     background: white;
-    border-radius: 6px;
     cursor: pointer;
     font-size: 18px;
     font-weight: 600;
@@ -200,12 +203,14 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    border: none;
+    outline: none;
+    box-shadow: none;
 }
 
 .qty-btn:hover:not(:disabled) {
     border-color: #667eea;
-    color: #667eea;
-    background: #f0f3ff;
+    color: #00a860;
 }
 
 .qty-btn:disabled {
@@ -218,9 +223,11 @@ body {
     text-align: center;
     font-size: 16px;
     font-weight: 600;
-    border: 2px solid #e9ecef;
     border-radius: 6px;
     padding: 6px;
+    border: none;
+    outline: none;
+    box-shadow: none;
 }
 
 .qty-input:focus {
@@ -246,9 +253,9 @@ body {
 .btn-remove {
     padding: 8px 16px;
     background: #fff;
-    border: 2px solid #dc3545;
+    border: 2px solid #e9ecef;
     color: #dc3545;
-    border-radius: 6px;
+    border-radius: 15px;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
@@ -256,7 +263,7 @@ body {
 }
 
 .btn-remove:hover {
-    background: #dc3545;
+    background: #e9ecef;
     color: white;
 }
 
@@ -279,7 +286,7 @@ body {
 .store-subtotal-value {
     font-size: 18px;
     font-weight: 700;
-    color: #667eea;
+    color: #00a860;
 }
 
 /* Summary Panel */
@@ -331,7 +338,7 @@ body {
 .checkout-btn {
     width: 100%;
     padding: 16px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #00a860;
     color: white;
     border: none;
     border-radius: 8px;
@@ -363,9 +370,11 @@ body {
 }
 
 .empty-icon {
-    font-size: 80px;
     margin-bottom: 24px;
     opacity: 0.3;
+    display: flex;
+    justify-content: center;
+    color: #6c757d;
 }
 
 .empty-state h2 {

@@ -1,16 +1,13 @@
-/* Import base styles */
-@import '/../base.css';
-
 /* Order History Page Specific Styles */
 body {
     background: var(--bg-secondary);
     min-height: 100vh;
-    padding: 20px;
 }
 
 .container {
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 20px auto 0;
+    padding: 0 10px;
 }
 
 /* Header */
@@ -65,7 +62,7 @@ body {
 }
 
 .filter-tab.active {
-    background: rgba(1, 238, 135, 0.325);
+    background: rgba(1, 238, 135, 0.171);
     color: #00a860;
     border-color: #00a860;
 }
@@ -311,15 +308,14 @@ body {
 
 /* Delivery Alert */
 .delivery-alert {
-    background: #f3e5f5;
-    border-left: 4px solid #9c27b0;
+    background: #00a85f19;
     padding: 15px;
     border-radius: 8px;
     margin-top: 15px;
 }
 
 .delivery-alert strong {
-    color: #6a1b9a;
+    color: #00a860;
 }
 
 /* Modal */
@@ -436,8 +432,11 @@ body {
 }
 
 .empty-icon {
-    font-size: 80px;
-    margin-bottom: 20px;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: #f0f0f0;
+    border-radius: 50%;
     opacity: 0.3;
 }
 
@@ -494,33 +493,7 @@ body {
     100% { transform: rotate(360deg); }
 }
 
-/* Toast */
-.toast {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 16px 24px;
-    border-radius: 8px;
-    color: white;
-    font-weight: 600;
-    z-index: 10001;
-    animation: slideIn 0.3s ease-out;
-    max-width: 400px;
-}
-
-.toast.success { background: #28a745; }
-.toast.error { background: #dc3545; }
-
-@keyframes slideIn {
-    from {
-        transform: translateX(400px);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
+/* Toast styles are now provided by toast.css component */
 
 /* Responsive */
 @media (max-width: 768px) {
