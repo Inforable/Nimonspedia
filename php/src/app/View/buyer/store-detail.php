@@ -23,7 +23,6 @@ $logoPath = $store['store_logo_path']
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
     <link rel="stylesheet" href="/css/buyer/store-detail.css"> 
     <link rel="stylesheet" href="/css/components/footer.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
 
@@ -51,7 +50,7 @@ $logoPath = $store['store_logo_path']
         <section class="filter-section">
             <div class="filter-container" id="filterForm">
                 <div class="filter-group">
-                    <label for="mainSearchInput" class="filter-label">Cari Produk di Toko Ini:</label>
+                    <label for="mainSearchInput" class="filter-label">Cari Produk:</label>
                     <input type="text" id="mainSearchInput" class="search-input" placeholder="Nama produk...">
                 </div>
 
@@ -85,6 +84,16 @@ $logoPath = $store['store_logo_path']
                     </select>
                 </div>
 
+                <div class="filter-group">
+                    <label for="itemsPerPage" class="filter-label">Per Halaman:</label>
+                    <select id="itemsPerPage" class="filter-select">
+                        <option value="4">4 Produk</option>
+                        <option value="8">8 Produk</option>
+                        <option value="12" selected>12 Produk</option>
+                        <option value="20">20 Produk</option>
+                    </select>
+                </div>
+
                 <button class="btn-reset" id="resetFiltersButton">
                     Reset Filter
                 </button>
@@ -99,23 +108,48 @@ $logoPath = $store['store_logo_path']
 
             <div id="loadingState" class="loading-state">
                 <div class="loading-spinner">
-                    <i class="fas fa-spinner fa-spin"></i>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spinner-icon">
+                        <path d="M21 12a9 9 0 11-6.219-8.56"/>
+                    </svg>
                     <p>Memuat produk...</p>
                 </div>
             </div>
             
             <div id="productsGrid" class="products-grid" style="display: none;"></div>
+            
+            <!-- template untuk kartu produk -->
+            <template id="productCardTemplate">
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img class="product-image" alt="">
+                        <span class="product-badge" style="display: none;"></span>
+                    </div>
+                    <div class="product-content">
+                        <h3 class="product-name"></h3>
+                        <p class="product-store"></p>
+                        <p class="product-price"></p>
+                        <p class="product-stock"></p>
+                    </div>
+                </div>
+            </template>
+            
             <div id="emptyState" class="empty-state" style="display: none;">
                 <h3>Produk Tidak Ditemukan</h3>
                 <p>Toko ini belum memiliki produk yang sesuai dengan filter Anda.</p>
             </div>
             <div id="paginationContainer" class="pagination-container" style="display: none;">
                 <button id="btnPrevPage" class="pagination-btn" disabled>
-                    <i class="fas fa-chevron-left"></i> Sebelumnya
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15,18 9,12 15,6"></polyline>
+                    </svg>
+                    Sebelumnya
                 </button>
                 <div id="paginationNumbers" class="pagination-numbers"></div>
                 <button id="btnNextPage" class="pagination-btn" disabled>
-                    Selanjutnya <i class="fas fa-chevron-right"></i>
+                    Selanjutnya
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
                 </button>
             </div>
         </section>

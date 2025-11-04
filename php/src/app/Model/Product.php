@@ -38,9 +38,8 @@ class Product extends Model
 
         $bindings = [];
         
-        // filter search - FIX: Case-insensitive search using LOWER()
         if (!empty($filters['search'])) {
-            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search) OR LOWER(p.search_cache) LIKE LOWER(:search))";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search))";
             $bindings[':search'] = '%' . $filters['search'] . '%';
         }
         
@@ -79,11 +78,21 @@ class Product extends Model
                      WHERE p.deleted_at IS NULL";
         
         // terapkan filter yang sama ke count query
-        if (!empty($filters['search'])) $countSql .= $bindings[':search'] ? " AND (p.product_name LIKE :search OR p.description LIKE :search)" : "";
-        if (!empty($filters['category_id'])) $countSql .= $bindings[':category_id'] ? " AND EXISTS (SELECT 1 FROM category_items ci WHERE ci.product_id = p.product_id AND ci.category_id = :category_id)" : "";
-        if (!empty($filters['store_id'])) $countSql .= $bindings[':store_id'] ? " AND p.store_id = :store_id" : "";
-        if (!empty($filters['min_price'])) $countSql .= $bindings[':min_price'] ? " AND p.price >= :min_price" : "";
-        if (!empty($filters['max_price'])) $countSql .= $bindings[':max_price'] ? " AND p.price <= :max_price" : "";
+        if (!empty($filters['search'])) {
+            $countSql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search))";
+        }
+        if (!empty($filters['category_id'])) {
+            $countSql .= " AND EXISTS (SELECT 1 FROM category_items ci WHERE ci.product_id = p.product_id AND ci.category_id = :category_id)";
+        }
+        if (!empty($filters['store_id'])) {
+            $countSql .= " AND p.store_id = :store_id";
+        }
+        if (!empty($filters['min_price'])) {
+            $countSql .= " AND p.price >= :min_price";
+        }
+        if (!empty($filters['max_price'])) {
+            $countSql .= " AND p.price <= :max_price";
+        }
 
         $countStmt = $this->db->prepare($countSql);
         $countStmt->execute($bindings);
@@ -226,9 +235,8 @@ class Product extends Model
         $sql = "SELECT p.* FROM {$this->table} p WHERE p.store_id = :store_id AND p.deleted_at IS NULL";
         $bindings = [':store_id' => $storeId];
         
-        // filter search - FIX: Case-insensitive search using LOWER()
         if (!empty($filters['search'])) {
-            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search) OR LOWER(p.search_cache) LIKE LOWER(:search))";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search))";
             $bindings[':search'] = '%' . $filters['search'] . '%';
         }
         

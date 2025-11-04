@@ -98,9 +98,20 @@
     color: #666;
 }
 
-.loading-spinner i {
-    font-size: 2rem;
+.spinner-icon {
+    width: 2rem;
+    height: 2rem;
     color: #3b82f6;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.spinner-cart {
+    animation: spin 1s linear infinite;
 }
 
 .loading-spinner p {
@@ -130,13 +141,13 @@
 /* Products Grid */
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 28px;
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 0 auto 3rem auto;
 }
 
-/* Product Card - Same as Home */
+/* Product Card */
 .product-card {
     background: var(--color-white);
     border-radius: var(--radius-md);
@@ -264,7 +275,7 @@
 .content-wrapper {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0 1rem 4rem 1rem;
 }
 
 /* Section Titles */
@@ -319,7 +330,7 @@
 }
 
 .search-input {
-    min-width: 250px;
+    min-width: 180px;
 }
 
 .btn-reset {
@@ -360,6 +371,9 @@
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .pagination-btn:hover:not(:disabled) {
@@ -407,6 +421,7 @@
     .products-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 24px;
+        margin-bottom: 3rem;
     }
 }
 
@@ -421,10 +436,16 @@
     
     .products-grid {
         grid-template-columns: 1fr;
+        margin-bottom: 3rem;
     }
     
     .pagination-container {
         flex-direction: column;
         gap: 0.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .content-wrapper {
+        padding: 0 1rem 3rem 1rem;
     }
 }

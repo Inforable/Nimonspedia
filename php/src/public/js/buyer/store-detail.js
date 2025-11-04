@@ -89,6 +89,16 @@ function initializeEventListeners() {
         resetFiltersBtn.addEventListener('click', resetFilters);
     }
 
+    // items per page
+    const itemsPerPageSelect = document.getElementById('itemsPerPage');
+    if (itemsPerPageSelect) {
+        itemsPerPageSelect.addEventListener('change', function(e) {
+            filterState.limit = parseInt(e.target.value);
+            currentPage = 1;
+            loadProducts();
+        });
+    }
+
     const btnPrevPage = document.getElementById('btnPrevPage');
     const btnNextPage = document.getElementById('btnNextPage');
     
@@ -186,39 +196,73 @@ function renderProducts(products) {
     }
 
     productsGrid.style.display = 'grid';
-    productsGrid.innerHTML = products.map(product => createProductCard(product)).join('');
+    
+    // Bersihkan grid dan isi dengan kartu produk dari template
+    productsGrid.innerHTML = '';
+    products.forEach(product => {
+        const productCard = createProductCard(product);
+        productsGrid.appendChild(productCard);
+    });
     
     initializeAddToCartButtons();
 }
 
+// Buat kartu produk menggunakan template HTML
 function createProductCard(product) {
+    // Ambil template dari HTML
+    const template = document.getElementById('productCardTemplate');
+    const clone = template.content.cloneNode(true);
+    
+    // Data produk
     const price = formatPrice(product.price);
     const imagePath = product.main_image_path || '/asset/placeholder-product.jpg';
     const stockText = product.stock > 0 ? `Stok: ${product.stock}` : 'Stok Habis';
     
-    // blurkan jika stok habis
-    const outOfStockClass = product.stock === 0 ? ' out-of-stock' : '';
+    // Ambil elemen dari template
+    const cardElement = clone.querySelector('.product-card');
+    const imageElement = clone.querySelector('.product-image');
+    const badgeElement = clone.querySelector('.product-badge');
+    const nameElement = clone.querySelector('.product-name');
+    const storeElement = clone.querySelector('.product-store');
+    const priceElement = clone.querySelector('.product-price');
+    const stockElement = clone.querySelector('.product-stock');
     
-    return `
-        <div class="product-card${outOfStockClass}" onclick="goToProduct(${product.product_id})">
-            <div class="product-image-wrapper">
-                <img 
-                    src="${escapeHtml(imagePath)}" 
-                    alt="${escapeHtml(product.product_name)}" 
-                    class="product-image"
-                    onerror="this.src='/asset/placeholder-product.jpg'"
-                >
-                ${product.stock === 0 ? '<span class="product-badge out-of-stock-badge">Stok Habis</span>' : 
-                  (product.stock < 10 && product.stock > 0 ? '<span class="product-badge">Stok Terbatas</span>' : '')}
-            </div>
-            <div class="product-content">
-                <h3 class="product-name">${escapeHtml(product.product_name)}</h3>
-                <p class="product-store">${escapeHtml(product.store_name)}</p>
-                <p class="product-price">${price}</p>
-                ${product.stock > 0 ? `<p class="product-stock">${stockText}</p>` : ''}
-            </div>
-        </div>
-    `;
+    // Set class untuk out of stock
+    if (product.stock === 0) {
+        cardElement.classList.add('out-of-stock');
+    }
+    
+    // Set click handler
+    cardElement.onclick = () => goToProduct(product.product_id);
+    
+    // Isi data ke template
+    imageElement.src = imagePath;
+    imageElement.alt = product.product_name;
+    imageElement.onerror = function() { this.src = '/asset/placeholder-product.jpg'; };
+    
+    nameElement.textContent = product.product_name;
+    storeElement.textContent = product.store_name;
+    priceElement.textContent = price;
+    
+    // Set stock text hanya jika ada stok
+    if (product.stock > 0) {
+        stockElement.textContent = stockText;
+    } else {
+        stockElement.style.display = 'none';
+    }
+    
+    // Set badge jika diperlukan
+    if (product.stock === 0) {
+        badgeElement.textContent = 'Stok Habis';
+        badgeElement.className = 'product-badge out-of-stock-badge';
+        badgeElement.style.display = 'block';
+    } else if (product.stock < 10 && product.stock > 0) {
+        badgeElement.textContent = 'Stok Terbatas';
+        badgeElement.className = 'product-badge';
+        badgeElement.style.display = 'block';
+    }
+    
+    return clone;
 }
 
 function updatePagination(pagination) {
@@ -286,6 +330,16 @@ function resetFilters() {
     document.getElementById('minPrice').value = '';
     document.getElementById('maxPrice').value = '';
     document.getElementById('sortBy').value = 'created_at';
+    document.getElementById('itemsPerPage').value = '12';
+    
+    // Reset filter state
+    filterState.search = '';
+    filterState.categoryId = '';
+    filterState.minPrice = '';
+    filterState.maxPrice = '';
+    filterState.sortBy = 'created_at';
+    filterState.sortOrder = 'DESC';
+    filterState.limit = 12;
     
     currentPage = 1;
     loadProducts();
@@ -312,7 +366,7 @@ function initializeAddToCartButtons() {
 function handleAddToCartClick(productId, buttonElement) {
     buttonElement.disabled = true;
     const originalIcon = buttonElement.innerHTML;
-    buttonElement.innerHTML = '<span class="spinner-cart"></span>'; // Tampilkan spinner kecil
+    buttonElement.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spinner-cart"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>';
 
     const data = "product_id=" + encodeURIComponent(productId) + 
                  "&quantity=1" + // Default tambah 1 dari grid
