@@ -45,20 +45,29 @@ function updateNavbarBalance(newBalance) {
 
 // Function untuk fetch current balance dari server
 function refreshBalance() {
-    fetch('/api/user/balance', {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/user/balance', true);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.setRequestHeader('Accept', 'application/json');
+    
+    xhr.onload = function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+                const data = JSON.parse(xhr.responseText);
+                if (data.success && data.data && data.data.balance !== undefined) {
+                    updateNavbarBalance(data.data.balance);
+                }
+            } catch (e) {
+                console.log('Failed to parse balance response:', e);
+            }
+        } else {
+            console.log('Failed to refresh balance:', xhr.status);
         }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success && data.data && data.data.balance !== undefined) {
-            updateNavbarBalance(data.data.balance);
-        }
-    })
-    .catch(error => {
-        console.log('Failed to refresh balance:', error);
-    });
+    };
+    
+    xhr.onerror = function() {
+        console.log('Failed to refresh balance: Network error');
+    };
+    
+    xhr.send();
 }

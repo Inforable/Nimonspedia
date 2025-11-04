@@ -128,25 +128,30 @@ class TopupModal {
                 formData.append('_token', this.options.csrfToken);
             }
             
-            const response = await fetch(this.options.apiEndpoint, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: formData
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', this.options.apiEndpoint, true);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            
+            const data = await new Promise((resolve, reject) => {
+                xhr.onload = function() {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        const contentType = xhr.getResponseHeader('content-type');
+                        if (!contentType || !contentType.includes('application/json')) {
+                            reject(new Error(`Server tidak mengembalikan JSON response. Response: ${xhr.responseText.substring(0, 200)}...`));
+                            return;
+                        }
+                        try {
+                            resolve(JSON.parse(xhr.responseText));
+                        } catch (e) {
+                            reject(new Error('Invalid JSON response'));
+                        }
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('Network error'));
+                xhr.send(formData);
             });
-            
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-            
-            const contentType = response.headers.get('content-type');
-            if (!contentType || !contentType.includes('application/json')) {
-                const responseText = await response.text();
-                throw new Error(`Server tidak mengembalikan JSON response. Response: ${responseText.substring(0, 200)}...`);
-            }
-            
-            const data = await response.json();
             
             if (data.success) {
                 await this.options.onSuccess(data, amount);
