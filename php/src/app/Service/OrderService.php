@@ -6,6 +6,7 @@ use Model\Order;
 use Model\OrderItem;
 use Model\User;
 use Model\Product;
+use Service\CartService;
 use Exception;
 
 class OrderService
@@ -14,13 +15,65 @@ class OrderService
     private OrderItem $orderItemModel;
     private User $userModel;
     private Product $productModel;
+    private CartService $cartService;
 
     // Ctor
-    public function __construct(Order $orderModel, OrderItem $orderItemModel, User $userModel, Product $productModel) {
+    public function __construct(Order $orderModel, OrderItem $orderItemModel, User $userModel, Product $productModel, CartService $cartService) {
         $this->orderModel = $orderModel;
         $this->orderItemModel = $orderItemModel;
         $this->userModel = $userModel;
         $this->productModel = $productModel;
+        $this->cartService = $cartService;
+    }
+
+    // Complete order placement process
+    public function placeOrder(int $buyerId, string $shippingAddress, int $confirmedTotalPrice): array {
+        $buyer = $this->userModel->find($buyerId);
+        $cartSummary = $this->cartService->getCartSummary($buyerId);
+        $grandTotal = $cartSummary['grand_total'];
+
+        // Validate checkout data
+        if ($grandTotal === 0) {
+            throw new Exception('Keranjang kosong.');
+        }
+        if ($confirmedTotalPrice != $grandTotal) {
+            throw new Exception('Total harga tidak cocok. Silakan ulangi checkout.');
+        }
+        if ($buyer['balance'] < $grandTotal) {
+            throw new Exception('Saldo tidak mencukupi. Silakan top up.');
+        }
+        if (!$shippingAddress) {
+            throw new Exception('Alamat pengiriman wajib diisi.');
+        }
+
+        // Process transaction atomically
+        $this->userModel->beginTransaction();
+        
+        try {
+            // Deduct buyer balance
+            $this->userModel->deductBalance($buyerId, $grandTotal);
+
+            // Create orders and reduce stock
+            $this->prosessCheckoutTransaction($buyerId, $cartSummary, $shippingAddress);
+
+            // Clear cart
+            $this->cartService->clearCart($buyerId);
+            
+            // Commit transaction
+            $this->userModel->commit();
+            
+            // Get updated buyer data
+            $updatedBuyer = $this->userModel->find($buyerId);
+            
+            return [
+                'total_price' => $grandTotal,
+                'new_balance' => $updatedBuyer['balance']
+            ];
+            
+        } catch (Exception $e) {
+            $this->userModel->rollback();
+            throw $e;
+        }
     }
 
     // Manage proses checkout (make order, order items, and reduce stok)
