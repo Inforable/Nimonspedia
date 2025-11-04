@@ -155,8 +155,9 @@
     </div>
 
     <!-- Confirmation Modal -->
-    <div id="confirmModal" class="modal">
-        <div class="modal-content">
+    <div id="confirmModal" class="modal" onclick="closeConfirmModal()">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
                     <circle cx="9" cy="21" r="1"></circle>

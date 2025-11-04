@@ -127,6 +127,10 @@
     justify-content: center;
 }
 
+.modal.active {
+    display: flex;
+}
+
 .modal-overlay {
     position: absolute;
     top: 0;

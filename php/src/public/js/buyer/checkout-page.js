@@ -1,5 +1,13 @@
 function showConfirmModal() {
-    document.getElementById('confirmModal').classList.add('active');
+    console.log('showConfirmModal function called');
+    const modal = document.getElementById('confirmModal');
+    console.log('Modal element:', modal);
+    if (modal) {
+        modal.classList.add('active');
+        console.log('Added active class to modal');
+    } else {
+        console.error('confirmModal element not found!');
+    }
 }
 
 function closeConfirmModal() {
