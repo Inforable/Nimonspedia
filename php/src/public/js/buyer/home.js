@@ -83,6 +83,37 @@ function initializeEventListeners() {
             loadProducts();
         });
     }
+
+    // items per page
+    const itemsPerPageSelect = document.getElementById('itemsPerPage');
+    if (itemsPerPageSelect) {
+        itemsPerPageSelect.addEventListener('change', function(e) {
+            filterState.limit = parseInt(e.target.value);
+            currentPage = 1;
+            loadProducts();
+        });
+    }
+
+    // pagination buttons
+    const btnPrevPage = document.getElementById('btnPrevPage');
+    if (btnPrevPage) {
+        btnPrevPage.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        });
+    }
+
+    const btnNextPage = document.getElementById('btnNextPage');
+    if (btnNextPage) {
+        btnNextPage.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage < totalPages) {
+                goToPage(currentPage + 1);
+            }
+        });
+    }
 }
 
 // perform search immediately
@@ -95,9 +126,9 @@ function performSearch() {
     }
 }
 
-// reset all filters
+// Fungsi untuk mereset semua filter pencarian dan mengembalikan ke nilai awal
 function resetFilters() {
-    // reset filter state
+    // Reset nilai filter di state JS
     filterState.search = '';
     filterState.categoryId = '';
     filterState.minPrice = '';
@@ -105,14 +136,15 @@ function resetFilters() {
     filterState.sortBy = 'created_at';
     filterState.sortOrder = 'DESC';
 
-    // reset form inputs
+    // Reset input form di halaman
     document.getElementById('mainSearchInput').value = '';
     document.getElementById('categoryFilter').value = '';
     document.getElementById('minPrice').value = '';
     document.getElementById('maxPrice').value = '';
     document.getElementById('sortBy').value = 'created_at';
+    document.getElementById('itemsPerPage').value = '12';
 
-    // reload products
+    // Kembali ke halaman pertama dan muat ulang produk
     currentPage = 1;
     loadProducts();
 }
@@ -186,54 +218,87 @@ function renderProducts(products) {
     const loadingState = document.getElementById('loadingState');
 
     // hide loading
-    loadingState.classList.add('hidden');
+    loadingState.style.display = 'none';
 
     if (!products || products.length === 0) {
         // show empty state
-        productsGrid.classList.add('hidden');
-        emptyState.classList.remove('hidden');
+        productsGrid.style.display = 'none';
+        emptyState.style.display = 'block';
         return;
     }
 
     // show products
-    emptyState.classList.add('hidden');
-    productsGrid.classList.remove('hidden');
+    emptyState.style.display = 'none';
+    productsGrid.style.display = 'grid';
 
-    // render product cards
-    productsGrid.innerHTML = products.map(product => createProductCard(product)).join('');
-}
+    // Bersihkan grid dan isi dengan kartu produk dari template
+    productsGrid.innerHTML = '';
+    // Fungsi untuk mengambil data produk dari server sesuai filter dan pagination
+    function loadProducts() {
+        // Jika sedang loading, jangan lakukan request lagi
+        if (isLoading) return;
 
-// create product card HTML
-function createProductCard(product) {
-    const price = formatPrice(product.price);
-    const imagePath = product.main_image_path || '/asset/placeholder-product.jpg';
-    const stockText = product.stock > 0 ? `Stok: ${product.stock}` : 'Stok Habis';
-    
-    return `
-        <div class="product-card" onclick="goToProduct(${product.product_id})">
-            <div class="product-image-wrapper">
-                <img 
-                    src="${escapeHtml(imagePath)}" 
-                    alt="${escapeHtml(product.product_name)}" 
-                    class="product-image"
-                    onerror="this.src='/asset/placeholder-product.jpg'"
-                >
-                ${product.stock < 10 && product.stock > 0 ? '<span class="product-badge">Stok Terbatas</span>' : ''}
-            </div>
-            <div class="product-content">
-                <h3 class="product-name">${escapeHtml(product.product_name)}</h3>
-                <p class="product-store">${escapeHtml(product.store_name)}</p>
-                <p class="product-price">${price}</p>
-                ${product.stock > 0 ? `<p class="product-stock">${stockText}</p>` : ''}
-            </div>
-        </div>
-    `;
-}
+        isLoading = true;
+        showLoadingState(); // Tampilkan animasi loading
 
-// Update pagination controls
-function updatePagination(pagination) {
-    totalPages = pagination.total_pages;
-    currentPage = pagination.current_page;
+        // Siapkan parameter pencarian untuk API
+        const params = new URLSearchParams({
+            page: currentPage,
+            limit: filterState.limit,
+            sort_by: filterState.sortBy,
+            sort_order: filterState.sortOrder
+        });
+
+        // Tambahkan filter jika ada
+        if (filterState.search) params.append('search', filterState.search);
+        if (filterState.categoryId) params.append('category_id', filterState.categoryId);
+        if (filterState.minPrice) params.append('min_price', filterState.minPrice);
+        if (filterState.maxPrice) params.append('max_price', filterState.maxPrice);
+
+        // Update URL di browser agar bisa di-refresh/share
+        const queryString = params.toString();
+        const url = window.location.pathname + '?' + queryString;
+        window.history.pushState({ path: url }, '', url);
+
+        // Request data produk ke API
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", `/api/products?${queryString}`, true);
+
+        xhr.onload = function() {
+            // Jika request sukses
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (data.success) {
+                        // Tampilkan produk dan update pagination
+                        renderProducts(data.data.products);
+                        updatePagination(data.data.pagination);
+                        updateProductsCount(data.data.pagination.total_items);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat produk');
+                    }
+                } catch (e) {
+                    // Error parsing JSON
+                    console.error('Error parsing JSON:', e);
+                    showError('Gagal memproses respons server.');
+                }
+            } else {
+                // Jika error dari server
+                console.error('Error loading products:', xhr.statusText);
+                showError('Gagal memuat produk. Status: ' + xhr.status);
+            }
+            isLoading = false;
+        };
+
+        // Jika gagal koneksi ke server
+        xhr.onerror = function() {
+            console.error('Network error occurred');
+            showError('Gagal terhubung ke server. Periksa koneksi internet Anda.');
+            isLoading = false;
+        };
+
+        xhr.send(); // Kirim request
+    }
 
     const paginationContainer = document.getElementById('paginationContainer');
     const paginationNumbers = document.getElementById('paginationNumbers');
@@ -241,11 +306,11 @@ function updatePagination(pagination) {
     const btnNextPage = document.getElementById('btnNextPage');
 
     if (totalPages <= 1) {
-        paginationContainer.classList.add('hidden');
+        paginationContainer.style.display = 'none';
         return;
     }
 
-    paginationContainer.classList.remove('hidden');
+    paginationContainer.style.display = 'flex';
 
     // update prev/next buttons
     btnPrevPage.disabled = currentPage === 1;
@@ -318,9 +383,9 @@ function goToProduct(productId) {
 }
 
 function showLoadingState() {
-    document.getElementById('loadingState').classList.remove('hidden');
-    document.getElementById('productsGrid').classList.add('hidden');
-    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('productsGrid').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'none';
 }
 
 function updateProductsCount(total) {

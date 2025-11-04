@@ -39,10 +39,6 @@ html {
     scroll-behavior: smooth;
 }
 
-/* =================================================================
-   HERO SECTION DENGAN BACKGROUND IMAGE
-   ================================================================= */
-
 .hero-section {
     position: relative;
     min-height: 500px;
@@ -153,19 +149,11 @@ html {
     transform: scale(1.02);
 }
 
-/* =================================================================
-   CONTENT WRAPPER
-   ================================================================= */
-
 .content-wrapper {
     max-width: 1400px;
     margin: 0 auto;
     padding: 40px 24px 80px;
 }
-
-/* =================================================================
-   FILTER SECTION
-   ================================================================= */
 
 .filter-section {
     margin-bottom: 40px;
@@ -245,10 +233,6 @@ html {
     transform: translateY(-2px);
 }
 
-/* =================================================================
-   PRODUCTS SECTION
-   ================================================================= */
-
 .products-section {
     animation: fadeIn 0.8s var(--transition-smooth);
 }
@@ -270,7 +254,6 @@ html {
     color: var(--color-text-secondary);
 }
 
-/* loading state */
 .loading-state {
     text-align: center;
     padding: 80px 20px;
@@ -296,10 +279,9 @@ html {
     font-weight: 500;
 }
 
-/* products grid */
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 28px;
     max-width: 1200px;
     margin: 0 auto;
@@ -437,9 +419,6 @@ html {
     line-height: 1.7;
 }
 
-/* =================================================================
-   PAGINATION
-   ================================================================= */
 
 .pagination-container {
     display: flex;

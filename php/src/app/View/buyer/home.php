@@ -97,6 +97,16 @@ $isBuyer = $isBuyer ?? false;
                     </select>
                 </div>
 
+                <div class="filter-group">
+                    <label for="itemsPerPage" class="filter-label">Per Halaman:</label>
+                    <select id="itemsPerPage" class="filter-select">
+                        <option value="4">4 Produk</option>
+                        <option value="8">8 Produk</option>
+                        <option value="12" selected>12 Produk</option>
+                        <option value="20">20 Produk</option>
+                    </select>
+                </div>
+
                 <button class="btn-reset" onclick="resetFilters()">
                     Reset Filter
                 </button>
@@ -118,8 +128,24 @@ $isBuyer = $isBuyer ?? false;
 
             <!-- products grid -->
             <div id="productsGrid" class="products-grid" style="display: none;">
-                <!-- products akan diisi via JavaScript -->
+                <!-- JavaScript -->
             </div>
+
+            <!-- template untuk kartu produk -->
+            <template id="productCardTemplate">
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img class="product-image" alt="">
+                        <span class="product-badge" style="display: none;"></span>
+                    </div>
+                    <div class="product-content">
+                        <h3 class="product-name"></h3>
+                        <p class="product-store"></p>
+                        <p class="product-price"></p>
+                        <p class="product-stock"></p>
+                    </div>
+                </div>
+            </template>
 
             <!-- empty state -->
             <div id="emptyState" class="empty-state" style="display: none;">
@@ -130,15 +156,15 @@ $isBuyer = $isBuyer ?? false;
 
             <!-- pagination -->
             <div id="paginationContainer" class="pagination-container" style="display: none;">
-                <button id="btnPrevPage" class="pagination-btn" onclick="changePage('prev')">
+                <button id="btnPrevPage" class="pagination-btn">
                     <span>Sebelumnya</span>
                 </button>
                 
                 <div id="paginationNumbers" class="pagination-numbers">
-                    <!-- nomor halaman akan diisi via JavaScript -->
+                    <!-- JavaScript -->
                 </div>
                 
-                <button id="btnNextPage" class="pagination-btn" onclick="changePage('next')">
+                <button id="btnNextPage" class="pagination-btn">
                     <span>Selanjutnya</span>
                 </button>
             </div>
