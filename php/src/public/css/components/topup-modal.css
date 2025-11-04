@@ -177,6 +177,39 @@
     border: 1px solid #a7f3d0;
 }
 
+.topup-toast {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    padding: 16px 24px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 600;
+    z-index: 10001;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.topup-toast-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.topup-toast-error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.topup-toast-show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.topup-toast-hide {
+    opacity: 0;
+    transform: translateX(100%);
+}
+
 /* Responsive */
 @media (max-width: 480px) {
     .topup-modal-content {

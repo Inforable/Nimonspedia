@@ -186,6 +186,19 @@
     transform: translateY(-2px);
 }
 
+.navbar-user-dropdown.show {
+    display: block !important;
+}
+
+.navbar-balance .balance-updated {
+    color: #ef4444;
+    transition: all 0.3s ease;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .navbar-container {

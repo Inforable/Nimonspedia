@@ -192,18 +192,18 @@ function renderProducts(products) {
     const loadingState = document.getElementById('loadingState');
 
     // hide loading
-    loadingState.style.display = 'none';
+    loadingState.classList.add('hidden');
 
     if (!products || products.length === 0) {
         // show empty state
-        productsGrid.style.display = 'none';
-        emptyState.style.display = 'block';
+        productsGrid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
         return;
     }
 
     // show products
-    emptyState.style.display = 'none';
-    productsGrid.style.display = 'grid';
+    emptyState.classList.add('hidden');
+    productsGrid.classList.remove('hidden');
 
     // render product cards
     productsGrid.innerHTML = products.map(product => createProductCard(product)).join('');
@@ -251,11 +251,11 @@ function updatePagination(pagination) {
     const btnNextPage = document.getElementById('btnNextPage');
 
     if (totalPages <= 1) {
-        paginationContainer.style.display = 'none';
+        paginationContainer.classList.add('hidden');
         return;
     }
 
-    paginationContainer.style.display = 'flex';
+    paginationContainer.classList.remove('hidden');
 
     // update prev/next buttons
     btnPrevPage.disabled = currentPage === 1;
@@ -328,9 +328,9 @@ function goToProduct(productId) {
 }
 
 function showLoadingState() {
-    document.getElementById('loadingState').style.display = 'block';
-    document.getElementById('productsGrid').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('loadingState').classList.remove('hidden');
+    document.getElementById('productsGrid').classList.add('hidden');
+    document.getElementById('emptyState').classList.add('hidden');
 }
 
 function updateProductsCount(total) {
@@ -345,9 +345,9 @@ function showError(message) {
     const loadingState = document.getElementById('loadingState');
     const emptyState = document.getElementById('emptyState');
 
-    loadingState.style.display = 'none';
-    productsGrid.style.display = 'none';
-    emptyState.style.display = 'block';
+    loadingState.classList.add('hidden');
+    productsGrid.classList.add('hidden');
+    emptyState.classList.remove('hidden');
 
     const emptyTitle = emptyState.querySelector('.empty-title');
     const emptyDescription = emptyState.querySelector('.empty-description');
