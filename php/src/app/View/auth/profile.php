@@ -25,22 +25,12 @@ $oldInput = $oldInput ?? [];
 <body>
     <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
     
-    <div class="main-content">
+    <div class="main-content" 
+         <?php if (!empty($successMessage)): ?>data-success-message="<?php echo htmlspecialchars($successMessage); ?>"<?php endif; ?>
+         <?php if (!empty($errorMessage)): ?>data-error-message="<?php echo htmlspecialchars($errorMessage); ?>"<?php endif; ?>>
         <div class="container">
             <div class="profile-container">
         <h1>Profile Saya</h1>
-
-        <?php if (!empty($successMessage)): ?>
-            <div class="alert alert-success">
-                <?php echo htmlspecialchars($successMessage); ?>
-            </div>
-        <?php endif; ?>
-        
-        <?php if (!empty($errorMessage)): ?>
-            <div class="alert alert-danger">
-                <?php echo htmlspecialchars($errorMessage); ?>
-            </div>
-        <?php endif; ?>
 
         <div class="profile-box">
             <h2>Form Edit Profile</h2>
