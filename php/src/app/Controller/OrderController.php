@@ -8,6 +8,7 @@ use Service\AuthService;
 use Service\OrderService;
 use Service\CSRFService;
 use Service\LoggerService;
+use Core\Request;
 use Exception;
 
 class OrderController extends Controller
@@ -17,27 +18,27 @@ class OrderController extends Controller
     private OrderService $orderService;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private Request $request;
 
     // Ctor
-    public function __construct(Order $orderModel, AuthService $authService, OrderService $orderService, CSRFService $csrfService, LoggerService $logger) {
+    public function __construct(Order $orderModel, AuthService $authService, OrderService $orderService, CSRFService $csrfService, LoggerService $logger, Request $request) {
         $this->orderModel = $orderModel;
         $this->authService = $authService;
         $this->orderService = $orderService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->request = $request;
     }
 
     // Menampilkan order history (buyer)
     public function orderHistory() {
-
-        
         $buyerId = $this->authService->getCurrentUserId();
 
-        $status = $_GET['status'] ?? 'all';
-        
+        $status = $this->request->get('status', 'all');
+
         $filters = [
-            'status' => ($status === 'all') ? null : $status, // null untuk 'all', tidak ada filter
-            'page'  => (int)($_GET['page'] ?? 1),
+            'status' => ($status === 'all') ? null : $status,
+            'page'  => (int)($this->request->get('page', 1)),
             'limit' => 10,
             'sort_by' => 'created_at',
             'sort_order' => 'DESC'
@@ -45,10 +46,12 @@ class OrderController extends Controller
 
         try {
             $orderData = $this->orderModel->getOrdersForBuyer($buyerId, $filters);
+            $statusCounts = $this->orderModel->getOrderStatusCounts($buyerId);
             $currentUser = $this->authService->getCurrentUser();
             return $this->view('buyer/order-history', [
                 'orders' => $orderData['orders'],
                 'pagination' => $orderData['pagination'],
+                'statusCounts' => $statusCounts,
                 'currentStatus' => $filters['status'],
                 'currentUser' => $currentUser,
                 '_token' => $this->csrfService->getToken()
