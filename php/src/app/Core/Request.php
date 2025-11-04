@@ -88,4 +88,15 @@ class Request
         
         return $result;
     }
+
+    // Get HTTP header
+    public function getHeader(string $name, $default = null) {
+        $serverKey = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
+        return $this->server($serverKey, $default);
+    }
+
+    // Get referer URL
+    public function getReferer($default = '/') {
+        return $this->server('HTTP_REFERER', $default);
+    }
 }
