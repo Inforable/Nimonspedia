@@ -146,7 +146,7 @@ $oldInput = $oldInput ?? [];
                             </div>
 
                         <div class="input-group">
-                             <label for="store_logo">Upload Logo Toko (Opsional, Max 2MB)</label>
+                             <label for="store_logo">Upload Logo Toko</label>
                              <input type="file" id="store_logo" name="store_logo" accept="image/jpeg, image/png, image/webp">
                              </div>
                     </fieldset>
