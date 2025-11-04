@@ -18,7 +18,12 @@
             <!-- Left Column: Cart Items -->
             <div class="cart-section">
                 <h1>Keranjang Belanja</h1>
-                <a href="/" class="continue-shopping">← Lanjut Belanja</a>
+                <a href="/" class="continue-shopping">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Lanjut Belanja
+                </a>
             <?php if ($cartSummary['is_empty']): ?>
                 <!-- Empty State -->
                 <div class="empty-state">

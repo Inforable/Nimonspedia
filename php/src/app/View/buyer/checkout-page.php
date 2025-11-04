@@ -18,11 +18,24 @@
         <div class="container">
         <!-- Main Checkout Section -->
         <div class="checkout-section">
-            <h1>🛒 Checkout</h1>
+            <h1>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <circle cx="8" cy="21" r="1"/>
+                    <circle cx="19" cy="21" r="1"/>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                </svg>
+                Checkout
+            </h1>
 
             <!-- Delivery Address Form -->
             <div class="delivery-form">
-                <h2>📍 Alamat Pengiriman</h2>
+                <h2>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Alamat Pengiriman
+                </h2>
                 <div class="form-group">
                     <label>Alamat Saat Ini</label>
                     <div class="current-address">
@@ -144,7 +157,14 @@
     <!-- Confirmation Modal -->
     <div id="confirmModal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">🛍️ Konfirmasi Pembayaran</div>
+            <div class="modal-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="m1 1 4 4 6 1 3 10h11"></path>
+                </svg>
+                Konfirmasi Pembayaran
+            </div>
             <div class="modal-body">
                 <p style="margin-bottom: 15px;">Pastikan detail pesanan Anda sudah benar:</p>
                 

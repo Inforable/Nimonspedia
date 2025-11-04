@@ -24,7 +24,6 @@ $imagePath = $product['main_image_path']
     <link rel="stylesheet" href="/css/components/navbar-buyer.css">
     <link rel="stylesheet" href="/css/components/toast.css">
     <link rel="stylesheet" href="/css/components/footer.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 
 <body>
@@ -77,11 +76,15 @@ $imagePath = $product['main_image_path']
                                 <label for="quantity" class="quantity-label">Jumlah:</label>
                                 <div class="quantity-controls">
                                     <button type="button" class="quantity-btn" id="btn-minus">
-                                        <i class="fas fa-minus"></i>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M5 12h14"/>
+                                        </svg>
                                     </button>
                                     <input type="number" id="quantity" name="quantity" value="1" min="1" max="<?php echo $product['stock']; ?>" readonly class="quantity-input">
                                     <button type="button" class="quantity-btn" id="btn-plus">
-                                        <i class="fas fa-plus"></i>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 5v14m-7-7h14"/>
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
