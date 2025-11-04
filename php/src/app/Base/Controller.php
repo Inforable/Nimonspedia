@@ -4,13 +4,13 @@ namespace Base;
 
 use Exception;
 
-abstract class Controller
+class Controller
 {
     protected $data = [];
 
     // Return JSON Response
-    protected function json($data, $status = 200) {
-        http_response_code($status);
+    protected function json($data, $statusCode = 200) {
+        http_response_code($statusCode);
         header('Content-Type: application/json');
         echo json_encode($data);
         exit;
@@ -77,5 +77,11 @@ abstract class Controller
         http_response_code($status);
         header("Location: {$url}");
         exit;
+    }
+
+    // check if request is ajax (harusnya di router)
+    protected function isAjax() {
+        return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && 
+               strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
     }
 }

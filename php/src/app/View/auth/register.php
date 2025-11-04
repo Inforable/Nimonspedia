@@ -13,9 +13,9 @@ $oldInput = $oldInput ?? [];
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Register</title>
-    <link rel="stylesheet" href="/css/register.css">
-    <!-- Untuk sementara gini dulu dah icon, ntar diganti -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/auth/register.css">
+    <link rel="stylesheet" href="/css/icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 </head>
 <body>
     <div class="register-container">
@@ -26,7 +26,10 @@ $oldInput = $oldInput ?? [];
                 <h2>INFORMASI AKUN</h2>
                 
                 <div class="avatar-placeholder">
-                    <i class="fas fa-user"></i>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
                 </div>
 
                 <!-- Registration Form (email, password, role) -->
@@ -43,12 +46,17 @@ $oldInput = $oldInput ?? [];
                     </div>
 
                     <div class="input-group password-group">
-                        <label for="password">Kata Sandi</label>
+                        <label for="password">Password</label>
                         
-                        <div class="input-icon-wrapper"> 
+                        <div class="input-icon-wrapper">
                             <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" required
                                 class="<?php echo isset($errors['password']) ? 'is-invalid' : ''; ?>">
-                            <i class="fas fa-eye password-toggle" id="passwordToggleIcon" onclick="togglePassword('password', 'passwordToggleIcon')"></i>
+                            <button type="button" class="password-toggle" id="passwordToggleIcon" onclick="togglePassword('password', 'passwordToggleIcon')">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
                         </div>
                         <?php if (isset($errors['password'])): ?>
                             <span class="error-message"><?php echo htmlspecialchars($errors['password']); ?></span>
@@ -56,11 +64,16 @@ $oldInput = $oldInput ?? [];
                     </div>
 
                     <div class="input-group password-group">
-                        <label for="password_confirm">Konfirmasi Kata Sandi</label>
-                        <div class="input-icon-wrapper"> 
-                            <input type="password" id="password_confirm" name="password_confirm" placeholder="Ulangi Kata Sandi" required
+                        <label for="password_confirm">Konfirmasi Password</label>
+                        <div class="input-icon-wrapper">
+                            <input type="password" id="password_confirm" name="password_confirm" placeholder="Ulangi Password" required
                                 class="<?php echo isset($errors['password_confirm']) ? 'is-invalid' : ''; ?>">
-                            <i class="fas fa-eye password-toggle" id="confirmPasswordToggleIcon" onclick="togglePassword('password_confirm', 'confirmPasswordToggleIcon')"></i>
+                            <button type="button" class="password-toggle" id="confirmPasswordToggleIcon" onclick="togglePassword('password_confirm', 'confirmPasswordToggleIcon')">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
                         </div>
                         <?php if (isset($errors['password_confirm'])): ?>
                             <span class="error-message"><?php echo htmlspecialchars($errors['password_confirm']); ?></span>
@@ -114,7 +127,7 @@ $oldInput = $oldInput ?? [];
                          <textarea id="address" name="address" placeholder="Masukkan Alamat" required><?php echo htmlspecialchars($oldInput['address'] ?? ''); ?></textarea>
                     </div>
 
-                    <fieldset id="sellerFields" style="display: none; border: none; padding: 0; margin: 0; margin-top: 20px; border-top: 1px dashed #6c757d; padding-top: 20px;">
+                    <fieldset id="sellerFields" class="seller-fields-section">
 
                         <div class="input-group">
                             <label for="store_name">Nama Toko</label>
@@ -124,7 +137,12 @@ $oldInput = $oldInput ?? [];
 
                         <div class="input-group">
                             <label for="store_description">Deskripsi Toko</label>
-                            <textarea id="store_description" name="store_description" placeholder="Deskripsi Toko Anda"><?php echo htmlspecialchars($oldInput['store_description'] ?? ''); ?></textarea>
+                            <div id="editor-container">
+                                <?php 
+                                $storeDesc = $oldInput['store_description'] ?? '';
+                                ?>
+                            </div>
+                            <textarea id="store_description" name="store_description" class="hidden-textarea"><?php echo htmlspecialchars($oldInput['store_description'] ?? ''); ?></textarea>
                             </div>
 
                         <div class="input-group">
@@ -140,6 +158,7 @@ $oldInput = $oldInput ?? [];
         </div>
     </div>
 
-    <script src="/js/register.js"></script> 
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="/js/auth/register.js"></script>
 </body>
 </html>

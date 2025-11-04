@@ -81,8 +81,10 @@ abstract class Model
     // Create New Record
     public function create($data) {
         // Filter only fillable fields
-        if (!empty($this->fillable)) {
-            $data = array_intersect_key($data, array_flip($this->fillable));
+        $data = $this->filterFillable($data);
+
+        if (empty($data)) {
+            return false;
         }
         
         $fields = array_keys($data);
@@ -108,8 +110,10 @@ abstract class Model
     // Update Record by Primary Key
     public function update($id, $data) {
         // Filter only fillable fields
-        if (!empty($this->fillable)) {
-            $data = array_intersect_key($data, array_flip($this->fillable));
+        $data = $this->filterFillable($data);
+
+        if (empty($data)) {
+            return false;
         }
         
         $setClauses = [];
@@ -177,6 +181,15 @@ abstract class Model
             }
         }
         return $data;
+    }
+
+    // Filter Fillable Fields
+    protected function filterFillable(array $data) {
+        if (empty($this->fillable)) {
+            return $data;
+        }
+        
+        return array_intersect_key($data, array_flip($this->fillable));
     }
 
     // Begin Database Transaction
