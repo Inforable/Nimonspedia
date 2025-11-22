@@ -52,3 +52,44 @@
 [2025-11-04 13:13:13] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
 [2025-11-04 16:57:00] [ERROR]: Login failed {"email":"farrel@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
 [2025-11-04 16:57:07] [ERROR]: Login failed {"email":"farrel@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-04 17:03:54] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-04 17:04:01] [INFO]: TopUp success {"buyer_id":4,"amount":500000,"new_balance":905000}
+[2025-11-04 17:04:06] [INFO]: TopUp success {"buyer_id":4,"amount":500000,"new_balance":1405000}
+[2025-11-04 17:04:11] [INFO]: Checkout successful {"buyer_id":4,"total_price":1000000}
+[2025-11-04 17:04:11] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-04 17:11:28] [INFO]: TopUp success {"buyer_id":4,"amount":595000,"new_balance":1000000}
+[2025-11-04 17:11:32] [INFO]: Checkout successful {"buyer_id":4,"total_price":1000000}
+[2025-11-04 17:11:32] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-04 17:13:07] [INFO]: TopUp success {"buyer_id":4,"amount":500000,"new_balance":500000}
+[2025-11-04 17:13:12] [INFO]: TopUp success {"buyer_id":4,"amount":500000,"new_balance":1000000}
+[2025-11-04 17:13:24] [INFO]: Checkout successful {"buyer_id":4,"total_price":1000000}
+[2025-11-04 17:13:24] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-04 17:14:44] [ERROR]: Login failed {"email":"farre1l@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-12 11:31:40] [ERROR]: Login failed {"email":"seller2@test.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-12 11:31:46] [ERROR]: Login failed {"email":"seller2@test.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-12 11:32:29] [ERROR]: Login failed {"email":"seller1@test.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-12 12:34:12] [INFO]: TopUp success {"buyer_id":"6","amount":758816,"new_balance":758816}
+[2025-11-12 12:34:16] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:34:16] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:34:36] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:34:36] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:36:00] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:36:00] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:36:48] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:36:49] [ERROR]: Checkout failed {"buyer_id":"6","error":"Stok tidak mencukupi untuk memproses produk ID 10001."}
+[2025-11-12 12:37:11] [INFO]: Checkout successful {"buyer_id":"6","total_price":758816}
+[2025-11-12 12:37:12] [ERROR]: Checkout failed {"buyer_id":"6","error":"Keranjang kosong."}
+[2025-11-12 12:42:47] [INFO]: TopUp success {"buyer_id":"6","amount":35000,"new_balance":35000}
+[2025-11-12 12:42:51] [INFO]: Checkout successful {"buyer_id":"6","total_price":35000}
+[2025-11-12 12:42:51] [ERROR]: Checkout failed {"buyer_id":"6","error":"Keranjang kosong."}
+[2025-11-12 12:49:06] [INFO]: TopUp success {"buyer_id":"6","amount":35000,"new_balance":35000}
+[2025-11-12 12:49:11] [INFO]: Checkout successful {"buyer_id":"6","total_price":35000}
+[2025-11-12 12:49:11] [ERROR]: Checkout failed {"buyer_id":"6","error":"Keranjang kosong."}
+[2025-11-12 13:04:39] [INFO]: TopUp success {"buyer_id":6,"amount":200000,"new_balance":200000}
+[2025-11-12 13:04:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":15000}
+[2025-11-12 13:04:43] [ERROR]: Checkout failed {"buyer_id":6,"error":"Keranjang kosong."}
+[2025-11-12 13:17:29] [ERROR]: Login failed {"email":"seller2@test.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-12 13:17:48] [ERROR]: Login failed {"email":"seller2@test.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-12 13:18:56] [INFO]: TopUp success {"buyer_id":6,"amount":35000,"new_balance":235000}
+[2025-11-12 13:19:00] [INFO]: Checkout successful {"buyer_id":6,"total_price":220000}
+[2025-11-12 13:19:00] [ERROR]: Checkout failed {"buyer_id":6,"error":"Keranjang kosong."}

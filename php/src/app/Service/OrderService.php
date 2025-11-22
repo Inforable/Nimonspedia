@@ -132,12 +132,12 @@ class OrderService
         $this->userModel->beginTransaction();
         try {
             // refund ke buyer
-            $this->userModel->addBalanceAtomic($order['buyer_id'], $order['total_price']);
-            
+            $this->userModel->addBalance($order['buyer_id'], $order['total_price']);
+
             // kembalikan stok produk
-            $items = $this->orderModel->getOrderItems($orderId);
+            $items = $this->orderItemModel->getItemsByOrderId($orderId);
             foreach ($items as $item) {
-                $this->productModel->updateStock($item['product_id'], $item['quantity']); 
+                $this->productModel->updateStock($item['product_id'], $item['quantity']);
             }
             
             // update status order

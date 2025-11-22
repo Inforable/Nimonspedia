@@ -67,6 +67,7 @@ try {
 
         if (strtolower($input) !== 'yes') {
             echo "Setup dibatalkan." . $newline;
+        }
 
         if (strtolower($input) !== 'yes') {
             echo "Setup dibatalkan." . $newline;
@@ -135,6 +136,20 @@ try {
         }
     } else {
         echo "Warning: categories.sql tidak ditemukan, seeding dilewati." . $newline;
+    }
+
+    echo $newline . "--- Seeding testing ---" . $newline;
+    $seedSqlPath = __DIR__ . '/seed/testing.sql';
+    if (file_exists($seedSqlPath)) {
+        $seedSql = file_get_contents($seedSqlPath);
+        if (!empty($seedSql)) {
+            $db->exec($seedSql);
+            echo "Data kategori berhasil di-seed." . $newline;
+        } else {
+            echo "Warning: testing.sql kosong, seeding dilewati." . $newline;
+        }
+    } else {
+        echo "Warning: testing.sql tidak ditemukan, seeding dilewati." . $newline;
     }
     
     echo $newline . "--- Database Setup Selesai ---" . $newline;
