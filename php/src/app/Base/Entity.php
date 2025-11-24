@@ -14,7 +14,7 @@ abstract class Entity
     }
 
     // Fill entity dengan data dari array
-    public function fill(array $data) {
+    public function fill(array $data): void {
         foreach ($data as $key => $value) {
             if (empty($this->fillable) || in_array($key, $this->fillable)) {
                 $this->attributes[$key] = $value;
@@ -23,24 +23,24 @@ abstract class Entity
     }
 
     // Getter
-    public function __get($key) {
+    public function __get($key): mixed {
         return $this->attributes[$key] ?? null;
     }
 
     // Setter
-    public function __set($key, $value) {
+    public function __set($key, $value): void {
         if (empty($this->fillable) || in_array($key, $this->fillable)) {
             $this->attributes[$key] = $value;
         }
     }
 
     // Isset
-    public function __isset($key) {
+    public function __isset($key): bool {
         return isset($this->attributes[$key]);
     }
 
     // Convert entity ke array, excluding hidden fields
-    public function toArray() {
+    public function toArray(): array {
         $data = $this->attributes;
         
         // Remove hidden fields
@@ -52,18 +52,18 @@ abstract class Entity
     }
 
     // Get all attributes termasuk hidden fields
-    public function getAllAttributes() {
+    public function getAllAttributes(): array {
         return $this->attributes;
     }
 
     // Check apakah entity baru (belum punya ID)
-    public function isNew() {
+    public function isNew(): bool {
         $primaryKey = $this->getPrimaryKey();
         return empty($this->attributes[$primaryKey]);
     }
 
     // Mendapatkan nama primary key
-    protected function getPrimaryKey() {
+    protected function getPrimaryKey(): string {
         return 'id';
     }
 }

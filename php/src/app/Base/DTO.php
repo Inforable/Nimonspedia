@@ -5,7 +5,7 @@ namespace Base;
 abstract class DTO
 {
     // Convert DTO ke array
-    public function toArray() {
+    public function toArray(): array {
         $reflection = new \ReflectionClass($this);
         $properties = $reflection->getProperties(\ReflectionProperty::IS_PUBLIC);
         
@@ -18,7 +18,7 @@ abstract class DTO
     }
 
     // Create DTO dari array
-    public static function fromArray(array $data) {
+    public static function fromArray(array $data): static {
         $reflection = new \ReflectionClass(static::class);
         $constructor = $reflection->getConstructor();
         
@@ -38,14 +38,12 @@ abstract class DTO
     }
 
     // Validate DTO data
-    public function validate() {
+    public function validate(): array {
         return []; // Return array of error messages
     }
 
     // Check if DTO is valid
-    public function isValid() {
+    public function isValid(): bool {
         return empty($this->validate());
     }
 }
-
->

@@ -11,7 +11,7 @@ class Controller
     protected $data = [];
 
     // Return success JSON response
-    protected function jsonSuccess(string $message, mixed $data = null, int $statusCode = 200) {
+    protected function jsonSuccess(string $message, mixed $data = null, int $statusCode = 200): void {
         http_response_code($statusCode);
         header('Content-Type: application/json');
         
@@ -21,7 +21,7 @@ class Controller
     }
 
     // Return error JSON response
-    protected function jsonError(string $message, array $errors = [], int $statusCode = 400) {
+    protected function jsonError(string $message, array $errors = [], int $statusCode = 400): void {
         http_response_code($statusCode);
         header('Content-Type: application/json');
         
@@ -31,32 +31,32 @@ class Controller
     }
 
     // Return validation error response
-    protected function jsonValidationError(string $message, array $errors, int $statusCode = 422) {
+    protected function jsonValidationError(string $message, array $errors, int $statusCode = 422): void {
         $this->jsonError($message, $errors, $statusCode);
     }
 
     // Return not found response
-    protected function jsonNotFound(string $message = "Resource not found") {
+    protected function jsonNotFound(string $message = "Resource not found"): void {
         $this->jsonError($message, [], 404);
     }
 
     // Return unauthorized response
-    protected function jsonUnauthorized(string $message = "Unauthorized") {
+    protected function jsonUnauthorized(string $message = "Unauthorized"): void {
         $this->jsonError($message, [], 401);
     }
 
     // Return forbidden response
-    protected function jsonForbidden(string $message = "Forbidden") {
+    protected function jsonForbidden(string $message = "Forbidden"): void {
         $this->jsonError($message, [], 403);
     }
 
     // Return server error response
-    protected function jsonServerError(string $message = "Internal server error") {
+    protected function jsonServerError(string $message = "Internal server error"): void {
         $this->jsonError($message, [], 500);
     }
 
     // Set Data for View
-    protected function set($key, $value = null) {
+    protected function set($key, $value = null): void {
         if (is_array($key)) {
             $this->data = array_merge($this->data, $key);
         } else {
@@ -65,7 +65,7 @@ class Controller
     }
 
     // Render view template
-    protected function view($template, $data = []) {
+    protected function view($template, $data = []): void {
         $viewData = array_merge($this->data, $data);
         
         extract($viewData);
@@ -83,7 +83,7 @@ class Controller
     }
 
     // Get Template Path
-    private function getTemplatePath($template) {
+    private function getTemplatePath($template): string {
         $viewPath = dirname(__DIR__) . '/View';
         
         if (!pathinfo($template, PATHINFO_EXTENSION)) {
@@ -94,7 +94,7 @@ class Controller
     }
 
     // Redirect to URL
-    protected function redirect($url, $status = 302) {
+    protected function redirect($url, $status = 302): void {
         http_response_code($status);
         header("Location: {$url}");
         exit;

@@ -18,7 +18,7 @@ abstract class Repository
     }
 
     // Find record by primary key
-    public function find($id) {
+    public function find($id): ?object {
         $sql = "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = :id LIMIT 1";
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':id', $id);
@@ -30,7 +30,7 @@ abstract class Repository
     }
 
     // Get all records
-    public function all() {
+    public function all(): array {
         $sql = "SELECT * FROM {$this->table}";
         $stmt = $this->db->query($sql);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -39,7 +39,7 @@ abstract class Repository
     }
 
     // Find records dengan kondisi tertentu
-    public function where(array $conditions = [], ?int $limit = null, ?int $offset = null) {
+    public function where(array $conditions = [], ?int $limit = null, ?int $offset = null): array {
         $sql = "SELECT * FROM {$this->table}";
         $bindings = [];
         
@@ -70,13 +70,13 @@ abstract class Repository
     }
 
     // Find first record yang cocok dengan kondisi
-    public function first(array $conditions = []) {
+    public function first(array $conditions = []): ?object {
         $results = $this->where($conditions, 1);
         return !empty($results) ? $results[0] : null;
     }
 
     // Create new record dari entity
-    public function create(object $entity) {
+    public function create(object $entity): ?object {
         $data = $entity->getAllAttributes();
         
         // Remove primary key jika auto increment
@@ -115,7 +115,7 @@ abstract class Repository
     }
 
     // Update record dari entity
-    public function update(object $entity) {
+    public function update(object $entity): bool {
     $data = $entity->getAllAttributes();
         $id = $data[$this->primaryKey] ?? null;
         
@@ -153,7 +153,7 @@ abstract class Repository
     }
 
     // Delete record by primary key
-    public function delete($id) {
+    public function delete($id): bool {
         $sql = "DELETE FROM {$this->table} WHERE {$this->primaryKey} = :id";
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':id', $id);
@@ -162,7 +162,7 @@ abstract class Repository
     }
 
     // Count records dengan kondisi tertentu
-    public function count(array $conditions = []) {
+    public function count(array $conditions = []): int {
         $sql = "SELECT COUNT(*) FROM {$this->table}";
         $bindings = [];
         
@@ -183,22 +183,22 @@ abstract class Repository
     }
 
     // Begin transaction
-    public function beginTransaction() {
+    public function beginTransaction(): bool {
         return $this->db->beginTransaction();
     }
 
     // Commit transaction
-    public function commit() {
+    public function commit(): bool {
         return $this->db->commit();
     }
 
     // Rollback transaction
-    public function rollback() {
+    public function rollback(): bool {
         return $this->db->rollBack();
     }
 
     // Execute raw query dan return array of entities
-    protected function query(string $sql, array $bindings = []) {
+    protected function query(string $sql, array $bindings = []): array {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($bindings);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -207,7 +207,7 @@ abstract class Repository
     }
 
     // Execute raw query dan return single entity
-    protected function queryFirst(string $sql, array $bindings = []) {
+    protected function queryFirst(string $sql, array $bindings = []): ?object {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($bindings);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -216,7 +216,7 @@ abstract class Repository
     }
 
     // Execute raw query tanpa return result
-    protected function execute(string $sql, array $bindings = []) {
+    protected function execute(string $sql, array $bindings = []): bool {
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($bindings);
     }
