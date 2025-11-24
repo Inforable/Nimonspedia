@@ -68,14 +68,17 @@ class Request
         return $this->server('REQUEST_METHOD', 'GET');
     }
 
+    // Check if request method is POST
     public function isPost() {
         return $this->method() === 'POST';
     }
 
+    // Get all data from request
     public function all() {
         return array_merge($this->get, $this->post);
     }
 
+    // Get only specific keys from request
     public function only(array $keys) {
         $result = [];
         $all = $this->all();
@@ -98,5 +101,17 @@ class Request
     // Get referer URL
     public function getReferer($default = '/') {
         return $this->server('HTTP_REFERER', $default);
+    }
+
+    // Check if request is AJAX
+    public function isAjax(): bool {
+        $header = $this->getHeader('X-Requested-With', '');
+        return strtolower($header) === 'xmlhttprequest';
+    }
+
+    // Check if request expects JSON response
+    public function expectsJson(): bool {
+        $accept = $this->getHeader('Accept', '');
+        return str_contains($accept, 'application/json');
     }
 }
