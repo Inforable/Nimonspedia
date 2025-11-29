@@ -3,40 +3,58 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\Store;
-use Model\Product;
-use Model\Category;
-use Model\Order;
+use Repository\StoreRepository;
+use Repository\ProductRepository;
+use Repository\CategoryRepository;
+use Repository\OrderRepository;
 use Service\AuthService;
 use Service\CSRFService;
 use Service\FileService;
 use Service\LoggerService;
+use Service\StoreService;
 use Validator\StoreValidator;
+use Core\Request;
 use Exception;
 
 class StoreController extends Controller
 {
-    private Store $storeModel;
-    private Product $productModel;
-    private Category $categoryModel;
+    private StoreRepository $storeRepo;
+    private ProductRepository $productRepo;
+    private CategoryRepository $categoryRepo;
     private AuthService $authService;
     private CSRFService $csrfService;
     private StoreValidator $validator;
-    private Order $orderModel;
+    private OrderRepository $orderRepo;
     private FileService $fileService;
     private LoggerService $logger;
+    private StoreService $storeService;
+    private Request $request;
 
     // Ctor
-    public function __construct(Store $storeModel, Product $productModel, Category $categoryModel, AuthService $authService, CSRFService $csrfService, StoreValidator $validator, Order $orderModel, FileService $fileService, LoggerService $logger) {
-        $this->storeModel = $storeModel;
-        $this->productModel = $productModel;
-        $this->categoryModel = $categoryModel;
+    public function __construct(
+        StoreRepository $storeRepo,
+        ProductRepository $productRepo,
+        CategoryRepository $categoryRepo,
+        AuthService $authService,
+        CSRFService $csrfService,
+        StoreValidator $validator,
+        OrderRepository $orderRepo,
+        FileService $fileService,
+        LoggerService $logger,
+        StoreService $storeService,
+        Request $request
+    ) {
+        $this->storeRepo = $storeRepo;
+        $this->productRepo = $productRepo;
+        $this->categoryRepo = $categoryRepo;
         $this->authService = $authService;
         $this->csrfService = $csrfService;
         $this->validator = $validator;
-        $this->orderModel = $orderModel;
+        $this->orderRepo = $orderRepo;
         $this->fileService = $fileService;
         $this->logger = $logger;
+        $this->storeService = $storeService;
+        $this->request = $request;
     }
 
     // Menampilkan store detail page (buyer)
@@ -44,17 +62,18 @@ class StoreController extends Controller
         try {
             $storeId = $id;
             if (!$storeId || !is_numeric($storeId)) {
-                return $this->error('ID Toko tidak valid', 400);
+                return $this->jsonError('ID Toko tidak valid', [], 400);
             }
 
             // ambil data toko
-            $store = $this->storeModel->find((int)$storeId);
+            $store = $this->storeRepo->find((int)$storeId);
             if (!$store) {
-                return $this->error('Toko tidak ditemukan', 404);
+                return $this->jsonNotFound('Toko tidak ditemukan');
             }
 
             // ambil data untuk filter
-            $categories = $this->categoryModel->all();
+            $categories = $this->categoryRepo->all();
+            $categoriesData = array_map(fn($cat) => $cat->toArray(), $categories);
 
             // ambil data status login dan token
             $isLoggedIn = $this->authService->isLoggedIn();
@@ -64,8 +83,8 @@ class StoreController extends Controller
 
             // render view
             return $this->view('buyer/store-detail', [
-                'store'         => $store,
-                'categories'    => $categories,
+                'store'         => $store->toArray(),
+                'categories'    => $categoriesData,
                 'isLoggedIn'    => $isLoggedIn,
                 'isBuyer'       => $isBuyer,
                 '_token'        => $_token,
@@ -73,7 +92,7 @@ class StoreController extends Controller
             ]);
         } catch (Exception $e) {
             error_log('Error di StoreController@show: ' . $e->getMessage());
-            return $this->error('Terjadi kesalahan saat memuat halaman toko.', 500);
+            return $this->jsonServerError('Terjadi kesalahan saat memuat halaman toko.');
         }
     }
 
@@ -82,27 +101,27 @@ class StoreController extends Controller
         try {
             $storeId = $id;
             if (!$storeId || !is_numeric($storeId)) {
-                return $this->error('ID Toko tidak valid', 400);
+                return $this->jsonError('ID Toko tidak valid', [], 400);
             }
 
             $filters = [
-                'search'      => $_GET['search'] ?? '',
-                'category_id' => $_GET['category_id'] ?? null,
-                'min_price'   => $_GET['min_price'] ?? null,
-                'max_price'   => $_GET['max_price'] ?? null,
-                'sort_by'     => $_GET['sort_by'] ?? 'created_at',
-                'sort_order'  => $_GET['sort_order'] ?? 'DESC',
-                'page'        => (int)($_GET['page'] ?? 1),
-                'limit'       => (int)($_GET['limit'] ?? 12)
+                'search'      => $this->request->get('search', ''),
+                'category_id' => $this->request->get('category_id'),
+                'min_price'   => $this->request->get('min_price'),
+                'max_price'   => $this->request->get('max_price'),
+                'sort_by'     => $this->request->get('sort_by', 'created_at'),
+                'sort_order'  => $this->request->get('sort_order', 'DESC'),
+                'page'        => (int)$this->request->get('page', 1),
+                'limit'       => (int)$this->request->get('limit', 12)
             ];
 
             $filters['store_id'] = (int)$storeId;
 
-            $result = $this->productModel->getProductsForDiscovery($filters);
-            return $this->success('Produk toko berhasil dimuat', $result);
+            $result = $this->productRepo->getProductsForDiscovery($filters);
+            return $this->jsonSuccess('Produk toko berhasil dimuat', $result);
         } catch (Exception $e) {
             error_log('Error di StoreController@getStoreProducts: ' . $e->getMessage());
-            return $this->error('Terjadi kesalahan saat memuat produk.', 500);
+            return $this->jsonServerError('Terjadi kesalahan saat memuat produk.');
         }
     }
 
@@ -112,24 +131,19 @@ class StoreController extends Controller
             $sellerId = $this->authService->getCurrentUserId();
 
             // ambil data toko
-            $store = $this->storeModel->findByUserId($sellerId);
+            $store = $this->storeRepo->findByUserId($sellerId);
             if (!$store) {
                 // Jika seller (karena lolos middleware) tapi belum punya toko (misal: proses registrasi gagal)
                 $this->authService->setFlashMessage('error', 'Profil toko Anda tidak ditemukan.');
                 return $this->redirect('/logout');
             }
 
-            // ambil quick stats
-            $stats = [
-                'total_products' => $this->productModel->countProductsForSeller($store['store_id']),
-                'pending_orders' => $this->orderModel->getPendingOrdersCount($store['store_id']),
-                'low_stock_products' => count($this->productModel->getLowStockProducts($store['store_id'])),
-                'total_revenue' => $this->orderModel->getTotalRevenue($store['store_id'])
-            ];
+            // Use StoreService for dashboard statistics
+            $stats = $this->storeService->getDashboardStats($sellerId);
 
             // render view
             return $this->view('seller/dashboard', [
-                'store' => $store,
+                'store' => $store->toArray(),
                 'stats' => $stats,
                 '_token' => $this->csrfService->getToken()
             ]);
@@ -144,43 +158,50 @@ class StoreController extends Controller
     public function update() {
         try {
             $sellerId = $this->authService->getCurrentUserId();
-            $store = $this->storeModel->findByUserId($sellerId);
+            $store = $this->storeRepo->findByUserId($sellerId);
 
             if (!$store) {
-                return $this->error('Toko tidak ditemukan', 404);
+                return $this->jsonNotFound('Toko tidak ditemukan');
             }
 
             // ambil data toko
             $data = [
-                'store_name' => $_POST['store_name'] ?? '',
-                'store_description' => $_POST['store_description'] ?? ''
+                'store_name' => $this->request->post('store_name', ''),
+                'store_description' => $this->request->post('store_description', '')
             ];
-            $fileData = $_FILES['store_logo'] ?? null;
+            $fileData = $this->request->files('store_logo');
 
             // validasi data - validator melempar ValidationException jika gagal
-            $this->validator->validateUpdate($data, $fileData, $store['store_id']);
+            $this->validator->validateUpdate($data, $fileData, $store->getId());
 
             // handle file upload jika ada
             if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
                 // Panggil FileService untuk upload dan hapus yang lama
-                $this->fileService->deleteFile($store['store_logo_path']);
+                $this->fileService->deleteFile($store->getStoreLogoPath());
                 $data['store_logo_path'] = $this->fileService->handleUpload($fileData, 'logos', ['image/jpeg', 'image/png', 'image/webp'], 2*1024*1024);
             }
 
+            // Update entity attributes
+            $store->setStoreName($data['store_name']);
+            $store->setStoreDescription($data['store_description']);
+            if (!empty($data['store_logo_path'])) {
+                $store->setStoreLogoPath($data['store_logo_path']);
+            }
+
             // update database
-            $this->storeModel->update($store['store_id'], $data);
+            $this->storeRepo->update($store);
 
             // Ambil data toko yang sudah diupdate untuk dikembalikan ke frontend
-            $updatedStore = $this->storeModel->findByUserId($sellerId);
+            $updatedStore = $this->storeRepo->findByUserId($sellerId);
 
-            return $this->success('Informasi toko berhasil diperbarui.', $updatedStore);
+            return $this->jsonSuccess('Informasi toko berhasil diperbarui.', $updatedStore->toArray());
 
         } catch (\Exception\ValidationException $e) {
             // Handle validation errors
-            return $this->error($e->getMessage(), 400, $e->getErrors());
+            return $this->jsonValidationError($e->getMessage(), $e->getErrors());
         } catch (Exception $e) {
             $this->logger->logError('Error updating store', ['seller_id' => $sellerId ?? null, 'error' => $e->getMessage()]);
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 }

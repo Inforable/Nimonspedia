@@ -3,7 +3,7 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\Order;
+use Repository\OrderRepository;
 use Service\AuthService;
 use Service\OrderService;
 use Service\CSRFService;
@@ -13,7 +13,7 @@ use Exception;
 
 class OrderController extends Controller
 {
-    private Order $orderModel;
+    private OrderRepository $orderRepo;
     private AuthService $authService;
     private OrderService $orderService;
     private CSRFService $csrfService;
@@ -21,8 +21,15 @@ class OrderController extends Controller
     private Request $request;
 
     // Ctor
-    public function __construct(Order $orderModel, AuthService $authService, OrderService $orderService, CSRFService $csrfService, LoggerService $logger, Request $request) {
-        $this->orderModel = $orderModel;
+    public function __construct(
+        OrderRepository $orderRepo,
+        AuthService $authService,
+        OrderService $orderService,
+        CSRFService $csrfService,
+        LoggerService $logger,
+        Request $request
+    ) {
+        $this->orderRepo = $orderRepo;
         $this->authService = $authService;
         $this->orderService = $orderService;
         $this->csrfService = $csrfService;
@@ -35,7 +42,7 @@ class OrderController extends Controller
         $buyerId = $this->authService->getCurrentUserId();
 
         $status = $this->request->get('status', 'all');
-        $sortOrder = $this->request->get('sort', 'desc'); // 'asc' or 'desc'
+        $sortOrder = $this->request->get('sort', 'desc');
 
         $filters = [
             'status' => ($status === 'all') ? null : $status,
@@ -46,13 +53,13 @@ class OrderController extends Controller
         ];
 
         try {
-            $orderData = $this->orderModel->getOrdersForBuyer($buyerId, $filters);
-            $statusCounts = $this->orderModel->getOrderStatusCounts($buyerId);
+            $orderData = $this->orderRepo->findByBuyerId($buyerId, $filters);
+            // TODO: Add status counts method to repository
+            $statusCounts = [];
             $currentUser = $this->authService->getCurrentUser();
             
-            if ($this->isAjax()) {
-                return $this->json([
-                    'success' => true,
+            if ($this->request->isAjax()) {
+                return $this->jsonSuccess('Orders retrieved successfully', [
                     'orders' => $orderData['orders'],
                     'pagination' => $orderData['pagination']
                 ]);
@@ -69,11 +76,8 @@ class OrderController extends Controller
         } catch (Exception $e) {
             $this->logger->logError('Failed to load buyer orders', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
             
-            if ($this->isAjax()) {
-                return $this->json([
-                    'success' => false,
-                    'message' => 'Gagal memuat riwayat pesanan.'
-                ], 500);
+            if ($this->request->isAjax()) {
+                return $this->jsonServerError('Gagal memuat riwayat pesanan.');
             }
             
             $this->authService->setFlashMessage('error', 'Gagal memuat riwayat pesanan.');
@@ -88,17 +92,17 @@ class OrderController extends Controller
 
         try {
             // Get order by ID first, then validate buyer ownership
-            $order = $this->orderModel->getOrderById($orderId);
+            $orderEntity = $this->orderRepo->find($orderId);
 
-            if (!$order || $order['buyer_id'] != $buyerId) {
-                return $this->error('Pesanan tidak ditemukan.', 404);
+            if (!$orderEntity || $orderEntity->getBuyerId() != $buyerId) {
+                return $this->jsonNotFound('Pesanan tidak ditemukan.');
             }
 
             // Get full order details with items
-            $order = $this->orderModel->getOrderDetailForBuyer($orderId, $buyerId);
+            $order = $this->orderRepo->getOrderDetailForBuyer($orderId, $buyerId);
 
             if (!$order) {
-                return $this->error('Pesanan tidak ditemukan.', 404);
+                return $this->jsonNotFound('Pesanan tidak ditemukan.');
             }
 
             $canConfirm = ($order['status'] === Order::STATUS_ON_DELIVERY && 
@@ -125,11 +129,8 @@ class OrderController extends Controller
             $this->orderService->completeOrder($orderId, $buyerId);
 
             // Check if request is AJAX
-            if ($this->isAjax()) {
-                return $this->json([
-                    'success' => true,
-                    'message' => 'Pesanan telah diselesaikan. Terima kasih!'
-                ]);
+            if ($this->request->isAjax()) {
+                return $this->jsonSuccess('Pesanan telah diselesaikan. Terima kasih!');
             }
 
             $this->authService->setFlashMessage('success', 'Pesanan telah diselesaikan. Terima kasih!');
@@ -142,11 +143,8 @@ class OrderController extends Controller
             ]);
 
             // Check if request is AJAX
-            if ($this->isAjax()) {
-                return $this->json([
-                    'success' => false,
-                    'message' => 'Gagal konfirmasi pesanan: ' . $e->getMessage()
-                ], 400);
+            if ($this->request->isAjax()) {
+                return $this->jsonError('Gagal konfirmasi pesanan: ' . $e->getMessage(), [], 400);
             }
 
             $this->authService->setFlashMessage('error', 'Gagal konfirmasi pesanan: ' . $e->getMessage());

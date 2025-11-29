@@ -21,7 +21,14 @@ class CheckoutController extends Controller
     private Request $request;
 
     // Ctor
-    public function __construct(AuthService $authService, OrderService $orderService, CartService $cartService, CSRFService $csrfService, LoggerService $logger, Request $request) {
+    public function __construct(
+        AuthService $authService, 
+        OrderService $orderService, 
+        CartService $cartService, 
+        CSRFService $csrfService, 
+        LoggerService $logger, 
+        Request $request
+    ) {
         $this->authService = $authService;
         $this->orderService = $orderService;
         $this->cartService = $cartService;
@@ -75,7 +82,7 @@ class CheckoutController extends Controller
                 'total_price' => $result['total_price']
             ]);
             
-            return $this->success('Checkout berhasil! Pesanan Anda sedang menunggu konfirmasi.', [
+            return $this->jsonSuccess('Checkout berhasil! Pesanan Anda sedang menunggu konfirmasi.', [
                 'redirect_url' => '/orders',
                 'new_balance' => $result['new_balance']
             ]); 
@@ -85,7 +92,7 @@ class CheckoutController extends Controller
                 'buyer_id' => $buyerId, 
                 'error' => $e->getMessage()
             ]);
-            return $this->error($e->getMessage(), 400);
+            return $this->jsonError($e->getMessage(), [], 400);
         }
     }  
 }

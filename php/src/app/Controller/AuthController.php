@@ -3,40 +3,52 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\User;
-use Model\Store;
+use Repository\UserRepository;
+use Repository\StoreRepository;
 use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
 use Service\FileService;
 use Service\CartService;
 use Validator\UserValidator;
+use DTO\Request\LoginDTO;
+use DTO\Request\RegisterUserDTO;
 use Exception\ValidationException;
 use Core\Request;
 use Exception;
 
 class AuthController extends Controller
 {
-    private User $userModel;
+    private UserRepository $userRepo;
+    private StoreRepository $storeRepo;
     private AuthService $authService;
     private UserValidator $validator;
     private CSRFService $csrfService;
     private LoggerService $logger;
-    private Store $storeModel;
     private FileService $fileService;
     private CartService $cartService;
     private Request $request;
 
     // Ctor
-    public function __construct(User $userModel, AuthService $authService, UserValidator $validator, CSRFService $csrfService, LoggerService $logger, Request $request, CartService $cartService, Store $storeModel, FileService $fileService) {
-        $this->userModel = $userModel;
+    public function __construct(
+        UserRepository $userRepo,
+        StoreRepository $storeRepo,
+        AuthService $authService,
+        UserValidator $validator,
+        CSRFService $csrfService,
+        LoggerService $logger,
+        Request $request,
+        CartService $cartService,
+        FileService $fileService
+    ) {
+        $this->userRepo = $userRepo;
+        $this->storeRepo = $storeRepo;
         $this->authService = $authService;
         $this->validator = $validator;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
         $this->request = $request;
         $this->cartService = $cartService;
-        $this->storeModel = $storeModel;
         $this->fileService = $fileService;
     }
     
@@ -58,29 +70,37 @@ class AuthController extends Controller
 
     // Memproses Data dari Form Login
     public function login() {
+        $loginData = [
+            'email' => $this->request->post('email', ''),
+            'password' => $this->request->post('password', '')
+        ];
+        
         try {
-            // Ambil data input
-            $loginData = [
-                'email' => $this->request->post('email', ''),
-                'password' => $this->request->post('password', '')
-            ];
+            // Create DTO dari request data
+            $loginDTO = new LoginDTO(
+                email: $loginData['email'],
+                password: $loginData['password']
+            );
 
-            // Validasi input
-            $this->validator->validateLogin($loginData);
+            // Validasi DTO
+            $errors = $loginDTO->validate();
+            if (!empty($errors)) {
+                throw new ValidationException(implode(' ', $errors));
+            }
 
-            // Ambil User
-            $user = $this->userModel->findByEmailWithPassword($loginData['email']);
+            // Ambil User dengan password
+            $userData = $this->userRepo->findByEmailWithPassword($loginDTO->email);
 
             // Verifikasi Password
-            if (!$user || !$this->userModel->verifyPassword($loginData['password'], $user['password'])) {
-                throw new Exception('Invalid email or password.');
+            if (!$userData || !$this->userRepo->verifyPassword($loginDTO->password, $userData['password'])) {
+                throw new UnauthorizedException('Invalid email or password.');
             }
             
             // Set Session
-            $this->authService->loginUser($user);
+            $this->authService->loginUser($userData);
 
             // Redirect berdasarkan Role
-            if ($user['role'] === 'SELLER') {
+            if ($userData['role'] === 'SELLER') {
                 $this->redirect('/seller/dashboard');
             } else {
                 $this->redirect('/');
@@ -123,26 +143,34 @@ class AuthController extends Controller
     // Memproses Data dari Form Registrasi
     public function register() {
         try {
-            // Ambil data input
-            $userData = [
-                'name' => $this->request->post('name', ''),
-                'email' => $this->request->post('email', ''),
-                'password' => $this->request->post('password', ''),
-                'address' => $this->request->post('address', ''),
-                'password_confirm' => $this->request->post('password_confirm', ''),
-                'role' => $this->request->post('role', 'BUYER'),
-                'store_name' => $this->request->post('store_name'),
-                'store_description' => $this->request->post('store_description')
-            ];
-
-            // Ambil data file menggunakan Request class
+            // Ambil data file untuk validasi
             $fileData = $this->request->files('store_logo');
 
-            // Validasi Input
-            $this->validator->validateRegistration($userData, $fileData);
+            // Create DTO dari request data
+            $registerDTO = new RegisterUserDTO(
+                name: $this->request->post('name', ''),
+                email: $this->request->post('email', ''),
+                password: $this->request->post('password', ''),
+                address: $this->request->post('address', ''),
+                password_confirm: $this->request->post('password_confirm', ''),
+                role: $this->request->post('role', 'BUYER'),
+                store_name: $this->request->post('store_name'),
+                store_description: $this->request->post('store_description')
+            );
+
+            // Validasi DTO
+            $errors = $registerDTO->validate();
+            if (!empty($errors)) {
+                throw new ValidationException(implode(' ', $errors), $errors);
+            }
+
+            // Validasi file (untuk seller)
+            if ($registerDTO->role === 'SELLER') {
+                $this->validator->validateRegistration($registerDTO->toArray(), $fileData);
+            }
             
             // Buat user baru
-            $newUser = $this->authService->registerUser($userData, $fileData);
+            $newUser = $this->authService->registerUser($registerDTO->toArray(), $fileData);
 
             // Redirect berdasarkan role
             if ($newUser['role'] === 'SELLER') {
@@ -154,13 +182,13 @@ class AuthController extends Controller
         } catch (ValidationException $e) {
             $this->authService->setFlashMessage('error', $e->getMessage());
             $this->authService->setFlashMessage('errors', $e->getErrors());
-            $this->authService->setFlashMessage('old_input', $userData);
+            $this->authService->setFlashMessage('old_input', $registerDTO->toArray() ?? []);
             $this->redirect('/register');
         } catch (Exception $e) {
             // Write log error
             $this->logger->logError('Registration failed', [
-                'email' => $userData['email'] ?? 'unknown',
-                'name' => $userData['name'] ?? 'unknown',
+                'email' => $registerDTO->email ?? 'unknown',
+                'name' => $registerDTO->name ?? 'unknown',
                 'error' => $e->getMessage(),
                 'ip' => $this->request->server('REMOTE_ADDR', 'unknown')
             ]);
@@ -183,12 +211,14 @@ class AuthController extends Controller
     public function profile() {
         $userId = $this->authService->getCurrentUserId();
 
-        $user = $this->userModel->find($userId);
+        $userEntity = $this->userRepo->find($userId);
 
-        if (!$user) {
+        if (!$userEntity) {
             $this->authService->logout();
             $this->redirect('/login');
         }
+        
+        $user = $userEntity->toArray();
 
         $successMessage = $this->authService->getFlashMessage('success');
         $errorMessage = $this->authService->getFlashMessage('error');
@@ -216,12 +246,14 @@ class AuthController extends Controller
     // Menampilkan Password Form
     public function passwordForm() {
         $userId = $this->authService->getCurrentUserId();
-        $user = $this->userModel->find($userId);
+        $userEntity = $this->userRepo->find($userId);
 
-        if (!$user) {
+        if (!$userEntity) {
             $this->authService->logout();
             $this->redirect('/login');
         }
+        
+        $user = $userEntity->toArray();
 
         $successMessage = $this->authService->getFlashMessage('success');
         $errorMessage = $this->authService->getFlashMessage('error');
@@ -255,8 +287,18 @@ class AuthController extends Controller
             // Validasi
             $this->validator->validateProfileUpdate($data);
 
-            // Update di Database
-            $this->userModel->update($userId, $data);
+            // Get current user entity
+            $user = $this->userRepo->find($userId);
+            if (!$user) {
+                throw new Exception('User not found');
+            }
+
+            // Update entity attributes
+            $user->setName($data['name']);
+            $user->setAddress($data['address']);
+
+            // Update di Database menggunakan Repository
+            $this->userRepo->update($user);
 
             // Update di Session
             $this->authService->updateUserSession($data);
@@ -287,8 +329,15 @@ class AuthController extends Controller
             // Validasi
             $this->validator->validateChangePassword($data, $userId);
 
-            // Update Password di Database
-            $this->userModel->updatePassword($userId, $data['new_password']);
+            // Get current user entity
+            $user = $this->userRepo->find($userId);
+            if (!$user) {
+                throw new Exception('User not found');
+            }
+            // Update password
+            $hashedPassword = password_hash($data['new_password'], PASSWORD_DEFAULT);
+            $user->setPassword($hashedPassword);
+            $this->userRepo->update($user);
 
             $this->authService->setFlashMessage('success', 'Password changed successfully.');
             $this->redirect('/profile/password');
