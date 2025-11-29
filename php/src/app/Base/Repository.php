@@ -198,7 +198,7 @@ abstract class Repository
     }
 
     // Execute raw query dan return array of entities
-    protected function query(string $sql, array $bindings = []): array {
+    public function query(string $sql, array $bindings = []): array {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($bindings);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -207,7 +207,7 @@ abstract class Repository
     }
 
     // Execute raw query dan return single entity
-    protected function queryFirst(string $sql, array $bindings = []): ?object {
+    public function queryFirst(string $sql, array $bindings = []): ?object {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($bindings);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -216,8 +216,17 @@ abstract class Repository
     }
 
     // Execute raw query tanpa return result
-    protected function execute(string $sql, array $bindings = []): bool {
+    public function execute(string $sql, array $bindings = []): bool {
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($bindings);
+    }
+
+    // Execute raw query dan return single row sebagai array (untuk agregat query)
+    public function fetchOne(string $sql, array $bindings = []): ?array {
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($bindings);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        return $result ?: null;
     }
 }
