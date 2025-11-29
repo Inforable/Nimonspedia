@@ -10,11 +10,9 @@ class OrderItem extends Entity
         'order_item_id',
         'order_id',
         'product_id',
-        'product_name',
-        'product_price',
         'quantity',
-        'subtotal',
-        'created_at'
+        'price_at_order',
+        'subtotal'
     ];
     
     protected array $hidden = [];
@@ -39,14 +37,9 @@ class OrderItem extends Entity
         return $this->product_id;
     }
 
-    // Get product name
-    public function getProductName(): ?string {
-        return $this->product_name;
-    }
-
-    // Get product price
-    public function getProductPrice(): float {
-        return (float)($this->product_price ?? 0);
+    // Get price at order (harga saat order dibuat)
+    public function getPriceAtOrder(): float {
+        return (float)($this->price_at_order ?? 0);
     }
 
     // Get quantity
@@ -61,6 +54,6 @@ class OrderItem extends Entity
 
     // Calculate subtotal dari price dan quantity
     public function calculateSubtotal(): float {
-        return $this->getProductPrice() * $this->getQuantity();
+        return $this->getPriceAtOrder() * $this->getQuantity();
     }
 }
