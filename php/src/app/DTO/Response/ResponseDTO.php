@@ -2,9 +2,9 @@
 
 namespace DTO\Response;
 
-use DTO\BaseDTO;
+use Base\DTO;
 
-abstract class ResponseDTO extends BaseDTO
+abstract class ResponseDTO extends DTO
 {
     // Convert DTO to JSON
     public function toJson(): string {
