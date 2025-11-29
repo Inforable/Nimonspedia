@@ -89,9 +89,12 @@ class CartItemRepository extends Repository implements CartItemRepositoryInterfa
         
         if (empty($items)) {
             return [
+                'is_empty' => true,
                 'stores' => [],
                 'grand_total' => 0,
-                'total_items' => 0
+                'total_items' => 0,
+                'total_items_quantity' => 0,
+                'store_count' => 0
             ];
         }
         
@@ -122,6 +125,7 @@ class CartItemRepository extends Repository implements CartItemRepositoryInterfa
                 'quantity' => $item['quantity'],
                 'stock' => $item['stock'],
                 'image' => $item['main_image_path'],
+                'item_subtotal' => $itemSubtotal,
                 'subtotal' => $itemSubtotal
             ];
             
@@ -131,9 +135,12 @@ class CartItemRepository extends Repository implements CartItemRepositoryInterfa
         }
         
         return [
+            'is_empty' => false,
             'stores' => array_values($storeGroups),
             'grand_total' => $grandTotal,
-            'total_items' => $totalItems
+            'total_items' => $totalItems,
+            'total_items_quantity' => $totalItems,
+            'store_count' => count($storeGroups)
         ];
     }
 

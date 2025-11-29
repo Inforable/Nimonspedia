@@ -28,8 +28,8 @@ class OrderItemRepository extends Repository implements OrderItemRepositoryInter
             $this->beginTransaction();
             
             $sql = "INSERT INTO {$this->table} 
-                    (order_id, product_id, product_name, product_price, quantity, subtotal) 
-                    VALUES (:order_id, :product_id, :product_name, :product_price, :quantity, :subtotal)";
+                    (order_id, product_id, quantity, price_at_order, subtotal) 
+                    VALUES (:order_id, :product_id, :quantity, :price_at_order, :subtotal)";
             
             $stmt = $this->db->prepare($sql);
             
@@ -44,9 +44,8 @@ class OrderItemRepository extends Repository implements OrderItemRepositoryInter
                 $stmt->execute([
                     'order_id' => $data['order_id'],
                     'product_id' => $data['product_id'],
-                    'product_name' => $data['product_name'],
-                    'product_price' => $data['product_price'],
                     'quantity' => $data['quantity'],
+                    'price_at_order' => $data['price_at_order'] ?? $data['product_price'] ?? $data['price'],
                     'subtotal' => $data['subtotal']
                 ]);
             }

@@ -7,6 +7,8 @@ use Entity\User;
 use Repository\Interface\UserRepositoryInterface;
 use PDO;
 use Exception;
+use Exception\InsufficientBalanceException;
+use Exception\NotFoundException;
 
 class UserRepository extends Repository implements UserRepositoryInterface
 {
@@ -127,9 +129,9 @@ class UserRepository extends Repository implements UserRepositoryInterface
         if ($stmt->rowCount() === 0) {
             $user = $this->find($userId);
             if (!$user) {
-                throw new Exception('User tidak ditemukan saat pengurangan saldo.');
+                throw new NotFoundException('User tidak ditemukan saat pengurangan saldo.');
             }
-            throw new Exception('Saldo tidak mencukupi untuk operasi ini.');
+            throw new InsufficientBalanceException($amount, $user->getBalance());
         }
 
         return true;

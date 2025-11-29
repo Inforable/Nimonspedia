@@ -39,6 +39,31 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
             $bindings['end_date'] = $filters['end_date'];
         }
         
+        // Count total for pagination
+        $countSql = "SELECT COUNT(*) as total 
+                     FROM {$this->table} o
+                     WHERE o.buyer_id = :buyer_id";
+        
+        if (!empty($filters['status'])) {
+            $countSql .= " AND o.status = :status";
+        }
+        if (!empty($filters['start_date'])) {
+            $countSql .= " AND o.created_at >= :start_date";
+        }
+        if (!empty($filters['end_date'])) {
+            $countSql .= " AND o.created_at <= :end_date";
+        }
+        
+        $countStmt = $this->db->prepare($countSql);
+        foreach ($bindings as $key => $value) {
+            if ($key !== 'limit' && $key !== 'offset') {
+                $type = is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR;
+                $countStmt->bindValue(':' . $key, $value, $type);
+            }
+        }
+        $countStmt->execute();
+        $totalItems = (int)$countStmt->fetch(PDO::FETCH_ASSOC)['total'];
+        
         // Sorting
         $sortBy = $filters['sort_by'] ?? 'created_at';
         $sortOrder = strtoupper($filters['sort_order'] ?? 'DESC');
@@ -55,15 +80,13 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         $sql .= " ORDER BY o.{$sortBy} {$sortOrder}";
         
         // Pagination
-        if (isset($filters['page']) && isset($filters['limit'])) {
-            $page = max(1, (int)$filters['page']);
-            $limit = max(1, min(100, (int)$filters['limit']));
-            $offset = ($page - 1) * $limit;
-            
-            $sql .= " LIMIT :limit OFFSET :offset";
-            $bindings['limit'] = $limit;
-            $bindings['offset'] = $offset;
-        }
+        $page = max(1, (int)($filters['page'] ?? 1));
+        $limit = max(1, min(100, (int)($filters['limit'] ?? 10)));
+        $offset = ($page - 1) * $limit;
+        
+        $sql .= " LIMIT :limit OFFSET :offset";
+        $bindings['limit'] = $limit;
+        $bindings['offset'] = $offset;
         
         $stmt = $this->db->prepare($sql);
         
@@ -75,13 +98,19 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         $stmt->execute();
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
-        // Convert ke entities (tapi return dengan data tambahan store)
-        return $results;
+        return [
+            'orders' => $results,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $limit,
+                'total_items' => $totalItems,
+                'total_pages' => ceil($totalItems / $limit)
+            ]
+        ];
     }
 
-    // Find orders by store ID dengan filter dan pagination
-    public function findByStoreId(int $storeId, array $filters = []): array {
-
+    // Find orders by store ID dengan filter dan pagination (with count)
+    public function getOrdersForSeller(int $storeId, array $filters = []): array {
         $sql = "SELECT o.*, u.name as buyer_name, u.email as buyer_email
                 FROM {$this->table} o
                 JOIN users u ON o.buyer_id = u.user_id
@@ -90,21 +119,39 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         $bindings = ['store_id' => $storeId];
         
         // Filter by status
-        if (!empty($filters['status'])) {
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $sql .= " AND o.status = :status";
             $bindings['status'] = $filters['status'];
         }
         
-        // Filter by date range
-        if (!empty($filters['start_date'])) {
-            $sql .= " AND o.created_at >= :start_date";
-            $bindings['start_date'] = $filters['start_date'];
+        // Filter by search (buyer name or email)
+        if (!empty($filters['search'])) {
+            $sql .= " AND (LOWER(u.name) LIKE LOWER(:search) OR LOWER(u.email) LIKE LOWER(:search))";
+            $bindings['search'] = '%' . $filters['search'] . '%';
         }
         
-        if (!empty($filters['end_date'])) {
-            $sql .= " AND o.created_at <= :end_date";
-            $bindings['end_date'] = $filters['end_date'];
+        // Count total for pagination
+        $countSql = "SELECT COUNT(*) as total 
+                     FROM {$this->table} o
+                     JOIN users u ON o.buyer_id = u.user_id
+                     WHERE o.store_id = :store_id";
+        
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
+            $countSql .= " AND o.status = :status";
         }
+        if (!empty($filters['search'])) {
+            $countSql .= " AND (LOWER(u.name) LIKE LOWER(:search) OR LOWER(u.email) LIKE LOWER(:search))";
+        }
+        
+        $countStmt = $this->db->prepare($countSql);
+        foreach ($bindings as $key => $value) {
+            if ($key !== 'limit' && $key !== 'offset') {
+                $type = is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR;
+                $countStmt->bindValue(':' . $key, $value, $type);
+            }
+        }
+        $countStmt->execute();
+        $totalItems = (int)$countStmt->fetch(PDO::FETCH_ASSOC)['total'];
         
         // Sorting
         $sortBy = $filters['sort_by'] ?? 'created_at';
@@ -122,15 +169,13 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         $sql .= " ORDER BY o.{$sortBy} {$sortOrder}";
         
         // Pagination
-        if (isset($filters['page']) && isset($filters['limit'])) {
-            $page = max(1, (int)$filters['page']);
-            $limit = max(1, min(100, (int)$filters['limit']));
-            $offset = ($page - 1) * $limit;
-            
-            $sql .= " LIMIT :limit OFFSET :offset";
-            $bindings['limit'] = $limit;
-            $bindings['offset'] = $offset;
-        }
+        $page = max(1, (int)($filters['page'] ?? 1));
+        $limit = max(1, min(100, (int)($filters['limit'] ?? 10)));
+        $offset = ($page - 1) * $limit;
+        
+        $sql .= " LIMIT :limit OFFSET :offset";
+        $bindings['limit'] = $limit;
+        $bindings['offset'] = $offset;
         
         $stmt = $this->db->prepare($sql);
         
@@ -140,8 +185,23 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         }
         
         $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return [
+            'orders' => $results,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $limit,
+                'total_items' => $totalItems,
+                'total_pages' => ceil($totalItems / $limit)
+            ]
+        ];
+    }
+
+    // Find orders by store ID dengan filter (legacy method, use getOrdersForSeller instead)
+    public function findByStoreId(int $storeId, array $filters = []): array {
+        $result = $this->getOrdersForSeller($storeId, $filters);
+        return $result['orders']; // Return only orders for backward compatibility
     }
 
     // Update order status
@@ -187,6 +247,36 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         return $order;
     }
 
+    // Get order detail with items for seller (with store verification)
+    public function getOrderDetailWithItems(int $orderId, int $storeId): ?array {
+        // Get order data with store verification
+        $sql = "SELECT o.*, s.store_name, s.store_logo_path, u.name as buyer_name, u.email as buyer_email
+                FROM {$this->table} o
+                JOIN stores s ON o.store_id = s.store_id
+                JOIN users u ON o.buyer_id = u.user_id
+                WHERE o.{$this->primaryKey} = :order_id AND o.store_id = :store_id";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['order_id' => $orderId, 'store_id' => $storeId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$order) {
+            return null;
+        }
+        
+        // Get order items with product details
+        $sql = "SELECT oi.*, p.product_name, p.main_image_path as product_image
+                FROM order_items oi
+                LEFT JOIN products p ON oi.product_id = p.product_id
+                WHERE oi.order_id = :order_id";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['order_id' => $orderId]);
+        $order['items'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        return $order;
+    }
+
     // Get orders by status
     public function getOrdersByStatus(string $status): array {
         return $this->where(['status' => $status]);
@@ -213,5 +303,32 @@ class OrderRepository extends Repository implements OrderRepositoryInterface
         ]);
         
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    // Get order stats by status for seller (for tab filtering)
+    public function getOrderStatsByStatus(int $storeId): array {
+        $sql = "SELECT 
+                    status,
+                    COUNT(*) as count,
+                    COALESCE(SUM(total_price), 0) as total_price
+                FROM {$this->table}
+                WHERE store_id = :store_id
+                GROUP BY status";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['store_id' => $storeId]);
+        
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        // Transform to associative array with status as key
+        $stats = [];
+        foreach ($results as $row) {
+            $stats[$row['status']] = [
+                'count' => (int)$row['count'],
+                'total_price' => (float)$row['total_price']
+            ];
+        }
+        
+        return $stats;
     }
 }

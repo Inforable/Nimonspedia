@@ -106,6 +106,122 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
         ];
     }
 
+    // Get products untuk discovery page dengan filter lengkap
+    public function getProductsForDiscovery(array $filters): array {
+        $sql = "SELECT 
+                    p.*,
+                    s.store_name,
+                    s.store_logo_path
+                FROM {$this->table} p
+                JOIN stores s ON p.store_id = s.store_id
+                WHERE p.deleted_at IS NULL";
+
+        $bindings = [];
+        
+        // Search keyword
+        if (!empty($filters['search'])) {
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search))";
+            $bindings[':search'] = '%' . $filters['search'] . '%';
+        }
+        
+        // Filter category
+        if (!empty($filters['category_id'])) {
+            $sql .= " AND EXISTS (
+                        SELECT 1 FROM category_items ci 
+                        WHERE ci.product_id = p.product_id 
+                        AND ci.category_id = :category_id
+                    )";
+            $bindings[':category_id'] = $filters['category_id'];
+        }
+
+        // Filter price range
+        if (!empty($filters['min_price']) && is_numeric($filters['min_price'])) {
+            $sql .= " AND p.price >= :min_price";
+            $bindings[':min_price'] = (int)$filters['min_price'];
+        }
+
+        if (!empty($filters['max_price']) && is_numeric($filters['max_price'])) {
+            $sql .= " AND p.price <= :max_price";
+            $bindings[':max_price'] = (int)$filters['max_price'];
+        }
+        
+        // Count total
+        $countSql = "SELECT COUNT(DISTINCT p.product_id) as total 
+                     FROM {$this->table} p
+                     JOIN stores s ON p.store_id = s.store_id 
+                     WHERE p.deleted_at IS NULL";
+        
+        // Apply same filters to count
+        if (!empty($filters['search'])) {
+            $countSql .= " AND (LOWER(p.product_name) LIKE LOWER(:search) OR LOWER(p.description) LIKE LOWER(:search))";
+        }
+        if (!empty($filters['category_id'])) {
+            $countSql .= " AND EXISTS (SELECT 1 FROM category_items ci WHERE ci.product_id = p.product_id AND ci.category_id = :category_id)";
+        }
+        if (!empty($filters['min_price'])) {
+            $countSql .= " AND p.price >= :min_price";
+        }
+        if (!empty($filters['max_price'])) {
+            $countSql .= " AND p.price <= :max_price";
+        }
+
+        $countStmt = $this->db->prepare($countSql);
+        $countStmt->execute($bindings);
+        $totalItems = (int)$countStmt->fetch(PDO::FETCH_ASSOC)['total'];
+        
+        // Sorting
+        $sortBy = $filters['sort_by'] ?? 'created_at';
+        $sortOrder = strtoupper($filters['sort_order'] ?? 'DESC');
+        
+        $allowedSortBy = ['product_name', 'price', 'created_at'];
+        if (!in_array($sortBy, $allowedSortBy)) {
+            $sortBy = 'created_at';
+        }
+        
+        if (!in_array($sortOrder, ['ASC', 'DESC'])) {
+            $sortOrder = 'DESC';
+        }
+        
+        $sql .= " ORDER BY p.{$sortBy} {$sortOrder}";
+        
+        // Pagination
+        $page = max(1, (int)($filters['page'] ?? 1));
+        $limit = max(1, min(50, (int)($filters['limit'] ?? 12)));
+        $offset = ($page - 1) * $limit;
+        
+        $sql .= " LIMIT :limit OFFSET :offset";
+        $bindings[':limit'] = $limit;
+        $bindings[':offset'] = $offset;
+        
+        $stmt = $this->db->prepare($sql);
+        foreach ($bindings as $key => $value) {
+            $stmt->bindValue($key, $value, (is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR));
+        }
+        
+        $stmt->execute();
+        $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        // Batch load categories untuk semua products
+        if (!empty($products)) {
+            $productIds = array_column($products, 'product_id');
+            $categoriesMap = $this->batchLoadCategories($productIds);
+            
+            foreach ($products as &$product) {
+                $product['categories'] = $categoriesMap[$product['product_id']] ?? [];
+            }
+        }
+        
+        return [
+            'products' => $products,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $limit,
+                'total_items' => $totalItems,
+                'total_pages' => ceil($totalItems / $limit)
+            ]
+        ];
+    }
+
     // Search products untuk discovery/public dengan filter
     public function searchProducts(string $keyword, ?int $categoryId = null, array $filters = []): array {
         $sql = "SELECT 
