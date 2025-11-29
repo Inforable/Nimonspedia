@@ -2,122 +2,93 @@
 
 namespace Service;
 
-use Model\CartItem;
-use Model\Product;
+use Repository\CartItemRepository;
+use Repository\ProductRepository;
+use Entity\CartItem;
 use Exception;
+use Exception\InsufficientStockException;
+use Exception\NotFoundException;
 
 class CartService
 {
-    protected CartItem $cartItemModel;
-    protected Product $productModel;
+    protected CartItemRepository $cartItemRepo;
+    protected ProductRepository $productRepo;
 
     // Ctor
-    public function __construct(CartItem $cartItemModel, Product $productModel) {
-        $this->cartItemModel = $cartItemModel;
-        $this->productModel = $productModel;
+    public function __construct(
+        CartItemRepository $cartItemRepo,
+        ProductRepository $productRepo
+    ) {
+        $this->cartItemRepo = $cartItemRepo;
+        $this->productRepo = $productRepo;
     }
 
-    // Mengelompokkan item keranjang berdasarkan seller/store
-    public function groupItemsBySeller(int $buyerId) {
-        // get cart items dari model
-        $itemsRaw = $this->cartItemModel->getGroupedItemsRaw($buyerId);
-        $grouped = [];
+    // Get cart summary grouped by store
+    public function getCartSummary(int $buyerId): array {
+        return $this->cartItemRepo->getCartSummary($buyerId);
+    }
 
-        // Proses pengelompokan
-        foreach ($itemsRaw as $item) {
-            $storeId = $item['store_id'];
-            if (!isset($grouped[$storeId])) {
-                $grouped[$storeId] = [
-                    'store_id' => $item['store_id'],
-                    'store_name' => $item['store_name'],
-                    'store_logo_path' => $item['store_logo_path'] ?? null,
-                    'subtotal' => 0, // Subtotal per toko
-                    'items' => []
-                ];
-            }
-            
-            // Add item ke dalam grup toko
-            $grouped[$storeId]['items'][] = $item;
-            $grouped[$storeId]['subtotal'] += $item['item_subtotal'];
+    // Add item to cart (or update quantity jika sudah ada)
+    public function addToCart(int $buyerId, int $productId, int $quantity): bool {
+        // Validate product exists dan stock
+        $product = $this->productRepo->find($productId);
+        if (!$product) {
+            throw new NotFoundException('Produk tidak ditemukan.');
+        }
+        if (!$product->hasEnoughStock($quantity)) {
+            throw new InsufficientStockException($productId, $quantity, $product->getStock());
         }
 
-        return $grouped;
-    }
-
-    // Mendapatkan ringkasan keranjang
-    public function getCartSummary(int $buyerId) {
-        $groupedCart = $this->groupItemsBySeller($buyerId);
-        
-        $grandTotal = 0;
-        $totalItemsCount = 0;
-
-        foreach ($groupedCart as $store) {
-            $grandTotal += $store['subtotal'];
-            
-            // Hitung total kuantitas produk dari semua toko
-            foreach ($store['items'] as $item) {
-                $totalItemsCount += $item['quantity'];
-            }
-        }
-
-        return [
-            'stores' => array_values($groupedCart),
-            'store_count' => count($groupedCart),
-            'total_items_quantity' => $totalItemsCount,
-            'grand_total' => $grandTotal,
-            'is_empty' => $totalItemsCount === 0
-        ];
-    }
-
-    // Menambahkan item ke keranjang
-    public function addToCart(int $buyerId, int $productId, int $quantity) {
-        // Cek apakah item sudah ada di keranjang
-        $existingItem = $this->cartItemModel->first(['buyer_id' => $buyerId, 'product_id' => $productId]);
+        // Check apakah item sudah ada di cart
+        $existingItem = $this->cartItemRepo->findByBuyerIdAndProductId($buyerId, $productId);
         
         if ($existingItem) {
             // Update quantity
-            $newQuantity = $existingItem['quantity'] + $quantity;
-            return $this->cartItemModel->update($existingItem['cart_item_id'], ['quantity' => $newQuantity]);
+            $newQuantity = $existingItem->getQuantity() + $quantity;
+            return $this->cartItemRepo->updateQuantity($buyerId, $productId, $newQuantity);
         } else {
-            // Insert baru
-            return $this->cartItemModel->create([
+            // Insert baru - create CartItem entity
+            $cartItem = new CartItem([
                 'buyer_id' => $buyerId,
                 'product_id' => $productId,
                 'quantity' => $quantity
             ]);
+            return $this->cartItemRepo->create($cartItem) !== null;
         }
     }
 
     // Menambahkan item ke keranjang dengan validasi stok dan return info lengkap
     public function addToCartWithValidation(int $buyerId, int $productId, int $quantity) {
         // Validasi produk dan stok        
-        $product = $this->productModel->find($productId);
+        $product = $this->productRepo->find($productId);
         if (!$product) {
             throw new Exception('Produk tidak ditemukan.');
         }
         
         // Cek apakah item sudah ada di keranjang
-        $existingItem = $this->cartItemModel->first(['buyer_id' => $buyerId, 'product_id' => $productId]);
+        $existingItem = $this->cartItemRepo->findByBuyerIdAndProductId($buyerId, $productId);
         $totalQuantityNeeded = $quantity;
         
         if ($existingItem) {
-            $totalQuantityNeeded = $existingItem['quantity'] + $quantity;
+            $totalQuantityNeeded = $existingItem->getQuantity() + $quantity;
         }
         
         // Validasi stok total yang dibutuhkan
-        if ($product['stock'] < $totalQuantityNeeded) {
-            throw new \Exception("Stok tidak mencukupi. Tersedia: {$product['stock']}, dibutuhkan: {$totalQuantityNeeded}");
+        if ($product->getStock() < $totalQuantityNeeded) {
+            throw new \Exception("Stok tidak mencukupi. Tersedia: {$product->getStock()}, dibutuhkan: {$totalQuantityNeeded}");
         }
         
         // Tambahkan/update item
         if ($existingItem) {
-            $this->cartItemModel->update($existingItem['cart_item_id'], ['quantity' => $totalQuantityNeeded]);
+            $existingItem->setQuantity($totalQuantityNeeded);
+            $this->cartItemRepo->update($existingItem);
         } else {
-            $this->cartItemModel->create([
+            $cartItem = new CartItem([
                 'buyer_id' => $buyerId,
                 'product_id' => $productId,
                 'quantity' => $quantity
             ]);
+            $this->cartItemRepo->create($cartItem);
         }
         
         // Return total items count
@@ -127,46 +98,47 @@ class CartService
             'success' => true,
             'total_items' => $newTotalItems,
             'added_quantity' => $quantity,
-            'product_name' => $product['product_name']
+            'product_name' => $product->getProductName()
         ];
     }
 
     // Mengupdate kuantitas item di keranjang (UNSAFE - tidak ada pengecekan kepemilikan)
     public function updateItemQuantity(int $cartItemId, int $newQuantity) {
         if ($newQuantity <= 0) {
-            return $this->cartItemModel->delete($cartItemId);
+            return $this->cartItemRepo->delete($cartItemId);
         }
-        return $this->cartItemModel->update($cartItemId, ['quantity' => $newQuantity]);
+        $cartItem = $this->cartItemRepo->find($cartItemId);
+        if ($cartItem) {
+            $cartItem->setQuantity($newQuantity);
+            return $this->cartItemRepo->update($cartItem);
+        }
+        return false;
     }
 
     // Menghapus item dari keranjang (UNSAFE - tidak ada pengecekan kepemilikan)
     public function removeItem(int $cartItemId) {
-        return $this->cartItemModel->delete($cartItemId);
+        return $this->cartItemRepo->delete($cartItemId);
     }
 
     // Mengupdate kuantitas item dengan pengecekan kepemilikan dan return subtotal
     public function updateItemQuantityForBuyer(int $buyerId, int $cartItemId, int $newQuantity) {
         // Cek apakah cart item ini milik buyer
-        $cartItem = $this->cartItemModel->find($cartItemId);
+        $cartItem = $this->cartItemRepo->find($cartItemId);
         if (!$cartItem) {
             throw new \Exception('Cart item tidak ditemukan.');
         }
         
-        if ($cartItem['buyer_id'] != $buyerId) {
+        if ($cartItem->getBuyerId() != $buyerId) {
             throw new \Exception('Anda tidak memiliki akses untuk mengubah item ini.');
         }
 
         // Ambil informasi produk untuk hitung subtotal
-        if ($this->productModel) {
-            $product = $this->productModel->find($cartItem['product_id']);
-            $itemSubtotal = $product ? ($product['price'] * $newQuantity) : 0;
-        } else {
-            $itemSubtotal = 0;
-        }
+        $product = $this->productRepo->find($cartItem->getProductId());
+        $itemSubtotal = $product ? ($product->getPrice() * $newQuantity) : 0;
 
         // Update quantity
         if ($newQuantity <= 0) {
-            $this->cartItemModel->delete($cartItemId);
+            $this->cartItemRepo->delete($cartItemId);
             return [
                 'success' => true,
                 'deleted' => true,
@@ -175,7 +147,8 @@ class CartService
             ];
         }
         
-        $updateResult = $this->cartItemModel->update($cartItemId, ['quantity' => $newQuantity]);
+        $cartItem->setQuantity($newQuantity);
+        $updateResult = $this->cartItemRepo->update($cartItem);
         
         return [
             'success' => true,
@@ -186,33 +159,18 @@ class CartService
         ];
     }
 
-    // Menghapus item dengan pengecekan kepemilikan  
-    public function removeItemForBuyer(int $buyerId, int $cartItemId) {
-        // Cek apakah cart item ini milik buyer
-        $cartItem = $this->cartItemModel->find($cartItemId);
-        if (!$cartItem) {
-            throw new \Exception('Cart item tidak ditemukan.');
-        }
-        
-        if ($cartItem['buyer_id'] != $buyerId) {
-            throw new \Exception('Anda tidak memiliki akses untuk menghapus item ini.');
-        }
-
-        // Hapus item
-        return $this->cartItemModel->delete($cartItemId);
+    // Clear all items in cart
+    public function clearCart(int $buyerId): bool {
+        return $this->cartItemRepo->clearCart($buyerId);
     }
 
-    // Mengosongkan keranjang buyer
-    public function clearCart(int $buyerId) {
-        return $this->cartItemModel->deleteAllByBuyerId($buyerId);
-    }
-
-    // Mendapatkan total jumlah item di keranjang
+    // Get total item count (sum of all quantities)
     public function getCartItemCount(int $buyerId): int {
-        try {
-            return $this->cartItemModel->getTotalQuantityByBuyer($buyerId);
-        } catch (\Exception $e) {
-            return 0;
-        }
+        return $this->cartItemRepo->countCartItems($buyerId);
+    }
+
+    // Get all cart items for buyer
+    public function getCartItems(int $buyerId): array {
+        return $this->cartItemRepo->getCartItems($buyerId);
     }
 }
