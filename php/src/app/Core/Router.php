@@ -4,6 +4,13 @@ namespace Core;
 
 use Core\Container;
 use Exception;
+use Exception\ValidationException;
+use Exception\NotFoundException;
+use Exception\UnauthorizedException;
+use Exception\ForbiddenException;
+use Exception\InsufficientBalanceException;
+use Exception\InsufficientStockException;
+use Exception\DatabaseException;
 
 class Router
 {
@@ -70,30 +77,67 @@ class Router
 
     // Handle request (dispatch)
     public function dispatch() {
-        $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        $requestUri = $this->getRequestPath();
+        try {
+            $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+            $requestUri = $this->getRequestPath();
 
-        $routeData = $this->findRoute($requestMethod, $requestUri);
+            $routeData = $this->findRoute($requestMethod, $requestUri);
 
-        if ($routeData) {
-            $route = $routeData['route']; 
-            $params = $routeData['params'];
+            if ($routeData) {
+                $route = $routeData['route']; 
+                $params = $routeData['params'];
 
-            $_GET = array_merge($_GET, $params);
+                $_GET = array_merge($_GET, $params);
 
-            $pipeline = $this->runMiddlewares($route['middlewares'], $route['handler']);
-            
-            $pipelineResult = $pipeline();
+                $pipeline = $this->runMiddlewares($route['middlewares'], $route['handler']);
+                
+                $pipelineResult = $pipeline();
 
-            if ($pipelineResult === false) {
-                 return;
+                if ($pipelineResult === false) {
+                     return;
+                }
+                
+                $this->handleRequest($route['handler'], $params);
+                return;
             }
-            
-            $this->handleRequest($route['handler'], $params);
-            return;
-        }
 
-        $this->handleNotFound();
+            $this->handleNotFound();
+        } catch (ValidationException $e) {
+            $this->handleException($e, 422);
+        } catch (UnauthorizedException $e) {
+            $this->handleException($e, 401);
+        } catch (ForbiddenException $e) {
+            $this->handleException($e, 403);
+        } catch (NotFoundException $e) {
+            $this->handleException($e, 404);
+        } catch (InsufficientBalanceException $e) {
+            $this->handleException($e, 400, ['required' => $e->getRequired(), 'available' => $e->getAvailable()]);
+        } catch (InsufficientStockException $e) {
+            $this->handleException($e, 400, ['product_id' => $e->getProductId(), 'requested' => $e->getRequested(), 'available' => $e->getAvailable()]);
+        } catch (DatabaseException $e) {
+            $this->handleException($e, 500);
+        } catch (Exception $e) {
+            $this->handleException($e, 500);
+        }
+    }
+
+    // Handle exception responses
+    private function handleException(Exception $e, int $statusCode, array $additionalData = []) {
+        http_response_code($statusCode);
+        header('Content-Type: application/json');
+        
+        $response = [
+            'success' => false,
+            'message' => $e->getMessage(),
+            'errors' => []
+        ];
+        
+        if (!empty($additionalData)) {
+            $response['data'] = $additionalData;
+        }
+        
+        echo json_encode($response);
+        exit;
     }
 
     private function findRoute($requestMethod, $requestUri) {

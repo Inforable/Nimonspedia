@@ -30,12 +30,78 @@ $container->set('Database', function() {
     }
 });
 
+// Binding Repositories
+$container->set('UserRepository', function($c) {
+    return new Repository\UserRepository($c->get('Database'));
+});
+
+$container->set('StoreRepository', function($c) {
+    return new Repository\StoreRepository($c->get('Database'));
+});
+
+$container->set('ProductRepository', function($c) {
+    return new Repository\ProductRepository($c->get('Database'));
+});
+
+$container->set('CategoryRepository', function($c) {
+    return new Repository\CategoryRepository($c->get('Database'));
+});
+
+$container->set('CartItemRepository', function($c) {
+    return new Repository\CartItemRepository($c->get('Database'));
+});
+
+$container->set('OrderRepository', function($c) {
+    return new Repository\OrderRepository($c->get('Database'));
+});
+
+$container->set('OrderItemRepository', function($c) {
+    return new Repository\OrderItemRepository($c->get('Database'));
+});
+
 // Binding Services
 $container->set('AuthService', function($c) {
     return new Service\AuthService(
-        $c->get('User'),
-        $c->get('Store'),
+        $c->get('UserRepository'),
+        $c->get('StoreRepository'),
         $c->get('FileService')
+    );
+});
+
+$container->set('CartService', function($c) {
+    return new Service\CartService(
+        $c->get('CartItemRepository'),
+        $c->get('ProductRepository')
+    );
+});
+
+$container->set('OrderService', function($c) {
+    return new Service\OrderService(
+        $c->get('OrderRepository'),
+        $c->get('OrderItemRepository'),
+        $c->get('UserRepository'),
+        $c->get('ProductRepository'),
+        $c->get('CartService')
+    );
+});
+
+$container->set('ProductService', function($c) {
+    return new Service\ProductService(
+        $c->get('ProductRepository'),
+        $c->get('CategoryRepository'),
+        $c->get('StoreRepository'),
+        $c->get('OrderRepository'),
+        $c->get('FileService'),
+        $c->get('AdvancedSearchService'),
+        $c->get('ProductValidator')
+    );
+});
+
+$container->set('StoreService', function($c) {
+    return new Service\StoreService(
+        $c->get('StoreRepository'),
+        $c->get('ProductRepository'),
+        $c->get('OrderRepository')
     );
 });
 
@@ -67,59 +133,13 @@ $container->set('CSVExportService', function() {
     return new Service\CSVExportService();
 });
 
-$container->set('CartService', function($c) {
-    return new Service\CartService(
-        $c->get('CartItem'),
-        $c->get('Product')
-    );
-});
-
-$container->set('OrderService', function($c) {
-    return new Service\OrderService(
-        $c->get('Order'),
-        $c->get('OrderItem'),
-        $c->get('User'),
-        $c->get('Product'),
-        $c->get('CartService')
-    );
-});
-
-// Binding Models
-$container->set('User', function($c) {
-    return new Model\User($c->get('Database'));
-});
-
-$container->set('Store', function($c) {
-    return new Model\Store($c->get('Database'));
-});
-
-$container->set('Product', function($c) {
-    return new Model\Product($c->get('Database'));
-});
-
-$container->set('Category', function($c) {
-    return new Model\Category($c->get('Database'));
-});
-
-$container->set('CartItem', function($c) {
-    return new Model\CartItem($c->get('Database'));
-});
-
-$container->set('Order', function($c) {
-    return new Model\Order($c->get('Database'));
-});
-
-$container->set('OrderItem', function($c) {
-    return new Model\OrderItem($c->get('Database'));
-});
-
 // Binding Validators
 $container->set('UserValidator', function($c) {
-    return new Validator\UserValidator($c->get('User'));
+    return new Validator\UserValidator($c->get('UserRepository'));
 });
 
 $container->set('StoreValidator', function($c) {
-    return new Validator\StoreValidator($c->get('Store'));
+    return new Validator\StoreValidator($c->get('StoreRepository'));
 });
 
 $container->set('ProductValidator', function($c) {
@@ -139,35 +159,25 @@ $container->set('AuthMiddleware', function($c) {
 // Binding Controllers
 $container->set('Controller\AuthController', function($c) {
     return new Controller\AuthController(
-        $c->get('User'),
+        $c->get('UserRepository'),
+        $c->get('StoreRepository'),
         $c->get('AuthService'),
         $c->get('UserValidator'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
         $c->get('Request'),
         $c->get('CartService'),
-        $c->get('Store'),
         $c->get('FileService')
     );
 });
 
 $container->set('Controller\ProductDiscoveryController', function($c) {
     return new Controller\ProductDiscoveryController(
-        $c->get('Product'),
-        $c->get('Category'),
+        $c->get('ProductRepository'),
+        $c->get('CategoryRepository'),
         $c->get('AuthService'),
         $c->get('CSRFService'),
         $c->get('Request')
-    );
-});
-
-$container->set('Controller\StoreController', function($c) {
-    return new \Controller\StoreController(
-        $c->get('Store'),
-        $c->get('Product'),
-        $c->get('Category'),
-        $c->get('AuthService'),
-        $c->get('CSRFService')
     );
 });
 
@@ -194,7 +204,7 @@ $container->set('Controller\CheckoutController', function($c) {
 
 $container->set('Controller\OrderController', function($c) {
     return new \Controller\OrderController(
-        $c->get('Order'),
+        $c->get('OrderRepository'),
         $c->get('AuthService'),
         $c->get('OrderService'),
         $c->get('CSRFService'),
@@ -205,49 +215,54 @@ $container->set('Controller\OrderController', function($c) {
 
 $container->set('Controller\StoreController', function($c) {
     return new \Controller\StoreController(
-        $c->get('Store'),
-        $c->get('Product'),
-        $c->get('Category'),
+        $c->get('StoreRepository'),
+        $c->get('ProductRepository'),
+        $c->get('CategoryRepository'),
         $c->get('AuthService'),
         $c->get('CSRFService'),
         $c->get('StoreValidator'),
-        $c->get('Order'),
+        $c->get('OrderRepository'),
         $c->get('FileService'),
-        $c->get('LoggerService')
+        $c->get('LoggerService'),
+        $c->get('StoreService'),
+        $c->get('Request')
     );
 });
 
 $container->set('Controller\ProductController', function($c) {
     return new \Controller\ProductController(
-        $c->get('Product'),
-        $c->get('Category'),
-        $c->get('Store'),
+        $c->get('ProductRepository'),
+        $c->get('CategoryRepository'),
+        $c->get('StoreRepository'),
+        $c->get('OrderRepository'),
         $c->get('AuthService'),
-        $c->get('Order'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
         $c->get('FileService'),
         $c->get('ProductValidator'),
         $c->get('AdvancedSearchService'),
-        $c->get('CSVExportService')
+        $c->get('CSVExportService'),
+        $c->get('ProductService'),
+        $c->get('Request')
     );
 });
 
 $container->set('Controller\SellerOrderController', function($c) {
     return new \Controller\SellerOrderController(
-        $c->get('Order'),
-        $c->get('Store'),
+        $c->get('OrderRepository'),
+        $c->get('StoreRepository'),
         $c->get('AuthService'),
         $c->get('OrderService'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
-        $c->get('CSVExportService')
+        $c->get('CSVExportService'),
+        $c->get('Request')
     );
 });
 
 $container->set('Controller\BalanceController', function($c) {
     return new \Controller\BalanceController(
-        $c->get('User'),
+        $c->get('UserRepository'),
         $c->get('AuthService'),
         $c->get('LoggerService'),
         $c->get('CSRFService'),
