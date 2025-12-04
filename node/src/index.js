@@ -2,6 +2,11 @@ import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import cors from 'cors';
+import dotenv from 'dotenv';
+
+import adminRoute from './route/adminRoute.js';
+
+dotenv.config();
 
 const app = express();
 const httpServer = createServer(app);
@@ -30,6 +35,8 @@ app.get('/api/node', (req, res) => {
     timestamp: new Date()
   });
 });
+
+app.use('/admin', adminRoute);
 
 // Setup WebSocket sederhana
 io.on('connection', (socket) => {
