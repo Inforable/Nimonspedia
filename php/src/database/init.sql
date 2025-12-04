@@ -1,6 +1,11 @@
+BEGIN;
+
 -- ENUM
-CREATE TYPE user_role AS ENUM ('BUYER', 'SELLER');
+CREATE TYPE user_role AS ENUM ('BUYER', 'SELLER', 'ADMIN');
 CREATE TYPE order_status AS ENUM ('waiting_approval', 'approved', 'rejected', 'on_delivery', 'received');
+CREATE TYPE auction_status AS ENUM ('scheduled', 'active', 'ended', 'cancelled');
+CREATE TYPE message_type AS ENUM ('text', 'image', 'item_preview');
+CREATE TYPE feature_name_enum AS ENUM ('checkout_enabled', 'chat_enabled', 'auction_enabled');
 
 -- Trigger untuk updated_at
 CREATE OR REPLACE FUNCTION update_timestamp()
@@ -122,3 +127,93 @@ CREATE TABLE order_items (
     FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE RESTRICT
 );
+
+-- Auctions Table
+CREATE TABLE auctions (
+    auction_id SERIAL PRIMARY KEY,
+    product_id INT NOT NULL,
+    starting_price INT NOT NULL,
+    current_price INT NOT NULL,
+    min_increment INT NOT NULL,
+    quantity INT NOT NULL,
+    start_time TIMESTAMP NOT NULL,
+    end_time TIMESTAMP NOT NULL,
+    status auction_status DEFAULT 'scheduled',
+    winner_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE,
+    FOREIGN KEY (winner_id) REFERENCES users(user_id)
+);
+
+-- Auction_Bids Table
+CREATE TABLE auction_bids (
+    bid_id SERIAL PRIMARY KEY,
+    auction_id INT NOT NULL,
+    bidder_id INT NOT NULL,
+    bid_amount INT NOT NULL,
+    bid_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (auction_id) REFERENCES auctions(auction_id) ON DELETE CASCADE,
+    FOREIGN KEY (bidder_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Chat_Room Table
+CREATE TABLE chat_rooms (
+    room_id SERIAL PRIMARY KEY,
+    store_id INT NOT NULL,
+    buyer_id INT NOT NULL,
+    last_message_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (store_id) REFERENCES stores(store_id) ON DELETE CASCADE,
+    FOREIGN KEY (buyer_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    UNIQUE(store_id, buyer_id)
+);
+
+-- Chat_Messages Table
+CREATE TABLE chat_messages (
+    message_id SERIAL PRIMARY KEY,
+    room_id INT NOT NULL,
+    sender_id INT NOT NULL,
+    message_type message_type DEFAULT 'text',
+    content TEXT,
+    product_id INT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (room_id) REFERENCES chat_rooms(room_id) ON DELETE CASCADE,
+    FOREIGN KEY (sender_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE SET NULL
+);
+
+-- Push_Subscriptions Table
+CREATE TABLE push_subscriptions (
+    subscription_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    endpoint TEXT NOT NULL,
+    p256dh_key TEXT NOT NULL,
+    auth_key TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Push_Preferences Table
+CREATE TABLE push_preferences (
+    user_id INT PRIMARY KEY,
+    chat_enabled BOOLEAN DEFAULT TRUE,
+    auction_enabled BOOLEAN DEFAULT TRUE,
+    order_enabled BOOLEAN DEFAULT TRUE,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- User_Features_Access Table
+CREATE TABLE user_feature_access (
+    access_id SERIAL PRIMARY KEY,
+    user_id INT,
+    feature_name feature_name_enum NOT NULL,
+    is_enabled BOOLEAN DEFAULT TRUE,
+    reason TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+COMMIT;
