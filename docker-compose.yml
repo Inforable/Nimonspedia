@@ -1,15 +1,16 @@
 services:
+  # PHP Application Service
   php:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: ./php
     container_name: nimonspedia-app
     volumes:
       - ./php/src:/var/www/html
       - ./php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini
+      - php_sessions:/var/lib/php/sessions
     networks:
       - nimonspedia-net
 
+  # Database Service
   db:
     image: postgres:15-alpine
     container_name: nimonspedia-db
@@ -21,7 +22,22 @@ services:
       - db_data:/var/lib/postgresql/data
     networks:
       - nimonspedia-net
+  
+  # Node.js Service
+  node:
+    build: ./node
+    container_name: nimonspedia-node
+    volumes:
+      - ./node:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    networks:
+      - nimonspedia-net
 
+  # Nginx Service
   nginx:
     image: nginx:alpine
     container_name: nimonspedia-nginx
@@ -30,14 +46,17 @@ services:
     volumes:
       - ./php/src:/var/www/html
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./client/dist:/usr/share/nginx/html
     depends_on:
       - php
       - db
+      - node
     networks:
       - nimonspedia-net
 
 volumes:
   db_data:
+  php_sessions:
 
 networks:
   nimonspedia-net:

@@ -126,3 +126,9 @@
 [2025-11-24 15:20:24] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
 [2025-11-25 03:00:02] [INFO]: Checkout successful {"buyer_id":4,"total_price":180000}
 [2025-11-25 03:00:02] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-29 07:22:42] [INFO]: Checkout successful {"buyer_id":4,"total_price":40000}
+[2025-11-29 07:22:42] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-29 07:29:17] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-29 07:29:19] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-29 07:29:20] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-29 07:29:24] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
