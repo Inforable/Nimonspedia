@@ -42,6 +42,15 @@ $userBalance = (int)($currentUser['balance']);
         </ul>
 
         <div class="navbar-actions">
+            <!-- notification button -->
+            <button class="navbar-notification" id="notificationBtn" style="position: relative; background: none; border: none; cursor: pointer; padding: 8px; color: #374151; transition: color 0.2s;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notification-badge" id="notification-badge" style="display: none; position: absolute; top: 4px; right: 4px; background: #EF4444; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;">0</span>
+            </button>
+
             <div class="navbar-balance">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
                 <span>Rp <?= number_format($userBalance) ?></span>
@@ -67,6 +76,12 @@ $userBalance = (int)($currentUser['balance']);
                             <circle cx="12" cy="7" r="4"/>
                         </svg>
                         <span>Profil</span>
+                    </a>
+                    <a href="/chat" class="dropdown-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span>Chat</span>
                     </a>
                     <div class="dropdown-divider"></div>
                     <form action="/logout" method="POST" style="width: 100%;">

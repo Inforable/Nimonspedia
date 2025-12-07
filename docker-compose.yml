@@ -3,6 +3,8 @@ services:
   php:
     build: ./php
     container_name: nimonspedia-app
+    environment:
+      JWT_SECRET: your_jwt_secret_here_change_this_in_production
     volumes:
       - ./php/src:/var/www/html
       - ./php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini
@@ -27,6 +29,8 @@ services:
   node:
     build: ./node
     container_name: nimonspedia-node
+    environment:
+      JWT_SECRET: your_jwt_secret_here_change_this_in_production
     volumes:
       - ./node:/app
       - /app/node_modules
