@@ -132,3 +132,4 @@
 [2025-11-29 07:29:19] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
 [2025-11-29 07:29:20] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
 [2025-11-29 07:29:24] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-12-08 16:46:24] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}

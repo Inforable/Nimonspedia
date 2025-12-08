@@ -7,6 +7,7 @@ class RegisterUserDTO extends RequestDTO
     public function __construct(
         public readonly string $email,
         public readonly string $password,
+        public readonly string $password_confirm,
         public readonly string $name,
         public readonly string $role,
         public readonly ?string $address = null,
@@ -24,6 +25,10 @@ class RegisterUserDTO extends RequestDTO
 
         if (strlen($this->password) < 8) {
             $errors['password'] = 'Password minimal 8 karakter.';
+        }
+
+        if ($this->password !== $this->password_confirm) {
+            $errors['password_confirm'] = 'Konfirmasi password tidak cocok.';
         }
 
         if (empty(trim($this->name))) {

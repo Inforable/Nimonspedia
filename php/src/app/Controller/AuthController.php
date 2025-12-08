@@ -14,6 +14,7 @@ use Validator\UserValidator;
 use DTO\Request\LoginDTO;
 use DTO\Request\RegisterUserDTO;
 use Exception\ValidationException;
+use Exception\UnauthorizedException;
 use Core\Request;
 use Exception;
 
