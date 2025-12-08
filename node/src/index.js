@@ -5,6 +5,9 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 
 import adminRoute from './route/adminRoute.js';
+import auctionRoute from './route/auctionRoute.js';
+import auctionWorkerService from './service/auctionWorkerService.js';
+import auctionSocketHandler from './socket/AuctionSocketHandler.js';
 
 dotenv.config();
 
@@ -37,17 +40,16 @@ app.get('/api/node', (req, res) => {
 });
 
 app.use('/admin', adminRoute);
+app.use('/auctions', auctionRoute);
 
-// Setup WebSocket sederhana
-io.on('connection', (socket) => {
-  console.log('Seorang user terhubung ke WebSocket:', socket.id);
-  
-  socket.on('disconnect', () => {
-    console.log('User disconnect:', socket.id);
-  });
-});
+// Initialize Socket.IO with auction handler
+auctionSocketHandler(io);
+
+// Start auction worker service
+auctionWorkerService.start();
 
 const PORT = 3000;
 httpServer.listen(PORT, () => {
   console.log(`Node.js Service berjalan di port ${PORT}`);
+  console.log(`Socket.IO ready for connections`);
 });

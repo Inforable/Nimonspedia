@@ -372,4 +372,30 @@ class AuthController extends Controller
         ]);
         exit;
     }
+
+    // Validate Session for Node.js Socket.IO
+    public function validateSession() {
+        header('Content-Type: application/json');
+        
+        if (!$this->authService->isLoggedIn()) {
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Not authenticated'
+            ]);
+            exit;
+        }
+
+        echo json_encode([
+            'success' => true,
+            'user' => [
+                'user_id' => $_SESSION['user_id'] ?? null,
+                'user_email' => $_SESSION['user_email'] ?? null,
+                'user_name' => $_SESSION['user_name'] ?? null,
+                'user_role' => $_SESSION['user_role'] ?? null,
+                'user_balance' => $_SESSION['user_balance'] ?? 0
+            ]
+        ]);
+        exit;
+    }
 }
