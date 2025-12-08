@@ -46,6 +46,7 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
         textareaRef.current.style.height = 'auto';
       }
     } catch (error) {
+      console.error('Error sending message:', error);
     }
   };
 
@@ -89,36 +90,39 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
   };
 
   return (
-    <div className="p-4">
+    <div className="bg-white border-t border-gray-200 px-4 py-3">
       {imagePreview && (
         <div className="mb-3 relative inline-block">
           <img
             src={imagePreview}
             alt="Preview"
-            className="max-h-32 rounded-lg border border-gray-300"
+            className="max-h-32 rounded-lg border-2 border-[#03AC0E]"
           />
           <button
             onClick={clearImageSelection}
-            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1"
+            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110"
+            type="button"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
       )}
 
-      <div className="flex items-end space-x-2">
+      <div className="flex items-center gap-2">
+        {/* Attachment Button */}
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
-          className="flex-shrink-0 p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg disabled:opacity-50"
+          className="flex-shrink-0 w-10 h-10 flex items-center justify-center text-gray-500 hover:text-[#03AC0E] hover:bg-gray-50 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          title="Lampirkan gambar"
+          type="button"
         >
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={2}
               d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
             />
           </svg>
@@ -132,6 +136,7 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
           className="hidden"
         />
 
+        {/* Message Input */}
         <div className="flex-1 relative">
           <textarea
             ref={textareaRef}
@@ -141,35 +146,38 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
             placeholder={placeholder || 'Ketik pesan...'}
             disabled={disabled}
             rows={1}
-            className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none max-h-32 disabled:bg-gray-100"
-            style={{ minHeight: '40px' }}
+            className="w-full px-4 py-2.5 pr-11 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent resize-none max-h-32 disabled:bg-gray-100 disabled:cursor-not-allowed text-sm placeholder:text-gray-400 transition-all duration-200"
+            style={{ minHeight: '42px', maxHeight: '120px' }}
           />
 
+          {/* Emoji Button */}
           <button
-            className="absolute right-2 bottom-2 p-1 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 transition-colors duration-200"
             title="Emoji"
+            type="button"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth={2}
                 d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
           </button>
         </div>
 
+        {/* Send Button */}
         <button
           onClick={handleSend}
           disabled={disabled || (!message.trim() && !selectedImage)}
-          className="flex-shrink-0 p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-[#03AC0E] text-white rounded-full hover:bg-[#02850B] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md disabled:shadow-none"
+          title="Kirim pesan"
+          type="button"
         >
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={2}
               d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
             />
           </svg>

@@ -1,11 +1,24 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { id } from 'date-fns/locale';
 import NewChatModal from './NewChatModal';
 
-const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => {
+const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isConnected }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewChatModal, setShowNewChatModal] = useState(false);
+  const [userRole, setUserRole] = useState(null);
+
+  useEffect(() => {
+    const userStr = localStorage.getItem('user_data');
+    if (userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        setUserRole(user.role);
+      } catch (e) {
+        console.error('Error parsing user data:', e);
+      }
+    }
+  }, []);
 
   const filteredRooms = rooms.filter(room => {
     const partnerName = room.chat_partner_name || '';
@@ -25,14 +38,28 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
     }
   };
 
-  const truncateMessage = (content, messageType, maxLength = 50) => {
+  const truncateMessage = (content, messageType, maxLength = 40) => {
     if (messageType === 'image') {
-      return 'Gambar';
+      return (
+        <span className="flex items-center">
+          <svg className="w-3.5 h-3.5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Gambar
+        </span>
+      );
     } else if (messageType === 'item_preview') {
-      return 'Produk';
+      return (
+        <span className="flex items-center">
+          <svg className="w-3.5 h-3.5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          Produk
+        </span>
+      );
     }
 
-    if (!content) return 'Belum ada pesan';
+    if (!content) return 'Mulai percakapan...';
 
     return content.length > maxLength
       ? content.substring(0, maxLength) + '...'
@@ -40,16 +67,26 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-white">
       <div className="p-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between mb-3">
-          <h1 className="text-xl font-bold text-gray-800">Chat</h1>
-          <button
-            onClick={() => setShowNewChatModal(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
-          >
-            + Chat Baru
-          </button>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h1 className="text-xl font-bold text-gray-900">Chat</h1>
+            {isConnected && (
+              <p className="text-xs text-[#03AC0E] font-medium flex items-center mt-0.5">
+                <span className="w-1.5 h-1.5 bg-[#03AC0E] rounded-full mr-1.5"></span>
+                Terhubung
+              </p>
+            )}
+          </div>
+          {userRole === 'BUYER' && (
+            <button
+              onClick={() => setShowNewChatModal(true)}
+              className="bg-[#03AC0E] hover:bg-[#02850B] text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95"
+            >
+              + Chat Baru
+            </button>
+          )}
         </div>
 
         <div className="relative">
@@ -58,10 +95,10 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
             placeholder="Cari percakapan..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 bg-white text-gray-900 placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent text-sm transition-all duration-200"
           />
           <svg
-            className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+            className="absolute left-3 top-3 h-5 w-5 text-gray-400"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -76,107 +113,119 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto bg-[#1a1a1a]">
         {loading && rooms.length === 0 ? (
-          <div className="p-4 space-y-3">
+          <div className="p-3 space-y-2">
             {[1, 2, 3, 4, 5].map(i => (
-              <div key={i} className="flex items-center space-x-3 animate-pulse">
-                <div className="w-12 h-12 bg-gray-300 rounded-full"></div>
-                <div className="flex-1">
-                  <div className="h-4 bg-gray-300 rounded w-3/4 mb-2"></div>
-                  <div className="h-3 bg-gray-300 rounded w-1/2"></div>
+              <div key={i} className="flex items-center space-x-3 p-3 animate-pulse">
+                <div className="w-12 h-12 bg-gradient-to-br from-gray-700 to-gray-600 rounded-full"></div>
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 bg-gradient-to-r from-gray-700 to-gray-600 rounded w-3/4"></div>
+                  <div className="h-3 bg-gradient-to-r from-gray-700 to-gray-600 rounded w-1/2"></div>
                 </div>
               </div>
             ))}
           </div>
         ) : error ? (
           <div className="p-4 text-center">
-            <p className="text-red-500">{error}</p>
+            <div className="w-16 h-16 mx-auto mb-3 bg-red-900/20 rounded-full flex items-center justify-center">
+              <svg className="w-8 h-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <p className="text-red-400 text-sm font-medium">{error}</p>
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="p-8 text-center">
-            <svg
-              className="mx-auto h-16 w-16 text-gray-400 mb-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-              />
-            </svg>
-            <p className="text-gray-600 mb-4">
+            <div className="w-20 h-20 mx-auto mb-4 bg-[#2a2a2a] rounded-full flex items-center justify-center">
+              <svg
+                className="h-10 w-10 text-gray-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                />
+              </svg>
+            </div>
+            <p className="text-gray-300 font-medium mb-1">
               {searchQuery ? 'Tidak ada percakapan yang cocok' : 'Belum ada percakapan'}
             </p>
-            {!searchQuery && (
+            <p className="text-gray-500 text-sm mb-4">
+              {searchQuery ? 'Coba kata kunci lain' : 'Mulai chat dengan seller atau buyer'}
+            </p>
+            {!searchQuery && userRole === 'BUYER' && (
               <button
                 onClick={() => setShowNewChatModal(true)}
-                className="text-blue-500 hover:text-blue-600 font-medium"
+                className="text-[#03AC0E] hover:text-[#02850B] font-semibold text-sm transition-colors duration-200"
               >
-                Mulai Chat
+                Mulai Chat Sekarang
               </button>
             )}
           </div>
         ) : (
-          <div className="divide-y divide-gray-200">
+          <div>
             {filteredRooms.map(room => {
               const isSelected = selectedRoom?.room_id === room.room_id;
               return (
                 <button
                   key={room.room_id}
                   onClick={() => onSelectRoom(room)}
-                  className={`w-full p-4 transition-colors text-left ${
+                  className={`w-full p-3 transition-all duration-200 text-left border-b transform focus:outline-none ${
                     isSelected
-                      ? 'bg-gray-900 hover:bg-gray-800'
-                      : 'bg-white hover:bg-gray-50'
+                      ? 'bg-[#2a2a2a] border-[#3a3a3a] hover:bg-[#2f2f2f]'
+                      : 'bg-[#1a1a1a] border-[#2a2a2a] hover:bg-[#222222]'
                   }`}
                 >
-                  <div className="flex items-start space-x-3">
-                    <div className="flex-shrink-0">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex-shrink-0 relative">
                       {room.chat_partner_logo ? (
                         <img
                           src={room.chat_partner_logo}
                           alt={room.chat_partner_name}
-                          className="w-12 h-12 rounded-full object-cover"
+                          className={`w-12 h-12 rounded-full object-cover transition-all duration-200 ${
+                            isSelected ? 'ring-2 ring-[#03AC0E]' : ''
+                          }`}
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                        <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-[#03AC0E] to-[#02850B] flex items-center justify-center text-white font-bold shadow-sm transition-all duration-200 ${
+                          isSelected ? 'ring-2 ring-[#03AC0E]' : ''
+                        }`}>
                           {room.chat_partner_name?.charAt(0).toUpperCase() || '?'}
+                        </div>
+                      )}
+                      {room.unread_count > 0 && (
+                        <div className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-[#FF6B6B] text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md px-1.5 animate-pulse">
+                          {room.unread_count > 9 ? '9+' : room.unread_count}
                         </div>
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline justify-between mb-1">
-                        <h3 className={`text-sm font-semibold truncate ${
-                          isSelected ? 'text-white' : 'text-gray-900'
+                      <div className="flex items-center justify-between mb-0.5">
+                        <h3 className={`text-sm font-bold truncate transition-colors duration-200 ${
+                          isSelected ? 'text-white' : room.unread_count > 0 ? 'text-white' : 'text-gray-200'
                         }`}>
                           {room.chat_partner_name || 'Unknown'}
                         </h3>
-                        <span className={`text-xs ml-2 flex-shrink-0 ${
-                          isSelected ? 'text-gray-400' : 'text-gray-500'
+                        <span className={`text-xs ml-2 flex-shrink-0 transition-colors duration-200 ${
+                          isSelected ? 'text-gray-300' : room.unread_count > 0 ? 'text-[#03AC0E] font-medium' : 'text-gray-400'
                         }`}>
                           {formatTimestamp(room.last_message_at)}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <p className={`text-sm truncate flex-1 ${
-                          isSelected ? 'text-gray-300' : 'text-gray-600'
-                        }`}>
-                          {truncateMessage(
-                            room.last_message_content,
-                            room.last_message_type
-                          )}
-                        </p>
-                        {room.unread_count > 0 && (
-                          <span className="ml-2 bg-blue-500 text-white text-xs font-bold rounded-full px-2 py-0.5 min-w-[20px] text-center flex-shrink-0">
-                            {room.unread_count > 99 ? '99+' : room.unread_count}
-                          </span>
+                      <p className={`text-xs truncate transition-colors duration-200 flex items-center ${
+                        isSelected ? 'text-gray-300' : room.unread_count > 0 ? 'text-gray-300 font-medium' : 'text-gray-500'
+                      }`}>
+                        {truncateMessage(
+                          room.last_message_content,
+                          room.last_message_type
                         )}
-                      </div>
+                      </p>
                     </div>
                   </div>
                 </button>
@@ -186,10 +235,12 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
         )}
       </div>
 
-      <NewChatModal
-        isOpen={showNewChatModal}
-        onClose={() => setShowNewChatModal(false)}
-      />
+      {userRole === 'BUYER' && (
+        <NewChatModal
+          isOpen={showNewChatModal}
+          onClose={() => setShowNewChatModal(false)}
+        />
+      )}
     </div>
   );
 };

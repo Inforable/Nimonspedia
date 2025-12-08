@@ -22,27 +22,29 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
   };
 
   return (
-    <div className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
+    <div className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'} mb-2 px-4`}>
       <div className={`max-w-xs lg:max-w-md xl:max-w-lg ${isOwnMessage ? 'order-2' : 'order-1'}`}>
         {showTimestamp && (
-          <div className="text-center text-xs text-gray-500 mb-2">
-            {formatFullTimestamp(created_at)}
+          <div className="text-center text-xs text-gray-500 my-4 py-2">
+            <span className="bg-gray-100 px-3 py-1 rounded-full">
+              {formatFullTimestamp(created_at)}
+            </span>
           </div>
         )}
 
         <div
-          className={`rounded-lg px-4 py-2 ${
+          className={`rounded-2xl px-3 py-2 shadow-sm ${
             isOwnMessage
-              ? 'bg-blue-500 text-white rounded-br-none'
-              : 'bg-gray-200 text-gray-900 rounded-bl-none'
+              ? 'bg-[#D5F7E1] text-gray-900 rounded-tr-sm'
+              : 'bg-white text-gray-900 rounded-tl-sm border border-gray-100'
           }`}
         >
           {!isOwnMessage && (
-            <p className="text-xs font-semibold text-gray-700 mb-1">{sender_name}</p>
+            <p className="text-xs font-semibold text-[#03AC0E] mb-1">{sender_name}</p>
           )}
 
           {message_type === 'text' && (
-            <p className="text-sm whitespace-pre-wrap break-words">{content}</p>
+            <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{content}</p>
           )}
 
           {message_type === 'image' && (() => {
@@ -62,11 +64,11 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
                 <img
                   src={imageUrl}
                   alt="Chat image"
-                  className="rounded-lg max-w-full h-auto cursor-pointer hover:opacity-90 mb-2"
+                  className="rounded-xl max-w-full h-auto cursor-pointer hover:opacity-90 mb-2"
                   onClick={() => window.open(imageUrl, '_blank')}
                 />
                 {imageCaption && (
-                  <p className="text-sm mt-2 whitespace-pre-wrap break-words">
+                  <p className="text-sm mt-2 whitespace-pre-wrap break-words leading-relaxed">
                     {imageCaption}
                   </p>
                 )}
@@ -75,21 +77,21 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
           })()}
 
           {message_type === 'item_preview' && (
-            <div className={`border ${isOwnMessage ? 'border-blue-400' : 'border-gray-300'} rounded-lg p-3 bg-opacity-20`}>
+            <div className={`border ${isOwnMessage ? 'border-[#03AC0E]' : 'border-gray-200'} rounded-xl p-3 bg-white`}>
               <div className="flex items-center space-x-3">
                 {product_image && (
                   <img
                     src={product_image}
                     alt={product_name}
-                    className="w-16 h-16 object-cover rounded"
+                    className="w-16 h-16 object-cover rounded-lg"
                   />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className={`font-semibold text-sm truncate ${isOwnMessage ? 'text-white' : 'text-gray-900'}`}>
+                  <p className="font-semibold text-sm truncate text-gray-900">
                     {product_name || 'Produk'}
                   </p>
                   {product_price && (
-                    <p className={`text-sm ${isOwnMessage ? 'text-blue-100' : 'text-gray-600'}`}>
+                    <p className="text-sm text-[#03AC0E] font-semibold">
                       Rp {product_price.toLocaleString('id-ID')}
                     </p>
                   )}
@@ -98,10 +100,10 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
             </div>
           )}
 
-          <div className={`flex items-center justify-end space-x-1 mt-1 ${isOwnMessage ? 'text-blue-100' : 'text-gray-500'} text-xs`}>
+          <div className={`flex items-center justify-end space-x-1 mt-1 ${isOwnMessage ? 'text-gray-600' : 'text-gray-500'} text-xs`}>
             <span>{formatTime(created_at)}</span>
             {isOwnMessage && (
-              <span>
+              <span className={is_read ? 'text-[#03AC0E]' : 'text-gray-500'}>
                 {is_read ? (
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M0 11l2-2 5 5L18 3l2 2L7 18z" />
