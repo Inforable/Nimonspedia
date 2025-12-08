@@ -1,9 +1,11 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import AuctionList from './pages/auctionList.jsx';
+import AuctionDetail from './pages/auctionDetail.jsx';
+
 
 // Placeholder
 const LoginAdmin = () => <h1 className="text-2xl p-10">Halaman Login Admin</h1>;
 const DashboardAdmin = () => <h1 className="text-2xl p-10">Dashboard Admin (Flags & Users)</h1>;
-const AuctionPage = () => <h1 className="text-2xl p-10">Halaman Lelang</h1>;
 const ChatPage = () => <h1 className="text-2xl p-10">Halaman Chat</h1>;
 
 function App() {
@@ -15,7 +17,8 @@ function App() {
         <Route path="/admin" element={<DashboardAdmin />} />
 
         {/* Route Fitur Lain */}
-        <Route path="/auction" element={<AuctionPage />} />
+        <Route path="/auction" element={<AuctionList />} />
+        <Route path="/auction/:id" element={<AuctionDetail />} />
         <Route path="/chat" element={<ChatPage />} />
         
         {/* Default / 404 */}
