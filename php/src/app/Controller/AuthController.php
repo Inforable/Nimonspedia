@@ -379,4 +379,44 @@ class AuthController extends Controller
         ]);
         exit;
     }
+
+    // Get Current User Data (for React/SPA)
+    public function getCurrentUser() {
+        header('Content-Type: application/json');
+
+        if (!$this->authService->isLoggedIn()) {
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Not authenticated'
+            ]);
+            exit;
+        }
+
+        $userId = $this->authService->getCurrentUserId();
+        $user = $this->userRepo->find($userId);
+
+        if (!$user) {
+            http_response_code(404);
+            echo json_encode([
+                'success' => false,
+                'message' => 'User not found'
+            ]);
+            exit;
+        }
+
+        // Return user data (exclude sensitive fields)
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'user_id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'name' => $user->getName(),
+                'role' => $user->getRole(),
+                'address' => $user->getAddress() ?? '',
+                'balance' => $user->getBalance() ?? 0
+            ]
+        ]);
+        exit;
+    }
 }

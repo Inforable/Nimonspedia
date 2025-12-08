@@ -54,6 +54,10 @@ $router->post('/api/user/topup', 'Controller\BalanceController@topUp')
 $router->get('/api/user/balance', 'Controller\BalanceController@getCurrentBalance')
        ->middleware(['auth']);
 
+// API for Get Current User Data
+$router->get('/api/php/user/me', 'AuthController@getCurrentUser')
+       ->middleware(['auth']);
+
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { nodeApi } from '../api/axios';
+import { nodeApi, apiPhp } from '../api/axios';
 import { useSocketEvent } from './useSocket';
 
 export const useChat = () => {
@@ -10,15 +10,24 @@ export const useChat = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
-  // Track current user ID to detect user changes
-  const [currentUserId, setCurrentUserId] = useState(() => {
-    try {
-      const userData = localStorage.getItem('user_data');
-      return userData ? JSON.parse(userData).user_id : null;
-    } catch {
-      return null;
-    }
-  });
+  // Track current user ID - fetch from API instead of localStorage
+  const [currentUserId, setCurrentUserId] = useState(null);
+
+  // Fetch user data from API on mount
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await apiPhp.get('/user/me');
+        if (response.data.success && response.data.data) {
+          setCurrentUserId(response.data.data.user_id);
+        }
+      } catch (error) {
+        console.error('[useChat] Failed to fetch user data:', error);
+      }
+    };
+
+    fetchUserData();
+  }, []);
 
   const fetchRooms = useCallback(async (searchQuery = '', pageNum = 1) => {
     setLoading(true);

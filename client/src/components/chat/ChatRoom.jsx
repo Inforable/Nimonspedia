@@ -4,6 +4,7 @@ import MessageInput from './MessageInput';
 import TypingIndicator from './TypingIndicator';
 import { useChatMessages } from '../../hooks/useChatMessages';
 import { useTypingIndicator } from '../../hooks/useTypingIndicator';
+import { apiPhp } from '../../api/axios';
 
 const ChatRoom = ({ room, onBack, showBackButton = false }) => {
   const {
@@ -21,37 +22,30 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
 
   const { typingUsers, handleTyping, handleStopTyping } = useTypingIndicator(room.room_id);
 
-  // Track current user ID - must update when localStorage changes
-  const [currentUserId, setCurrentUserId] = useState(() => {
-    try {
-      const userData = localStorage.getItem('user_data');
-      if (userData) {
-        const user = JSON.parse(userData);
-        return user.user_id;
-      }
-    } catch (error) {
-      console.error('[ChatRoom] Failed to parse user_data:', error);
-    }
-    return null;
-  });
+  // Track current user ID - fetch from API instead of localStorage
+  const [currentUserId, setCurrentUserId] = useState(null);
 
   // Dropdown menu state
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
-  // Listen for user data changes to update currentUserId
+  // Fetch user data from API on mount
   useEffect(() => {
-    const handleUserDataChanged = (e) => {
-      const newUserId = e.detail?.user?.user_id || null;
-      console.log('[ChatRoom] User data changed, updating currentUserId to:', newUserId);
-      setCurrentUserId(newUserId);
+    const fetchUserData = async () => {
+      try {
+        console.log('[ChatRoom] Fetching user data from API...');
+        const response = await apiPhp.get('/user/me');
+        if (response.data.success && response.data.data) {
+          const userId = response.data.data.user_id;
+          console.log('[ChatRoom] Setting currentUserId to:', userId);
+          setCurrentUserId(userId);
+        }
+      } catch (error) {
+        console.error('[ChatRoom] Failed to fetch user data:', error);
+      }
     };
 
-    window.addEventListener('userDataChanged', handleUserDataChanged);
-
-    return () => {
-      window.removeEventListener('userDataChanged', handleUserDataChanged);
-    };
+    fetchUserData();
   }, []);
 
   // Close dropdown when clicking outside

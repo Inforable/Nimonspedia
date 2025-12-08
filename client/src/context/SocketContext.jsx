@@ -109,16 +109,23 @@ export const SocketProvider = ({ children }) => {
   }, [socket]);
 
   useEffect(() => {
-    // DO NOT auto-connect on mount - wait for token to be refreshed by ChatPage
-    // This prevents connecting with stale token from localStorage
-    console.log('[SocketContext] Initialized, waiting for fresh token...');
+    // For BUYER/SELLER: Auto-connect immediately (using PHP session cookies)
+    // For ADMIN: Wait for token to be set (manual connect from AdminPage)
+    const adminToken = localStorage.getItem('admin_token');
+
+    if (!adminToken) {
+      console.log('[SocketContext] No admin token, auto-connecting with PHP session...');
+      connect();
+    } else {
+      console.log('[SocketContext] Admin token found, waiting for explicit connect...');
+    }
 
     return () => {
       if (socket) {
         socket.disconnect();
       }
     };
-  }, []);
+  }, [connect]);
 
   useEffect(() => {
     // Handle storage event from other tabs (hanya untuk admin_token)

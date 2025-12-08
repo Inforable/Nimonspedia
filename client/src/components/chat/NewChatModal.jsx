@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { nodeApi } from '../../api/axios';
+import { nodeApi, apiPhp } from '../../api/axios';
 
 const NewChatModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -50,12 +50,9 @@ const NewChatModal = ({ isOpen, onClose }) => {
     setError(null);
 
     try {
-      const userStr = localStorage.getItem('user_data');
-      if (!userStr) {
-        throw new Error('User not authenticated');
-      }
-
-      const user = JSON.parse(userStr);
+      // Fetch user data from PHP API instead of localStorage
+      const userResponse = await apiPhp.get('/user/me');
+      const user = userResponse.data.data;
       const buyerId = user.user_id || user.id;
 
       const response = await nodeApi.post('/chat/rooms', {
@@ -217,14 +214,14 @@ const NewChatModal = ({ isOpen, onClose }) => {
                       {store.logo ? (
                         <img
                           src={store.logo}
-                          alt={store.name}
+                          alt={store.store_name}
                           className={`w-12 h-12 rounded-lg object-cover ${isSelected ? 'ring-2 ring-green-400' : ''}`}
                         />
                       ) : (
                         <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-semibold text-lg ${
                           isSelected ? 'bg-green-600' : 'bg-green-500'
                         }`}>
-                          {store.name?.charAt(0).toUpperCase() || 'T'}
+                          {store.store_name?.charAt(0).toUpperCase() || 'T'}
                         </div>
                       )}
 
@@ -232,13 +229,13 @@ const NewChatModal = ({ isOpen, onClose }) => {
                         <h3 className={`font-semibold truncate ${
                           isSelected ? 'text-green-900' : 'text-gray-900'
                         }`}>
-                          {store.name || 'Toko Tanpa Nama'}
+                          {store.store_name || 'Toko Tanpa Nama'}
                         </h3>
-                        {store.address && (
+                        {store.description && (
                           <p className={`text-sm truncate ${
                             isSelected ? 'text-green-700' : 'text-gray-600'
                           }`}>
-                            {store.address}
+                            {store.description}
                           </p>
                         )}
                       </div>

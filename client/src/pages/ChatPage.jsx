@@ -6,6 +6,7 @@ import DisabledFeaturePage from '../components/DisabledFeaturePage';
 import { useChat } from '../hooks/useChat';
 import { useSocket } from '../hooks/useSocket';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import { nodeApi } from '../api/axios';
 
 const ChatPage = () => {
   const { roomId } = useParams();
@@ -33,16 +34,36 @@ const ChatPage = () => {
   }, [roomId]);
 
   useEffect(() => {
-    if (roomId) {
-      const room = rooms.find(r => r.room_id === parseInt(roomId));
-      setSelectedRoom(room || null);
+    const fetchRoomData = async () => {
+      if (roomId) {
+        // First, try to find room in existing rooms list
+        const room = rooms.find(r => r.room_id === parseInt(roomId));
 
-      if (isMobile) {
-        setIsSidebarOpen(false);
+        if (room) {
+          setSelectedRoom(room);
+        } else {
+          // If not found, fetch from API (for newly created rooms)
+          try {
+            console.log('[ChatPage] Room not found in list, fetching from API:', roomId);
+            const response = await nodeApi.get(`/chat/rooms/${roomId}`);
+            if (response.data.success) {
+              setSelectedRoom(response.data.data);
+            }
+          } catch (error) {
+            console.error('[ChatPage] Failed to fetch room data:', error);
+            setSelectedRoom(null);
+          }
+        }
+
+        if (isMobile) {
+          setIsSidebarOpen(false);
+        }
+      } else {
+        setSelectedRoom(null);
       }
-    } else {
-      setSelectedRoom(null);
-    }
+    };
+
+    fetchRoomData();
   }, [roomId, rooms, isMobile]);
 
   const handleRoomSelect = (room) => {
