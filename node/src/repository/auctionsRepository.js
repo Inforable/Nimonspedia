@@ -17,7 +17,7 @@ class AuctionsRepository {
                 s.store_name,
                 s.store_id,
                 s.user_id as seller_id,
-                COUNT(ab.bid_id) as total_bids
+                COUNT(DISTINCT ab.user_id) as total_bids
             FROM auctions a
             LEFT JOIN products p ON a.product_id = p.product_id
             LEFT JOIN stores s ON p.store_id = s.store_id
@@ -77,7 +77,7 @@ class AuctionsRepository {
                 p.product_name,
                 p.main_image_path as product_image,
                 s.store_name,
-                COUNT(ab.bid_id) as total_bids
+                COUNT(DISTINCT ab.user_id) as total_bids
             FROM auctions a
             LEFT JOIN products p ON a.product_id = p.product_id
             LEFT JOIN stores s ON p.store_id = s.store_id
