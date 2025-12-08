@@ -20,10 +20,22 @@ export const SocketProvider = ({ children }) => {
 
   const connect = useCallback(() => {
     if (socket?.connected) {
+      console.log('[SocketContext] Already connected, skipping...');
       return;
     }
 
     const token = localStorage.getItem('jwt_token') || localStorage.getItem('admin_token');
+
+    if (!token) {
+      console.warn('[SocketContext] ⚠️ No token available, cannot connect to WebSocket');
+      return;
+    }
+
+    console.log('[SocketContext] 🔌 Connecting to WebSocket...', {
+      url: SOCKET_URL,
+      hasToken: !!token,
+      tokenPreview: token ? `${token.substring(0, 20)}...` : 'none'
+    });
 
     const newSocket = io(SOCKET_URL, {
       transports: ['websocket', 'polling'],
@@ -38,11 +50,13 @@ export const SocketProvider = ({ children }) => {
     });
 
     newSocket.on('connect', () => {
+      console.log('[SocketContext] ✅ Connected to WebSocket server');
       setIsConnected(true);
       setReconnectAttempts(0);
     });
 
     newSocket.on('disconnect', (reason) => {
+      console.log('[SocketContext] ❌ Disconnected from WebSocket:', reason);
       setIsConnected(false);
 
       if (reason === 'io server disconnect') {
@@ -53,24 +67,29 @@ export const SocketProvider = ({ children }) => {
     });
 
     newSocket.on('connect_error', (error) => {
+      console.error('[SocketContext] ❌ Connection error:', error.message);
       setIsConnected(false);
       setReconnectAttempts(prev => prev + 1);
     });
 
     newSocket.on('reconnect', (attemptNumber) => {
+      console.log('[SocketContext] 🔄 Reconnected on attempt:', attemptNumber);
       setIsConnected(true);
       setReconnectAttempts(0);
     });
 
     newSocket.on('reconnect_attempt', (attemptNumber) => {
+      console.log('[SocketContext] 🔄 Reconnect attempt:', attemptNumber);
       setReconnectAttempts(attemptNumber);
     });
 
     newSocket.on('reconnect_failed', () => {
+      console.error('[SocketContext] ❌ Reconnection failed');
       setIsConnected(false);
     });
 
     newSocket.on('error', (error) => {
+      console.error('[SocketContext] ❌ Socket error:', error);
     });
 
     setSocket(newSocket);
@@ -87,12 +106,9 @@ export const SocketProvider = ({ children }) => {
   }, [socket]);
 
   useEffect(() => {
-    const token = localStorage.getItem('jwt_token') || localStorage.getItem('admin_token');
-    const user = localStorage.getItem('user_data');
-
-    if (token || user) {
-      connect();
-    }
+    // DO NOT auto-connect on mount - wait for token to be refreshed by ChatPage
+    // This prevents connecting with stale token from localStorage
+    console.log('[SocketContext] Initialized, waiting for fresh token...');
 
     return () => {
       if (socket) {
@@ -102,18 +118,38 @@ export const SocketProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    // Handle storage event from other tabs
     const handleStorageChange = (e) => {
       if ((e.key === 'jwt_token' || e.key === 'user_data') && e.newValue) {
-        connect();
+        console.log('[SocketContext] Storage change detected, reconnecting...');
+        disconnect();
+        setTimeout(() => connect(), 500);
       } else if ((e.key === 'jwt_token' || e.key === 'user_data') && !e.newValue) {
+        console.log('[SocketContext] Token removed, disconnecting...');
+        disconnect();
+      }
+    };
+
+    // Handle custom event from same tab (login/logout/token refresh)
+    const handleUserDataChanged = (e) => {
+      const user = e.detail?.user;
+
+      if (user && user.user_id) {
+        console.log('[SocketContext] User data changed, reconnecting with new token...');
+        disconnect();
+        setTimeout(() => connect(), 500);
+      } else {
+        console.log('[SocketContext] User logged out, disconnecting...');
         disconnect();
       }
     };
 
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('userDataChanged', handleUserDataChanged);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('userDataChanged', handleUserDataChanged);
     };
   }, [connect, disconnect]);
 

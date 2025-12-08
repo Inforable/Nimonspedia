@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import MessageList from './MessageList';
 import MessageInput from './MessageInput';
 import TypingIndicator from './TypingIndicator';
@@ -21,8 +21,8 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
 
   const { typingUsers, handleTyping, handleStopTyping } = useTypingIndicator(room.room_id);
 
-  // Get current user ID from localStorage
-  const currentUserId = useMemo(() => {
+  // Track current user ID - must update when localStorage changes
+  const [currentUserId, setCurrentUserId] = useState(() => {
     try {
       const userData = localStorage.getItem('user_data');
       if (userData) {
@@ -30,11 +30,25 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
         return user.user_id;
       }
     } catch (error) {
-      console.error('Failed to parse user_data:', error);
+      console.error('[ChatRoom] Failed to parse user_data:', error);
     }
-    // Fallback to buyer_id if user_data is not available
-    return room.buyer_id;
-  }, [room.buyer_id]);
+    return null;
+  });
+
+  // Listen for user data changes to update currentUserId
+  useEffect(() => {
+    const handleUserDataChanged = (e) => {
+      const newUserId = e.detail?.user?.user_id || null;
+      console.log('[ChatRoom] User data changed, updating currentUserId to:', newUserId);
+      setCurrentUserId(newUserId);
+    };
+
+    window.addEventListener('userDataChanged', handleUserDataChanged);
+
+    return () => {
+      window.removeEventListener('userDataChanged', handleUserDataChanged);
+    };
+  }, []);
 
   if (!room) {
     return null;
