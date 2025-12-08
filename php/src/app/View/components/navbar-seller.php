@@ -169,9 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const logoutForm = document.getElementById('logoutForm');
     if (logoutForm) {
         logoutForm.addEventListener('submit', function(e) {
-            // Clear authentication data from localStorage
-            localStorage.removeItem('jwt_token');
-            localStorage.removeItem('user_data');
+            // Clear admin token jika ada (buyer/seller tidak menggunakan JWT)
             localStorage.removeItem('admin_token');
 
             console.log('[Navbar] Cleared localStorage on logout');

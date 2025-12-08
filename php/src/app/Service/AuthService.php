@@ -182,26 +182,4 @@ class AuthService
         $currentUserId = $this->getCurrentUserId();
         return ($currentUserId == $resourceUserId) || $this->isSeller();
     }
-
-    // Generate JWT token for current session user
-    public function generateJWTToken() {
-        if (!$this->isLoggedIn()) {
-            return null;
-        }
-
-        $jwtSecret = getenv('JWT_SECRET') ?: 'your_jwt_secret_here_change_this_in_production';
-
-        $payload = [
-            'user_id' => $_SESSION['user_id'],
-            'email' => $_SESSION['user_email'],
-            'name' => $_SESSION['user_name'],
-            'role' => $_SESSION['user_role'],
-            'balance' => $_SESSION['user_balance'] ?? 0,
-            'address' => $_SESSION['user_address'] ?? '',
-            'iat' => time(),
-            'exp' => time() + (86400 * 7) // 7 days
-        ];
-
-        return \Helper\JWTHelper::generateToken($payload, $jwtSecret);
-    }
 }

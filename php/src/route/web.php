@@ -20,10 +20,6 @@ $router->post('/register', 'AuthController@register')
 $router->post('/logout', 'AuthController@logout')
        ->middleware(['auth', 'csrf']);
 
-// Get JWT Token for authenticated user
-$router->get('/api/auth/jwt-token', 'AuthController@getJWTToken')
-       ->middleware('auth');
-
 // Profile Page
 $router->get('/profile', 'AuthController@profile')
        ->middleware('auth');

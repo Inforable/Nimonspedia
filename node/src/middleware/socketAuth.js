@@ -3,17 +3,8 @@ import jwt from 'jsonwebtoken';
 
 async function socketAuthMiddleware(socket, next) {
   try {
-    const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.replace('Bearer ', '');
-
-    if (token) {
-      const user = await authenticateWithJWT(token);
-
-      if (user) {
-        socket.user = user;
-        return next();
-      }
-    }
-
+    // PRIORITAS 1: Cek PHP Session dulu (untuk BUYER & SELLER)
+    // Session cookies otomatis dikirim oleh browser via withCredentials
     const sessionId = extractSessionId(socket);
 
     if (sessionId) {
@@ -21,13 +12,32 @@ async function socketAuthMiddleware(socket, next) {
 
       if (user) {
         socket.user = user;
+        console.log(`[SocketAuth] ✅ Authenticated via PHP Session: ${user.role} (${user.email})`);
         return next();
       }
     }
 
+    // PRIORITAS 2: Cek JWT (HANYA untuk ADMIN)
+    const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.replace('Bearer ', '');
+
+    if (token) {
+      const user = await authenticateWithJWT(token);
+
+      if (user && user.role === 'ADMIN') {
+        socket.user = user;
+        console.log(`[SocketAuth] ✅ Authenticated via JWT: ${user.role} (${user.email})`);
+        return next();
+      } else if (user && user.role !== 'ADMIN') {
+        console.warn(`[SocketAuth] ⚠️ JWT used for non-admin user (${user.role}). JWT should only be for ADMIN!`);
+        return next(new Error('Authentication error: JWT authentication is only for admin'));
+      }
+    }
+
+    console.error('[SocketAuth] ❌ Authentication failed: No valid credentials');
     return next(new Error('Authentication error: No valid credentials provided'));
 
   } catch (error) {
+    console.error('[SocketAuth] ❌ Authentication error:', error.message);
     return next(new Error('Authentication error: ' + error.message));
   }
 }

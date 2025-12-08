@@ -379,38 +379,4 @@ class AuthController extends Controller
         ]);
         exit;
     }
-
-    // Get JWT token for authenticated user
-    public function getJWTToken() {
-        header('Content-Type: application/json');
-
-        if (!$this->authService->isLoggedIn()) {
-            http_response_code(401);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Not authenticated'
-            ]);
-            exit;
-        }
-
-        $jwtToken = $this->authService->generateJWTToken();
-
-        if (!$jwtToken) {
-            http_response_code(500);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Failed to generate token'
-            ]);
-            exit;
-        }
-
-        echo json_encode([
-            'success' => true,
-            'data' => [
-                'token' => $jwtToken,
-                'user' => $this->authService->getCurrentUser()
-            ]
-        ]);
-        exit;
-    }
 }

@@ -24,30 +24,33 @@ export const SocketProvider = ({ children }) => {
       return;
     }
 
-    const token = localStorage.getItem('jwt_token') || localStorage.getItem('admin_token');
-
-    if (!token) {
-      console.warn('[SocketContext] ⚠️ No token available, cannot connect to WebSocket');
-      return;
-    }
+    // BUYER & SELLER: Menggunakan PHP session cookies (withCredentials: true)
+    // ADMIN: Menggunakan JWT token dari localStorage (admin_token)
+    const adminToken = localStorage.getItem('admin_token');
 
     console.log('[SocketContext] 🔌 Connecting to WebSocket...', {
       url: SOCKET_URL,
-      hasToken: !!token,
-      tokenPreview: token ? `${token.substring(0, 20)}...` : 'none'
+      authMethod: adminToken ? 'JWT (Admin)' : 'PHP Session (Buyer/Seller)',
+      hasAdminToken: !!adminToken
     });
 
-    const newSocket = io(SOCKET_URL, {
+    const socketOptions = {
       transports: ['websocket', 'polling'],
-      withCredentials: true,
-      auth: {
-        token: token || undefined
-      },
+      withCredentials: true, // PENTING: Untuk mengirim PHP session cookies
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       reconnectionAttempts: 5
-    });
+    };
+
+    // Hanya tambahkan token jika admin
+    if (adminToken) {
+      socketOptions.auth = {
+        token: adminToken
+      };
+    }
+
+    const newSocket = io(SOCKET_URL, socketOptions);
 
     newSocket.on('connect', () => {
       console.log('[SocketContext] ✅ Connected to WebSocket server');
@@ -118,38 +121,22 @@ export const SocketProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    // Handle storage event from other tabs
+    // Handle storage event from other tabs (hanya untuk admin_token)
     const handleStorageChange = (e) => {
-      if ((e.key === 'jwt_token' || e.key === 'user_data') && e.newValue) {
-        console.log('[SocketContext] Storage change detected, reconnecting...');
+      if (e.key === 'admin_token' && e.newValue) {
+        console.log('[SocketContext] Admin token change detected, reconnecting...');
         disconnect();
         setTimeout(() => connect(), 500);
-      } else if ((e.key === 'jwt_token' || e.key === 'user_data') && !e.newValue) {
-        console.log('[SocketContext] Token removed, disconnecting...');
-        disconnect();
-      }
-    };
-
-    // Handle custom event from same tab (login/logout/token refresh)
-    const handleUserDataChanged = (e) => {
-      const user = e.detail?.user;
-
-      if (user && user.user_id) {
-        console.log('[SocketContext] User data changed, reconnecting with new token...');
-        disconnect();
-        setTimeout(() => connect(), 500);
-      } else {
-        console.log('[SocketContext] User logged out, disconnecting...');
+      } else if (e.key === 'admin_token' && !e.newValue) {
+        console.log('[SocketContext] Admin token removed, disconnecting...');
         disconnect();
       }
     };
 
     window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('userDataChanged', handleUserDataChanged);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('userDataChanged', handleUserDataChanged);
     };
   }, [connect, disconnect]);
 
