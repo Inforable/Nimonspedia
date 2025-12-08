@@ -24,51 +24,55 @@ class FeatureFlagRepository {
 
     // Update atau insert flag
     static async upsertFlag({ userId, featureName, isEnabled, reason }) {
-        // Cek apakah flag sudah ada
-        let checkQuery = `
-            SELECT access_id FROM user_feature_access
-            WHERE feature_name = $1 AND
-        `;
-        let checkParams = [featureName];
+        const client = await pool.connect();
+        
+        try {
+            await client.query('BEGIN');
 
-        if (userId) {
-            checkQuery += ` user_id = $2 `;
-            checkParams.push(userId);
-        } else {
-            checkQuery += ` user_id IS NULL `;
-        }
-
-        const checkResult = await pool.query(checkQuery, checkParams);
-
-        if (checkResult.rows.length > 0) {
-            // Update existing flag
-            let updateQuery = `
-                UPDATE user_feature_access
-                SET is_enabled = $1, reason = $2, updated_at = NOW()
-                WHERE feature_name = $3 AND
+            const deleteQuery = `
+                DELETE FROM user_feature_access 
+                WHERE feature_name = $1 
+                  AND (user_id = $2 OR ($2 IS NULL AND user_id IS NULL))
             `;
-            let updateParams = [isEnabled, reason, featureName];
+            await client.query(deleteQuery, [featureName, userId || null]);
 
-            if (userId) {
-                updateQuery += ` user_id = $4 `;
-                updateParams.push(userId);
-            } else {
-                updateQuery += ` user_id IS NULL `;
-            }
-
-            updateQuery += ` RETURNING *`;
-            
-            const result = await pool.query(updateQuery, updateParams);
-            return result.rows[0];
-        } else {
-            // Insert new flag
             const insertQuery = `
-                INSERT INTO user_feature_access (user_id, feature_name, is_enabled, reason, created_at, updated_at)
-                VALUES ($1, $2, $3, $4, NOW(), NOW())
+                INSERT INTO user_feature_access (user_id, feature_name, is_enabled, reason, updated_at)
+                VALUES ($1, $2, $3, $4, NOW())
+                RETURNING *; 
             `;
-            const result = await pool.query(insertQuery, [userId || null, featureName, isEnabled, reason]);
+            const result = await client.query(insertQuery, [userId || null, featureName, isEnabled, reason]);
+
+            await client.query('COMMIT');
             return result.rows[0];
+
+        } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+        } finally {
+            client.release();
         }
+    }
+
+    // Cek akses fitur untuk user tertentu
+    static async checkAccess(userId, featureName) {
+        const query = `
+            SELECT 
+                is_enabled, 
+                reason,
+                CASE WHEN user_id IS NOT NULL THEN 'USER_SPECIFIC' ELSE 'GLOBAL' END as type
+            FROM user_feature_access
+            WHERE feature_name = $1 
+              AND (user_id = $2 OR user_id IS NULL)
+            ORDER BY user_id NULLS LAST
+            LIMIT 1;
+        `;
+
+        const params = [featureName, userId || null];
+        
+        const result = await pool.query(query, params);
+        
+        return result.rows[0];
     }
 }
 

@@ -47,3 +47,38 @@ export const updateFlag = async (req, res) => {
         });
     }
 };
+
+export const getMyFlags = async (req, res) => {
+    try {
+        const userId = req.user ? req.user.user_id : null;
+
+        const auction = await FeatureFlagRepository.checkAccess(userId, 'auction_enabled');
+        const chat = await FeatureFlagRepository.checkAccess(userId, 'chat_enabled');
+        const checkout = await FeatureFlagRepository.checkAccess(userId, 'checkout_enabled');
+
+        const formatFlag = (data, defaultName) => {
+            if (!data) return { feature_name: defaultName, is_enabled: true };
+
+            return {
+                feature_name: data.is_enabled,
+                reason: data.reason,
+                type: data.type
+            };
+        };
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                auction: formatFlag(auction, 'auction_enabled'),
+                chat: formatFlag(chat, 'chat_enabled'),
+                checkout: formatFlag(checkout, 'checkout_enabled')
+            }
+        });
+    } catch (error) {
+        console.error("Get My Flags Error:", error);
+        return res.status(500).json({
+            success: false,
+            message: 'Gagal mengambil status fitur'
+        });
+    }
+}
