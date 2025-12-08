@@ -1,9 +1,9 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import LoginAdmin from './pages/admin/LoginAdmin.jsx'; 
+import LoginAdmin from './pages/admin/LoginAdmin.jsx';
+import DashboardAdmin from './pages/admin/DashboardAdmin.jsx'; 
 import { AuthProvider } from './context/AuthContext';
 
 // Placeholder Pages
-const DashboardAdmin = () => <div className="p-10 text-2xl">Dashboard Admin (Flags & Users)</div>;
 const AuctionPage = () => <h1 className="text-2xl p-10">Halaman Lelang</h1>;
 const ChatPage = () => <h1 className="text-2xl p-10">Halaman Chat</h1>;
 
