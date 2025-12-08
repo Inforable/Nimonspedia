@@ -30,6 +30,12 @@ export async function fetchJWTToken() {
     if (response.data.success && response.data.data.token) {
       localStorage.setItem('jwt_token', response.data.data.token);
       localStorage.setItem('user_data', JSON.stringify(response.data.data.user));
+
+      // Dispatch custom event for same-tab detection
+      window.dispatchEvent(new CustomEvent('userDataChanged', {
+        detail: { user: response.data.data.user }
+      }));
+
       return response.data.data.token;
     }
   } catch (error) {
@@ -37,6 +43,12 @@ export async function fetchJWTToken() {
     // Clear any stale tokens
     localStorage.removeItem('jwt_token');
     localStorage.removeItem('user_data');
+
+    // Dispatch custom event for logout detection
+    window.dispatchEvent(new CustomEvent('userDataChanged', {
+      detail: { user: null }
+    }));
+
     return null;
   }
 }

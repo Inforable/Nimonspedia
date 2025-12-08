@@ -10,11 +10,27 @@ export const useChat = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
+  // Track current user ID to detect user changes
+  const [currentUserId, setCurrentUserId] = useState(() => {
+    try {
+      const userData = localStorage.getItem('user_data');
+      return userData ? JSON.parse(userData).user_id : null;
+    } catch {
+      return null;
+    }
+  });
+
   const fetchRooms = useCallback(async (searchQuery = '', pageNum = 1) => {
     setLoading(true);
     setError(null);
 
     try {
+      console.log('[useChat] Fetching rooms with params:', {
+        search: searchQuery,
+        page: pageNum,
+        limit: 20
+      });
+
       const response = await nodeApi.get('/chat/rooms', {
         params: {
           search: searchQuery,
@@ -25,6 +41,16 @@ export const useChat = () => {
 
       const { rooms: newRooms, totalPages } = response.data.data;
 
+      console.log('[useChat] Fetched rooms:', {
+        count: newRooms.length,
+        rooms: newRooms.map(r => ({
+          room_id: r.room_id,
+          partner_name: r.chat_partner_name,
+          buyer_id: r.buyer_id,
+          store_id: r.store_id
+        }))
+      });
+
       if (pageNum === 1) {
         setRooms(newRooms);
       } else {
@@ -34,6 +60,7 @@ export const useChat = () => {
       setHasMore(pageNum < totalPages);
       setPage(pageNum);
     } catch (err) {
+      console.error('[useChat] Error fetching rooms:', err.response?.data || err.message);
       setError(err.response?.data?.message || 'Failed to load chat rooms');
     } finally {
       setLoading(false);
@@ -129,9 +156,59 @@ export const useChat = () => {
     }
   }, [updateRoomOnNewMessage, incrementUnread]);
 
+  // Fetch rooms when user ID changes
   useEffect(() => {
-    fetchRooms('', 1);
-  }, []);
+    console.log('[useChat] Fetching rooms for user:', currentUserId);
+
+    // Clear previous data
+    setRooms([]);
+    setSearch('');
+    setPage(1);
+    setError(null);
+
+    // Fetch rooms if user is logged in
+    if (currentUserId) {
+      fetchRooms('', 1);
+    }
+  }, [currentUserId]); // Only depend on currentUserId
+
+  // Monitor for user changes via storage event (cross-tab) and custom event (same-tab)
+  useEffect(() => {
+    // Handle storage event from other tabs
+    const handleStorageChange = (e) => {
+      if (e.key === 'user_data' || e.key === null) {
+        try {
+          const userData = localStorage.getItem('user_data');
+          const newUserId = userData ? JSON.parse(userData).user_id : null;
+
+          if (newUserId !== currentUserId) {
+            console.log('[useChat] User changed detected via storage event (cross-tab)');
+            setCurrentUserId(newUserId);
+          }
+        } catch (error) {
+          console.error('[useChat] Error parsing user data:', error);
+        }
+      }
+    };
+
+    // Handle custom event from same tab (login/logout)
+    const handleUserDataChanged = (e) => {
+      const newUserId = e.detail?.user?.user_id || null;
+
+      if (newUserId !== currentUserId) {
+        console.log('[useChat] User changed detected via custom event (same-tab)');
+        setCurrentUserId(newUserId);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('userDataChanged', handleUserDataChanged);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('userDataChanged', handleUserDataChanged);
+    };
+  }, [currentUserId]);
 
   return {
     rooms,

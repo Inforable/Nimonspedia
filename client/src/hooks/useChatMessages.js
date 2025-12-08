@@ -198,7 +198,7 @@ export const useChatMessages = (roomId) => {
 
       setTimeout(() => markMessagesAsRead(), 500);
     }
-  }, [roomId]);
+  }, [roomId, fetchMessages, markMessagesAsRead]);
 
   useEffect(() => {
     if (messages.length > 0 && !cursor) {

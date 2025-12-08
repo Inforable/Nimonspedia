@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import MessageList from './MessageList';
 import MessageInput from './MessageInput';
 import TypingIndicator from './TypingIndicator';
@@ -20,6 +20,21 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
   } = useChatMessages(room.room_id);
 
   const { typingUsers, handleTyping, handleStopTyping } = useTypingIndicator(room.room_id);
+
+  // Get current user ID from localStorage
+  const currentUserId = useMemo(() => {
+    try {
+      const userData = localStorage.getItem('user_data');
+      if (userData) {
+        const user = JSON.parse(userData);
+        return user.user_id;
+      }
+    } catch (error) {
+      console.error('Failed to parse user_data:', error);
+    }
+    // Fallback to buyer_id if user_data is not available
+    return room.buyer_id;
+  }, [room.buyer_id]);
 
   if (!room) {
     return null;
@@ -99,7 +114,7 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
           hasMore={hasMore}
           onLoadMore={loadMoreMessages}
           messagesEndRef={messagesEndRef}
-          currentUserId={room.buyer_id}
+          currentUserId={currentUserId}
         />
 
         {typingUsers.length > 0 && (

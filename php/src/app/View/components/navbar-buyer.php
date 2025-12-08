@@ -1,8 +1,10 @@
 <?php
 $cartCount = $cartCount ?? 0;
-$currentUser = $currentUser ?? ['name' => 'User', 'balance' => 0];
+$currentUser = $currentUser ?? ['name' => 'User', 'balance' => 0, 'user_id' => null];
 $csrfToken = $_token ?? '';
 
+// Get user_id from session if not in $currentUser
+$userId = $currentUser['user_id'] ?? $_SESSION['user_id'] ?? null;
 $userName = htmlspecialchars($currentUser['name']);
 $userBalance = (int)($currentUser['balance']);
 ?>
@@ -96,7 +98,7 @@ $userBalance = (int)($currentUser['balance']);
                         <span>Chat</span>
                     </a>
                     <div class="dropdown-divider"></div>
-                    <form action="/logout" method="POST" style="width: 100%;">
+                    <form action="/logout" method="POST" style="width: 100%;" id="logoutForm">
                         <input type="hidden" name="_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>">
                         <button type="submit" class="dropdown-item logout-btn">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -120,4 +122,26 @@ include __DIR__ . '/topup-modal.php';
 <script>
     // Define CSRF token for topup modal
     const csrfToken = '<?php echo $_token ?? ''; ?>';
+
+    // Logout Handler - Clear localStorage
+    document.addEventListener('DOMContentLoaded', function() {
+        const logoutForm = document.getElementById('logoutForm');
+        if (logoutForm) {
+            logoutForm.addEventListener('submit', function(e) {
+                // Clear authentication data from localStorage
+                localStorage.removeItem('jwt_token');
+                localStorage.removeItem('user_data');
+                localStorage.removeItem('admin_token');
+
+                console.log('[Navbar Buyer] Cleared localStorage on logout');
+
+                // Dispatch event to notify other components
+                window.dispatchEvent(new CustomEvent('userDataChanged', {
+                    detail: { user: null }
+                }));
+
+                // Allow form submission to proceed
+            });
+        }
+    });
 </script>

@@ -6,6 +6,7 @@ import DisabledFeaturePage from '../components/DisabledFeaturePage';
 import { useChat } from '../hooks/useChat';
 import { useSocket } from '../hooks/useSocket';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import { fetchJWTToken } from '../api/axios';
 
 const ChatPage = () => {
   const { roomId } = useParams();
@@ -17,6 +18,15 @@ const ChatPage = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Force refresh JWT token on mount to ensure it matches current PHP session
+  useEffect(() => {
+    const refreshToken = async () => {
+      console.log('[ChatPage] Refreshing JWT token from PHP session');
+      await fetchJWTToken();
+    };
+    refreshToken();
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
