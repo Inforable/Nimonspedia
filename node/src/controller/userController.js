@@ -2,15 +2,18 @@ import UserService from "../service/userService.js";
 
 export const getUsers = async (req, res) => {
     try {
-        const users = await UserService.getAllUsers();
+        const { search, role, page, limit } = req.query;
 
-        return res.status(200).json({
+        const result = await UserService.getAllUsers(search, role, page, limit);
+
+        res.status(200).json({
             success: true,
-            data: users
+            data: result.users,
+            meta : result.meta
         });
     } catch (error) {
         console.error('Get Users Error:', error);
-        return res.status(500).json({
+        res.status(500).json({
             success: false,
             message: 'Terjadi kesalahan pada server'
         });
