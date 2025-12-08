@@ -38,7 +38,7 @@ class AuctionService {
             if (tempBalance < bidAmount) {
                 throw new Error('Insufficient balance');
             }
-            if (highestBid.bidderId === userId) {
+            if (highestBid && highestBid.bidderId === userId) {
                 await UserRepository.addBalance(conn, highestBid.bidderId, highestBid.bidAmount);
             }
             await UserRepository.deductBalance(conn, userId, bidAmount);
@@ -143,7 +143,7 @@ class AuctionService {
             // Get highest bid
             const highestBid = await AuctionBidsRepository.findHighestBidByAuctionId(conn, auctionId);
 
-            if (!highestBid) {
+            if (!highestBid || !highestBid.bidderId) {
                 throw new Error('Cannot stop auction without any bids');
             }
 
@@ -171,6 +171,69 @@ class AuctionService {
                 success: true,
                 message: 'Auction stopped successfully. Order created for the winner.',
                 auction: { auctionId, status: 'ended', winnerId: highestBid.bidderId }
+            };
+
+        } catch (error) {
+            await conn.query('ROLLBACK');
+            throw error;
+        } finally {
+            conn.release();
+        }
+    }
+
+    cancelAuction = async (auctionId, sellerId) => {
+        const conn = await db.connect();
+        await conn.query('BEGIN');
+
+        try {
+            // Get auction with lock
+            const auction = await AuctionsRepository.findByIdWithLock(conn, auctionId);
+
+            if (!auction) {
+                throw new Error('Auction not found');
+            }
+
+            // Verify auction belongs to seller
+            const productQuery = `
+                SELECT p.store_id, s.user_id 
+                FROM products p
+                JOIN stores s ON p.store_id = s.store_id
+                WHERE p.product_id = $1
+            `;
+            const productResult = await conn.query(productQuery, [auction.productId]);
+            
+            if (productResult.rows.length === 0) {
+                throw new Error('Product not found');
+            }
+
+            const { user_id: productSellerId } = productResult.rows[0];
+            
+            if (productSellerId !== sellerId) {
+                throw new Error('You are not authorized to cancel this auction');
+            }
+
+            // Verify auction is active or scheduled
+            if (auction.status !== 'active' && auction.status !== 'scheduled') {
+                throw new Error('Only active or scheduled auctions can be cancelled');
+            }
+
+            // Get all bids to refund
+            const bids = await AuctionBidsRepository.findBidsByAuctionId(conn, auctionId);
+
+            // Refund all bidders
+            for (const bid of bids) {
+                await UserRepository.addBalance(conn, bid.bidderId, bid.bidAmount);
+            }
+
+            // Cancel auction
+            await AuctionsRepository.cancelAuction(conn, auctionId);
+
+            await conn.query('COMMIT');
+
+            return {
+                success: true,
+                message: `Auction cancelled successfully. ${bids.length} bidder(s) refunded.`,
+                auction: { auctionId, status: 'cancelled', refundedBidders: bids.length }
             };
 
         } catch (error) {

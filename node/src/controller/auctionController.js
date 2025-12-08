@@ -153,6 +153,39 @@ class AuctionController {
             });
         }
     }
+
+    /**
+     * POST /api/auctions/:id/cancel
+     * Membatalkan lelang secara manual oleh seller.
+     */
+    static async cancelAuction(req, res) {
+        try {
+            const { id } = req.params;
+            const { seller_id } = req.body;
+
+            if (!seller_id) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Seller ID is required."
+                });
+            }
+
+            const result = await AuctionService.cancelAuction(id, seller_id);
+
+            res.status(200).json({
+                success: true,
+                message: result.message,
+                data: result.auction
+            });
+
+        } catch (error) {
+            console.error(`Error cancelling auction (${req.params.id}):`, error);
+            res.status(400).json({
+                success: false,
+                message: error.message || "Gagal membatalkan lelang."
+            });
+        }
+    }
 }
 
 export default AuctionController;

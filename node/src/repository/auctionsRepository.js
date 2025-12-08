@@ -16,13 +16,14 @@ class AuctionsRepository {
                 p.description as product_description,
                 s.store_name,
                 s.store_id,
+                s.user_id as seller_id,
                 COUNT(ab.bid_id) as total_bids
             FROM auctions a
             LEFT JOIN products p ON a.product_id = p.product_id
             LEFT JOIN stores s ON p.store_id = s.store_id
             LEFT JOIN auction_bids ab ON a.auction_id = ab.auction_id
             WHERE a.auction_id = $1
-            GROUP BY a.auction_id, p.product_name, p.main_image_path, p.description, s.store_name, s.store_id
+            GROUP BY a.auction_id, p.product_name, p.main_image_path, p.description, s.store_name, s.store_id, s.user_id
         `;
         const result = await client.query(query, [auctionId]);
         
@@ -39,6 +40,7 @@ class AuctionsRepository {
             description: row.product_description,
             storeName: row.store_name,
             storeId: row.store_id,
+            sellerId: row.seller_id,
             totalBids: parseInt(row.total_bids) || 0
         };
     }
@@ -137,6 +139,17 @@ class AuctionsRepository {
             RETURNING *
         `;
         const result = await client.query(query, [auctionId, winnerId]); 
+        return new Auction(result.rows[0]);
+    }
+
+    static async cancelAuction(client, auctionId) {
+        const query = `
+            UPDATE auctions
+            SET status = 'cancelled'
+            WHERE auction_id = $1 
+            RETURNING *
+        `;
+        const result = await client.query(query, [auctionId]); 
         return new Auction(result.rows[0]);
     }
 

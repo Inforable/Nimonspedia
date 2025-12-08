@@ -164,6 +164,7 @@ export default function AuctionDetail() {
 
   // Logic: Validasi & Handler
   const isSeller = currentUser?.role === 'seller';
+  const isOwner = currentUser?.id === auction?.sellerId;
   const minBid = auction ? (auction.nextBid || (Number(auction.currentPrice) + Number(auction.minIncrement || 5000))) : 0;
 
   const handleSellerAction = (type) => {
@@ -183,8 +184,23 @@ export default function AuctionDetail() {
       try {
           if (modalConfig.type === 'cancel') {
               console.log("Cancelling auction...");
-              // TODO: Implement cancel auction endpoint
-              setAuction(prev => ({ ...prev, status: 'cancelled' }));
+              
+              // Call cancel auction API
+              const response = await apiNode.post(`/auctions/${id}/cancel`, {
+                  seller_id: currentUser?.id
+              });
+              
+              if (response.data.success) {
+                  console.log('✅ Auction cancelled successfully');
+                  // Update auction status locally
+                  setAuction(prev => ({
+                      ...prev,
+                      status: 'cancelled'
+                  }));
+                  
+                  // Refresh data to get latest state
+                  fetchAuctionData(false);
+              }
           } else {
               console.log("Stopping auction...");
               
@@ -194,7 +210,7 @@ export default function AuctionDetail() {
               });
               
               if (response.data.success) {
-                  console.log(' Auction stopped successfully');
+                  console.log('✅ Auction stopped successfully');
                   // Update auction status locally
                   setAuction(prev => ({
                       ...prev,
@@ -207,7 +223,7 @@ export default function AuctionDetail() {
               }
           }
       } catch (error) {
-          console.error(' Error in seller action:', error);
+          console.error('❌ Error in seller action:', error);
           alert(error.response?.data?.message || 'Gagal melakukan aksi. Silakan coba lagi.');
       } finally {
           setModalConfig({ ...modalConfig, isOpen: false });
@@ -422,15 +438,25 @@ export default function AuctionDetail() {
                 {/* Info Status untuk Seller */}
                 {isSeller && (
                     <div className="mt-4 space-y-3">
-                        <div className="p-4 bg-blue-50 text-blue-700 rounded-lg text-sm border border-blue-100 flex items-start gap-3">
+                        <div className={`p-4 rounded-lg text-sm border flex items-start gap-3 ${
+                            isOwner 
+                                ? 'bg-blue-50 text-blue-700 border-blue-100' 
+                                : 'bg-gray-50 text-gray-600 border-gray-200'
+                        }`}>
                             <div className="mt-0.5"><UsersIcon /></div>
                             <div>
-                                <div className="font-bold">Mode Penjual</div>
-                                <div>Anda sedang melihat halaman lelang produk Anda sendiri.</div>
+                                <div className="font-bold">
+                                    {isOwner ? 'Mode Penjual' : 'Produk Seller Lain'}
+                                </div>
+                                <div>
+                                    {isOwner 
+                                        ? 'Anda sedang melihat halaman lelang produk Anda sendiri.'
+                                        : 'Produk ini bukan milik toko Anda.'}
+                                </div>
                             </div>
                         </div>
                         
-                        {auction.status === 'active' && (
+                        {auction.status === 'active' && isOwner && (
                             <div className="grid grid-cols-1 gap-2">
                                 {bids.length === 0 ? (
                                     <button 

@@ -15,4 +15,7 @@ router.get('/:id', AuctionController.show);
 // Route Stop Auction: POST /api/auctions/:id/stop
 router.post('/:id/stop', AuctionController.stopAuction);
 
+// Route Cancel Auction: POST /api/auctions/:id/cancel
+router.post('/:id/cancel', AuctionController.cancelAuction);
+
 export default router;
