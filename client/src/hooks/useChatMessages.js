@@ -2,10 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { nodeApi } from '../api/axios';
 import { useSocketEvent, useChatRoom } from './useSocket';
 
-/**
- * Custom hook for managing messages in a chat room
- * @param {number} roomId - Chat room ID
- */
 export const useChatMessages = (roomId) => {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -17,9 +13,6 @@ export const useChatMessages = (roomId) => {
   const messagesEndRef = useRef(null);
   const { sendMessage: sendSocketMessage, markAsRead } = useChatRoom(roomId);
 
-  /**
-   * Fetch messages from API
-   */
   const fetchMessages = useCallback(async (loadMore = false) => {
     if (!roomId) return;
 
@@ -40,35 +33,26 @@ export const useChatMessages = (roomId) => {
       const { messages: newMessages, hasMore: moreAvailable, nextCursor } = response.data.data;
 
       if (loadMore) {
-        // Prepend older messages
         setMessages(prev => [...newMessages, ...prev]);
       } else {
-        // Initial load
         setMessages(newMessages);
       }
 
       setHasMore(moreAvailable);
       setCursor(nextCursor);
     } catch (err) {
-      console.error('Error fetching messages:', err);
       setError(err.response?.data?.message || 'Failed to load messages');
     } finally {
       setLoading(false);
     }
   }, [roomId, cursor]);
 
-  /**
-   * Load more messages (scroll up)
-   */
   const loadMoreMessages = useCallback(() => {
     if (!loading && hasMore) {
       fetchMessages(true);
     }
   }, [loading, hasMore, fetchMessages]);
 
-  /**
-   * Send a text message
-   */
   const sendTextMessage = useCallback(async (text) => {
     if (!text || !text.trim()) {
       return;
@@ -78,11 +62,9 @@ export const useChatMessages = (roomId) => {
     setError(null);
 
     try {
-      // Send via WebSocket for real-time
       const success = sendSocketMessage('text', text.trim());
 
       if (!success) {
-        // Fallback to REST API if socket not connected
         await nodeApi.post('/chat/messages', {
           room_id: roomId,
           message_type: 'text',
@@ -90,9 +72,7 @@ export const useChatMessages = (roomId) => {
         });
       }
 
-      // Message will be added via WebSocket event listener
     } catch (err) {
-      console.error('Error sending message:', err);
       setError(err.response?.data?.message || 'Failed to send message');
       throw err;
     } finally {
@@ -100,9 +80,6 @@ export const useChatMessages = (roomId) => {
     }
   }, [roomId, sendSocketMessage]);
 
-  /**
-   * Send an image message with optional caption
-   */
   const sendImageMessage = useCallback(async (imageFile, caption = '') => {
     if (!imageFile) {
       return;
@@ -112,7 +89,6 @@ export const useChatMessages = (roomId) => {
     setError(null);
 
     try {
-      // Upload image first
       const formData = new FormData();
       formData.append('image', imageFile);
       if (caption) {
@@ -127,17 +103,14 @@ export const useChatMessages = (roomId) => {
 
       const { path: imagePath, caption: imageCaption } = uploadResponse.data.data;
 
-      // Create content with image URL and caption
       const messageContent = JSON.stringify({
         url: imagePath,
         caption: imageCaption || ''
       });
 
-      // Send image message via WebSocket
       const success = sendSocketMessage('image', messageContent);
 
       if (!success) {
-        // Fallback to REST API
         await nodeApi.post('/chat/messages', {
           room_id: roomId,
           message_type: 'image',
@@ -145,9 +118,7 @@ export const useChatMessages = (roomId) => {
         });
       }
 
-      // Message will be added via WebSocket event listener
     } catch (err) {
-      console.error('Error sending image:', err);
       setError(err.response?.data?.message || 'Failed to send image');
       throw err;
     } finally {
@@ -155,9 +126,6 @@ export const useChatMessages = (roomId) => {
     }
   }, [roomId, sendSocketMessage]);
 
-  /**
-   * Send item preview message
-   */
   const sendItemPreview = useCallback(async (productId, productName) => {
     if (!productId) {
       return;
@@ -167,7 +135,6 @@ export const useChatMessages = (roomId) => {
     setError(null);
 
     try {
-      // Send item preview via REST API (needs product_id)
       await nodeApi.post('/chat/messages', {
         room_id: roomId,
         message_type: 'item_preview',
@@ -175,9 +142,7 @@ export const useChatMessages = (roomId) => {
         product_id: productId
       });
 
-      // Message will be added via WebSocket event listener
     } catch (err) {
-      console.error('Error sending item preview:', err);
       setError(err.response?.data?.message || 'Failed to send item preview');
       throw err;
     } finally {
@@ -185,16 +150,10 @@ export const useChatMessages = (roomId) => {
     }
   }, [roomId]);
 
-  /**
-   * Scroll to bottom of messages
-   */
   const scrollToBottom = useCallback((smooth = true) => {
     messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
   }, []);
 
-  /**
-   * Mark messages as read when room is opened
-   */
   const markMessagesAsRead = useCallback(async () => {
     if (!roomId) return;
 
@@ -202,15 +161,12 @@ export const useChatMessages = (roomId) => {
       await nodeApi.put(`/chat/rooms/${roomId}/read`);
       markAsRead();
     } catch (err) {
-      console.error('Error marking messages as read:', err);
     }
   }, [roomId, markAsRead]);
 
-  // Listen for new messages via WebSocket
   useSocketEvent('chat:new_message', (data) => {
     if (data.room_id === roomId) {
       setMessages(prev => {
-        // Check if message already exists
         const exists = prev.find(m => m.message_id === data.message.message_id);
         if (exists) {
           return prev;
@@ -218,15 +174,12 @@ export const useChatMessages = (roomId) => {
         return [...prev, data.message];
       });
 
-      // Auto scroll to bottom for new messages
       setTimeout(() => scrollToBottom(true), 100);
 
-      // Mark as read
       markMessagesAsRead();
     }
   }, [roomId, scrollToBottom, markMessagesAsRead]);
 
-  // Listen for messages read event
   useSocketEvent('chat:messages_read', (data) => {
     if (data.room_id === roomId) {
       setMessages(prev => prev.map(msg => ({
@@ -236,7 +189,6 @@ export const useChatMessages = (roomId) => {
     }
   }, [roomId]);
 
-  // Initial load
   useEffect(() => {
     if (roomId) {
       setMessages([]);
@@ -244,12 +196,10 @@ export const useChatMessages = (roomId) => {
       setHasMore(true);
       fetchMessages(false);
 
-      // Mark as read when opening room
       setTimeout(() => markMessagesAsRead(), 500);
     }
   }, [roomId]);
 
-  // Auto-scroll on initial load
   useEffect(() => {
     if (messages.length > 0 && !cursor) {
       setTimeout(() => scrollToBottom(false), 100);

@@ -27,7 +27,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
 
   return (
     <div className="flex flex-col h-full bg-white">
-      {/* Header */}
       <div className="px-4 py-3 border-b border-gray-200 bg-white flex items-center space-x-3">
         {showBackButton && (
           <button
@@ -50,7 +49,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
           </button>
         )}
 
-        {/* Partner Info */}
         <div className="flex items-center space-x-3 flex-1">
           {room.chat_partner_logo ? (
             <img
@@ -71,7 +69,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
           </div>
         </div>
 
-        {/* Actions */}
         <button className="p-2 hover:bg-gray-100 rounded-lg">
           <svg
             className="h-6 w-6 text-gray-600"
@@ -89,7 +86,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
         </button>
       </div>
 
-      {/* Messages Area */}
       <div className="flex-1 overflow-y-auto bg-gray-50">
         {error && (
           <div className="p-4 bg-red-50 border-b border-red-100">
@@ -103,10 +99,9 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
           hasMore={hasMore}
           onLoadMore={loadMoreMessages}
           messagesEndRef={messagesEndRef}
-          currentUserId={room.buyer_id} // Adjust based on user role
+          currentUserId={room.buyer_id}
         />
 
-        {/* Typing Indicator */}
         {typingUsers.length > 0 && (
           <div className="px-4 pb-2">
             <TypingIndicator users={typingUsers} />
@@ -114,7 +109,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
         )}
       </div>
 
-      {/* Message Input */}
       <div className="border-t border-gray-200 bg-white">
         <MessageInput
           onSendText={sendTextMessage}

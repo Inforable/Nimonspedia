@@ -5,18 +5,15 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
   const containerRef = useRef(null);
   const [isLoadingMore, setIsLoadingMore] = React.useState(false);
 
-  // Handle scroll for infinite loading (load older messages)
   const handleScroll = useCallback(() => {
     if (!containerRef.current || isLoadingMore || !hasMore) return;
 
     const { scrollTop } = containerRef.current;
 
-    // If scrolled to top, load more messages
     if (scrollTop < 100) {
       setIsLoadingMore(true);
       onLoadMore();
 
-      // Reset loading state after a delay
       setTimeout(() => setIsLoadingMore(false), 1000);
     }
   }, [hasMore, onLoadMore, isLoadingMore]);
@@ -66,7 +63,6 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
 
   return (
     <div ref={containerRef} className="h-full overflow-y-auto p-4 space-y-4">
-      {/* Load More Indicator */}
       {hasMore && (
         <div className="text-center py-2">
           {isLoadingMore ? (
@@ -86,14 +82,13 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
         </div>
       )}
 
-      {/* Messages */}
       {messages.map((message, index) => {
         const isOwnMessage = message.sender_id === currentUserId;
         const showTimestamp =
           index === 0 ||
           new Date(message.created_at).getTime() -
             new Date(messages[index - 1].created_at).getTime() >
-            5 * 60 * 1000; // 5 minutes
+            5 * 60 * 1000;
 
         return (
           <MessageBubble
@@ -105,7 +100,6 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
         );
       })}
 
-      {/* Scroll anchor */}
       <div ref={messagesEndRef} />
     </div>
   );

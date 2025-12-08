@@ -7,13 +7,11 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewChatModal, setShowNewChatModal] = useState(false);
 
-  // Filter rooms based on search
   const filteredRooms = rooms.filter(room => {
     const partnerName = room.chat_partner_name || '';
     return partnerName.toLowerCase().includes(searchQuery.toLowerCase());
   });
 
-  // Format timestamp
   const formatTimestamp = (timestamp) => {
     if (!timestamp) return '';
 
@@ -27,12 +25,11 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
     }
   };
 
-  // Truncate message preview
   const truncateMessage = (content, messageType, maxLength = 50) => {
     if (messageType === 'image') {
-      return '📷 Gambar';
+      return 'Gambar';
     } else if (messageType === 'item_preview') {
-      return '🏷️ Produk';
+      return 'Produk';
     }
 
     if (!content) return 'Belum ada pesan';
@@ -44,7 +41,6 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
       <div className="p-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-xl font-bold text-gray-800">Chat</h1>
@@ -56,7 +52,6 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
           </button>
         </div>
 
-        {/* Search Box */}
         <div className="relative">
           <input
             type="text"
@@ -81,10 +76,8 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
         </div>
       </div>
 
-      {/* Room List */}
       <div className="flex-1 overflow-y-auto">
         {loading && rooms.length === 0 ? (
-          // Loading skeleton
           <div className="p-4 space-y-3">
             {[1, 2, 3, 4, 5].map(i => (
               <div key={i} className="flex items-center space-x-3 animate-pulse">
@@ -97,12 +90,10 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
             ))}
           </div>
         ) : error ? (
-          // Error state
           <div className="p-4 text-center">
             <p className="text-red-500">{error}</p>
           </div>
         ) : filteredRooms.length === 0 ? (
-          // Empty state
           <div className="p-8 text-center">
             <svg
               className="mx-auto h-16 w-16 text-gray-400 mb-3"
@@ -130,7 +121,6 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
             )}
           </div>
         ) : (
-          // Room list
           <div className="divide-y divide-gray-200">
             {filteredRooms.map(room => {
               const isSelected = selectedRoom?.room_id === room.room_id;
@@ -145,7 +135,6 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
                   }`}
                 >
                   <div className="flex items-start space-x-3">
-                    {/* Avatar */}
                     <div className="flex-shrink-0">
                       {room.chat_partner_logo ? (
                         <img
@@ -160,7 +149,6 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
                       )}
                     </div>
 
-                    {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between mb-1">
                         <h3 className={`text-sm font-semibold truncate ${
@@ -198,7 +186,6 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error }) => 
         )}
       </div>
 
-      {/* New Chat Modal */}
       <NewChatModal
         isOpen={showNewChatModal}
         onClose={() => setShowNewChatModal(false)}

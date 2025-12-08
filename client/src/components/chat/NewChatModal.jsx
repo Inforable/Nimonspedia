@@ -11,9 +11,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStore, setSelectedStore] = useState(null);
 
-  /**
-   * Fetch available stores from API
-   */
   useEffect(() => {
     if (isOpen) {
       fetchStores();
@@ -34,7 +31,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
 
       setStores(response.data.data || []);
     } catch (err) {
-      console.error('Error fetching stores:', err);
       setError(
         err.response?.data?.message ||
         'Gagal memuat daftar toko. Silakan coba lagi.'
@@ -44,9 +40,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
     }
   };
 
-  /**
-   * Create new chat room with selected store
-   */
   const handleCreateChat = async () => {
     if (!selectedStore) {
       setError('Silakan pilih toko terlebih dahulu');
@@ -57,7 +50,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
     setError(null);
 
     try {
-      // Get current user info from localStorage or context
       const userStr = localStorage.getItem('user_data');
       if (!userStr) {
         throw new Error('User not authenticated');
@@ -73,11 +65,9 @@ const NewChatModal = ({ isOpen, onClose }) => {
 
       const room = response.data.data;
 
-      // Navigate to the new chat room
       navigate(`/chat/${room.room_id}`);
       onClose();
     } catch (err) {
-      console.error('Error creating chat room:', err);
       setError(
         err.response?.data?.message ||
         'Gagal membuat chat room. Silakan coba lagi.'
@@ -87,16 +77,10 @@ const NewChatModal = ({ isOpen, onClose }) => {
     }
   };
 
-  /**
-   * Handle search input with debounce
-   */
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
   };
 
-  /**
-   * Reset modal state
-   */
   const handleClose = () => {
     setSearchQuery('');
     setSelectedStore(null);
@@ -109,7 +93,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 bg-gray-900/20 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] flex flex-col shadow-xl">
-        {/* Header */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-semibold text-gray-900">Mulai Chat Baru</h2>
@@ -133,7 +116,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
           </p>
         </div>
 
-        {/* Search */}
         <div className="p-4 border-b border-gray-200">
           <div className="relative">
             <input
@@ -160,10 +142,8 @@ const NewChatModal = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        {/* Store List */}
         <div className="flex-1 overflow-y-auto p-4">
           {loading ? (
-            // Loading skeleton
             <div className="space-y-3">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="flex items-center space-x-3 p-3 animate-pulse">
@@ -176,7 +156,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
               ))}
             </div>
           ) : error ? (
-            // Error state
             <div className="text-center py-8">
               <svg
                 className="mx-auto h-12 w-12 text-red-400 mb-3"
@@ -200,7 +179,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
               </button>
             </div>
           ) : stores.length === 0 ? (
-            // Empty state
             <div className="text-center py-8">
               <svg
                 className="mx-auto h-12 w-12 text-gray-400 mb-3"
@@ -220,7 +198,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
               </p>
             </div>
           ) : (
-            // Store list
             <div className="space-y-2">
               {stores.map(store => {
                 const isSelected = selectedStore?.store_id === store.store_id;
@@ -237,7 +214,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
                     } ${creating ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <div className="flex items-center space-x-3">
-                      {/* Store Logo */}
                       {store.logo ? (
                         <img
                           src={store.logo}
@@ -252,7 +228,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
                         </div>
                       )}
 
-                      {/* Store Info */}
                       <div className="flex-1 min-w-0">
                         <h3 className={`font-semibold truncate ${
                           isSelected ? 'text-green-900' : 'text-gray-900'
@@ -268,7 +243,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
                         )}
                       </div>
 
-                      {/* Selected Indicator */}
                       {isSelected && (
                         <div className="flex-shrink-0">
                           <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center">
@@ -296,7 +270,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Footer */}
         <div className="p-4 border-t border-gray-200">
           <div className="flex items-center space-x-3">
             <button

@@ -18,7 +18,6 @@ const ChatPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
-  // Detect mobile screen
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -33,13 +32,11 @@ const ChatPage = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, [roomId]);
 
-  // Set selected room from URL
   useEffect(() => {
     if (roomId) {
       const room = rooms.find(r => r.room_id === parseInt(roomId));
       setSelectedRoom(room || null);
 
-      // Close sidebar on mobile when room is selected
       if (isMobile) {
         setIsSidebarOpen(false);
       }
@@ -48,17 +45,14 @@ const ChatPage = () => {
     }
   }, [roomId, rooms, isMobile]);
 
-  // Handle room selection
   const handleRoomSelect = (room) => {
     navigate(`/chat/${room.room_id}`);
   };
 
-  // Toggle sidebar (mobile)
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
-  // Back to list (mobile)
   const handleBack = () => {
     if (isMobile) {
       navigate('/chat');
@@ -66,7 +60,6 @@ const ChatPage = () => {
     }
   };
 
-  // Show loading while checking feature flag
   if (featureLoading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
@@ -78,21 +71,18 @@ const ChatPage = () => {
     );
   }
 
-  // Show disabled page if feature is not enabled
   if (!chatEnabled) {
     return <DisabledFeaturePage featureName="Chat" reason={reason} />;
   }
 
   return (
     <div className="flex h-screen bg-gray-100">
-      {/* Connection Status Indicator */}
       {!isConnected && (
         <div className="absolute top-0 left-0 right-0 bg-yellow-500 text-white text-center py-2 z-50">
           <span className="text-sm">⚠️ Connecting to chat server...</span>
         </div>
       )}
 
-      {/* Sidebar - Chat Room List */}
       <div
         className={`${
           isSidebarOpen ? 'block' : 'hidden'
@@ -109,7 +99,6 @@ const ChatPage = () => {
         />
       </div>
 
-      {/* Main Panel - Chat Room */}
       <div
         className={`${
           isSidebarOpen && isMobile ? 'hidden' : 'block'
@@ -122,7 +111,6 @@ const ChatPage = () => {
             showBackButton={isMobile}
           />
         ) : (
-          // Empty state
           <div className="flex-1 flex items-center justify-center bg-gray-50">
             <div className="text-center px-4">
               <svg
@@ -157,7 +145,6 @@ const ChatPage = () => {
         )}
       </div>
 
-      {/* Mobile: Floating button to toggle sidebar */}
       {isMobile && !isSidebarOpen && (
         <button
           onClick={toggleSidebar}

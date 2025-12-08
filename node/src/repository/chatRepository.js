@@ -1,16 +1,6 @@
 import pool from '../config/database.js';
 
-/**
- * Chat Repository
- * Handles all database operations for chat functionality
- */
 class ChatRepository {
-  /**
-   * Create a new chat room
-   * @param {number} storeId - Store ID
-   * @param {number} buyerId - Buyer user ID
-   * @returns {Promise<Object>} Created chat room
-   */
   async createChatRoom(storeId, buyerId) {
     const query = `
       INSERT INTO chat_rooms (store_id, buyer_id, created_at, updated_at)
@@ -24,11 +14,6 @@ class ChatRepository {
     return result.rows[0];
   }
 
-  /**
-   * Get chat room by ID
-   * @param {number} roomId - Chat room ID
-   * @returns {Promise<Object|null>} Chat room or null
-   */
   async getChatRoomById(roomId) {
     const query = `
       SELECT
@@ -54,12 +39,6 @@ class ChatRepository {
     return result.rows[0] || null;
   }
 
-  /**
-   * Get chat room by store and buyer
-   * @param {number} storeId - Store ID
-   * @param {number} buyerId - Buyer user ID
-   * @returns {Promise<Object|null>} Chat room or null
-   */
   async getChatRoomByStoreAndBuyer(storeId, buyerId) {
     const query = `
       SELECT
@@ -85,15 +64,6 @@ class ChatRepository {
     return result.rows[0] || null;
   }
 
-  /**
-   * Get all chat rooms for a user (buyer or seller)
-   * @param {number} userId - User ID
-   * @param {string} role - User role ('BUYER' or 'SELLER')
-   * @param {string} search - Search query for store/buyer name
-   * @param {number} limit - Results limit
-   * @param {number} offset - Results offset
-   * @returns {Promise<Array>} List of chat rooms
-   */
   async getUserChatRooms(userId, role, search = '', limit = 20, offset = 0) {
     let query;
     let params;
@@ -143,7 +113,6 @@ class ChatRepository {
         ? [userId, limit, offset, `%${search}%`]
         : [userId, limit, offset];
     } else {
-      // SELLER
       query = `
         SELECT
           cr.room_id,
@@ -193,11 +162,6 @@ class ChatRepository {
     return result.rows;
   }
 
-  /**
-   * Update last_message_at timestamp for a chat room
-   * @param {number} roomId - Chat room ID
-   * @returns {Promise<void>}
-   */
   async updateLastMessageAt(roomId) {
     const query = `
       UPDATE chat_rooms
@@ -208,13 +172,6 @@ class ChatRepository {
     await pool.query(query, [roomId]);
   }
 
-  /**
-   * Get messages from a chat room with cursor-based pagination
-   * @param {number} roomId - Chat room ID
-   * @param {number} limit - Number of messages to fetch
-   * @param {number} cursor - Message ID to start from (for pagination)
-   * @returns {Promise<Array>} List of messages
-   */
   async getMessages(roomId, limit = 50, cursor = null) {
     let query = `
       SELECT
@@ -248,19 +205,9 @@ class ChatRepository {
 
     const result = await pool.query(query, params);
 
-    // Return messages in chronological order (oldest first)
     return result.rows.reverse();
   }
 
-  /**
-   * Create a new message
-   * @param {number} roomId - Chat room ID
-   * @param {number} senderId - Sender user ID
-   * @param {string} messageType - Message type ('text', 'image', 'item_preview')
-   * @param {string} content - Message content
-   * @param {number} productId - Product ID (for item_preview type)
-   * @returns {Promise<Object>} Created message
-   */
   async createMessage(roomId, senderId, messageType, content, productId = null) {
     const query = `
       INSERT INTO chat_messages
@@ -273,11 +220,6 @@ class ChatRepository {
     return result.rows[0];
   }
 
-  /**
-   * Mark a message as read
-   * @param {number} messageId - Message ID
-   * @returns {Promise<void>}
-   */
   async markMessageAsRead(messageId) {
     const query = `
       UPDATE chat_messages
@@ -288,12 +230,6 @@ class ChatRepository {
     await pool.query(query, [messageId]);
   }
 
-  /**
-   * Mark all messages in a room as read for a specific user
-   * @param {number} roomId - Chat room ID
-   * @param {number} userId - User ID (recipient)
-   * @returns {Promise<number>} Number of messages marked as read
-   */
   async markRoomMessagesAsRead(roomId, userId) {
     const query = `
       UPDATE chat_messages
@@ -308,12 +244,6 @@ class ChatRepository {
     return result.rowCount;
   }
 
-  /**
-   * Get unread message count for a specific room and user
-   * @param {number} roomId - Chat room ID
-   * @param {number} userId - User ID (recipient)
-   * @returns {Promise<number>} Unread count
-   */
   async getUnreadCount(roomId, userId) {
     const query = `
       SELECT COUNT(*) as count
@@ -327,12 +257,6 @@ class ChatRepository {
     return parseInt(result.rows[0].count);
   }
 
-  /**
-   * Delete a message (soft delete - just for sender)
-   * @param {number} messageId - Message ID
-   * @param {number} userId - User ID (must be sender)
-   * @returns {Promise<boolean>} Success status
-   */
   async deleteMessage(messageId, userId) {
     const query = `
       DELETE FROM chat_messages
@@ -344,11 +268,6 @@ class ChatRepository {
     return result.rowCount > 0;
   }
 
-  /**
-   * Get message by ID
-   * @param {number} messageId - Message ID
-   * @returns {Promise<Object|null>} Message or null
-   */
   async getMessageById(messageId) {
     const query = `
       SELECT
@@ -370,12 +289,6 @@ class ChatRepository {
     return result.rows[0] || null;
   }
 
-  /**
-   * Get total unread count for a user across all rooms
-   * @param {number} userId - User ID
-   * @param {string} role - User role ('BUYER' or 'SELLER')
-   * @returns {Promise<number>} Total unread count
-   */
   async getTotalUnreadCount(userId, role) {
     let query;
 

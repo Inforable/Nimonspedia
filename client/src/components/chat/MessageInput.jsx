@@ -7,25 +7,21 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
 
-  // Handle text input change
   const handleChange = (e) => {
     setMessage(e.target.value);
 
-    // Trigger typing indicator
     if (onTyping && e.target.value.trim()) {
       onTyping();
     } else if (onStopTyping && !e.target.value.trim()) {
       onStopTyping();
     }
 
-    // Auto-resize textarea
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
     }
   };
 
-  // Handle send text message
   const handleSend = async () => {
     const trimmedMessage = message.trim();
 
@@ -35,30 +31,24 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
 
     try {
       if (selectedImage) {
-        // Send image with caption (if text is provided)
         await onSendImage(selectedImage, trimmedMessage || '');
         clearImageSelection();
       } else if (trimmedMessage) {
-        // Send text only
         await onSendText(trimmedMessage);
       }
 
-      // Clear input
       setMessage('');
       if (onStopTyping) {
         onStopTyping();
       }
 
-      // Reset textarea height
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
       }
     } catch (error) {
-      console.error('Error sending message:', error);
     }
   };
 
-  // Handle Enter key (send message)
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -66,18 +56,15 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
     }
   };
 
-  // Handle image selection
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
 
     if (file) {
-      // Validate file type
       if (!file.type.startsWith('image/')) {
         alert('Hanya file gambar yang diperbolehkan');
         return;
       }
 
-      // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         alert('Ukuran file maksimal 5MB');
         return;
@@ -85,7 +72,6 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
 
       setSelectedImage(file);
 
-      // Generate preview
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
@@ -94,7 +80,6 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
     }
   };
 
-  // Clear image selection
   const clearImageSelection = () => {
     setSelectedImage(null);
     setImagePreview(null);
@@ -105,7 +90,6 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
 
   return (
     <div className="p-4">
-      {/* Image Preview */}
       {imagePreview && (
         <div className="mb-3 relative inline-block">
           <img
@@ -124,9 +108,7 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
         </div>
       )}
 
-      {/* Input Area */}
       <div className="flex items-end space-x-2">
-        {/* Attach Button */}
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
@@ -142,7 +124,6 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
           </svg>
         </button>
 
-        {/* Hidden File Input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -151,7 +132,6 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
           className="hidden"
         />
 
-        {/* Text Input */}
         <div className="flex-1 relative">
           <textarea
             ref={textareaRef}
@@ -165,10 +145,9 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
             style={{ minHeight: '40px' }}
           />
 
-          {/* Emoji Button (Placeholder) */}
           <button
             className="absolute right-2 bottom-2 p-1 text-gray-400 hover:text-gray-600"
-            title="Emoji (coming soon)"
+            title="Emoji"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -181,7 +160,6 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
           </button>
         </div>
 
-        {/* Send Button */}
         <button
           onClick={handleSend}
           disabled={disabled || (!message.trim() && !selectedImage)}
