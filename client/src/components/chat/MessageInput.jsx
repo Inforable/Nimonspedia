@@ -91,36 +91,42 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
   };
 
   return (
-    <div className="chat-input-container bg-white border-t border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3">
+    <div className="chat-input-container bg-white border-t border-gray-200 px-4 py-3">
       {imagePreview && (
-        <div className="mb-3 relative inline-block">
+        <div className="mb-2.5 relative inline-block">
           <img
             src={imagePreview}
             alt="Preview"
-            className="max-h-32 rounded-lg border-2 border-[#03AC0E]"
+            className="max-h-28 rounded-lg border border-gray-200 shadow-sm"
           />
           <button
             onClick={clearImageSelection}
-            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110"
+            className="absolute -top-1.5 -right-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center shadow transition-colors"
             type="button"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         {/* Attachment Button */}
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
-          className="chat-input-button flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gray-500 hover:text-[#03AC0E] hover:bg-gray-50 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-shrink-0 p-2 hover:opacity-70 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
           title="Lampirkan gambar"
           type="button"
         >
-          <svg className="chat-icon-md w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="w-8 h-8"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="#6B7280"
+            strokeWidth="2.5"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -147,41 +153,29 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
             placeholder={placeholder || 'Ketik pesan...'}
             disabled={disabled}
             rows={1}
-            className="chat-search-input w-full px-3 sm:px-4 py-2 sm:py-2.5 pr-10 sm:pr-11 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent resize-none max-h-32 disabled:bg-gray-100 disabled:cursor-not-allowed text-sm placeholder:text-gray-400 transition-all duration-200"
-            style={{ minHeight: '38px', maxHeight: '120px' }}
+            className="w-full px-4 py-3 border-2 border-[#03AC0E] rounded-full focus:outline-none focus:border-[#03AC0E] resize-none max-h-32 disabled:bg-gray-50 disabled:cursor-not-allowed text-base leading-5 placeholder:text-gray-500 bg-white transition-colors"
+            style={{ minHeight: '48px', maxHeight: '120px' }}
           />
-
-          {/* Emoji Button */}
-          <button
-            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-            title="Emoji"
-            type="button"
-          >
-            <svg className="chat-icon-sm w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </button>
         </div>
 
         {/* Send Button */}
         <button
           onClick={handleSend}
           disabled={disabled || (!message.trim() && !selectedImage)}
-          className="chat-input-button flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#03AC0E] text-white rounded-full hover:bg-[#02850B] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md disabled:shadow-none"
+          className="flex-shrink-0 px-6 py-3 flex items-center justify-center gap-2 bg-[#03AC0E] text-white rounded-full hover:bg-[#02850B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-semibold text-base"
           title="Kirim pesan"
           type="button"
         >
-          <svg className="chat-icon-md w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-            />
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
           </svg>
+          <span>Kirim</span>
         </button>
       </div>
     </div>
