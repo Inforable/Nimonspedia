@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { SocketProvider } from './context/SocketContext';
+import { UserProvider } from './context/UserContext';
 import ChatPage from './pages/ChatPage';
 import ProfilePage from './pages/ProfilePage';
 
@@ -11,26 +12,28 @@ const AuctionPage = () => <h1 className="text-2xl p-10">Halaman Lelang</h1>;
 function App() {
   return (
     <Router>
-      <SocketProvider>
-        <Routes>
-          {/* Route Admin */}
-          <Route path="/admin/login" element={<LoginAdmin />} />
-          <Route path="/admin" element={<DashboardAdmin />} />
+      <UserProvider>
+        <SocketProvider>
+          <Routes>
+            {/* Route Admin */}
+            <Route path="/admin/login" element={<LoginAdmin />} />
+            <Route path="/admin" element={<DashboardAdmin />} />
 
-          {/* Route Fitur Lain */}
-          <Route path="/auction" element={<AuctionPage />} />
+            {/* Route Fitur Lain */}
+            <Route path="/auction" element={<AuctionPage />} />
 
-          {/* Chat Routes */}
-          <Route path="/chat" element={<ChatPage />} />
-          <Route path="/chat/:roomId" element={<ChatPage />} />
+            {/* Chat Routes */}
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat/:roomId" element={<ChatPage />} />
 
-          {/* Profile Routes */}
-          <Route path="/profile" element={<ProfilePage />} />
+            {/* Profile Routes */}
+            <Route path="/profile" element={<ProfilePage />} />
 
-          {/* Default / 404 */}
-          <Route path="/" element={<div className="p-10">Selamat Datang di Nimonspedia React!</div>} />
-        </Routes>
-      </SocketProvider>
+            {/* Default / 404 */}
+            <Route path="/" element={<div className="p-10">Selamat Datang di Nimonspedia React!</div>} />
+          </Routes>
+        </SocketProvider>
+      </UserProvider>
     </Router>
   );
 }

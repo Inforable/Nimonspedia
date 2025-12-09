@@ -1,48 +1,16 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { id } from 'date-fns/locale';
 import NewChatModal from './NewChatModal';
-import { apiPhp } from '../../api/axios';
+import { useUserContext } from '../../context/UserContext';
 import './chat-responsive.css';
 
 const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isConnected }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewChatModal, setShowNewChatModal] = useState(false);
-  const [userRole, setUserRole] = useState(null);
 
-  useEffect(() => {
-    // Fetch user data from server instead of localStorage
-    const fetchUserData = async () => {
-      try {
-        console.log('[ChatRoomList] Fetching user data from /user/me...');
-        const response = await apiPhp.get('/user/me');
-        console.log('[ChatRoomList] API Response:', response.data);
-        if (response.data.success && response.data.data) {
-          console.log('[ChatRoomList] Setting userRole to:', response.data.data.role);
-          setUserRole(response.data.data.role);
-        } else {
-          console.warn('[ChatRoomList] API response not successful or no data');
-        }
-      } catch (error) {
-        console.error('[ChatRoomList] Error fetching user data:', error);
-        // Fallback to localStorage for backward compatibility
-        const userStr = localStorage.getItem('user_data');
-        if (userStr) {
-          try {
-            const user = JSON.parse(userStr);
-            console.log('[ChatRoomList] Fallback to localStorage, role:', user.role);
-            setUserRole(user.role);
-          } catch (e) {
-            console.error('[ChatRoomList] Error parsing user data:', e);
-          }
-        } else {
-          console.warn('[ChatRoomList] No user_data in localStorage either');
-        }
-      }
-    };
-
-    fetchUserData();
-  }, []);
+  // Use centralized user context
+  const { userRole } = useUserContext();
 
   const filteredRooms = rooms.filter(room => {
     const partnerName = room.chat_partner_name || '';

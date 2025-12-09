@@ -191,7 +191,8 @@ export const useChatMessages = (roomId) => {
 
   useEffect(() => {
     if (roomId) {
-      setMessages([]);
+      // Don't clear messages immediately to prevent flickering
+      // They will be replaced when new messages are fetched
       setCursor(null);
       setHasMore(true);
       fetchMessages(false);

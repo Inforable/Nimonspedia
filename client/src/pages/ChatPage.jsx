@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ChatRoomList from '../components/chat/ChatRoomList';
 import ChatRoom from '../components/chat/ChatRoom';
@@ -6,6 +6,7 @@ import DisabledFeaturePage from '../components/DisabledFeaturePage';
 import { useChat } from '../hooks/useChat';
 import { useSocket } from '../hooks/useSocket';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import { useUserContext } from '../context/UserContext';
 import { nodeApi } from '../api/axios';
 import '../components/chat/chat-responsive.css';
 
@@ -14,11 +15,16 @@ const ChatPage = () => {
   const navigate = useNavigate();
   const { isConnected } = useSocket();
   const { rooms, loading, error } = useChat();
+  const { loading: userLoading } = useUserContext();
   const { isEnabled: chatEnabled, loading: featureLoading, reason } = useFeatureFlag('chat');
 
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Ref to track ongoing fetch and prevent duplicate requests
+  const fetchingRoomRef = useRef(null);
+  const lastFetchedRoomIdRef = useRef(null);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -36,36 +42,77 @@ const ChatPage = () => {
 
   useEffect(() => {
     const fetchRoomData = async () => {
-      if (roomId) {
-        // First, try to find room in existing rooms list
-        const room = rooms.find(r => r.room_id === parseInt(roomId));
+      if (!roomId) {
+        setSelectedRoom(null);
+        fetchingRoomRef.current = null;
+        lastFetchedRoomIdRef.current = null;
+        return;
+      }
 
-        if (room) {
-          setSelectedRoom(room);
-        } else {
-          // If not found, fetch from API (for newly created rooms)
+      // Wait for user context to finish loading before proceeding
+      if (userLoading) {
+        console.log('[ChatPage] Waiting for user context to load...');
+        return;
+      }
+
+      // Wait for initial rooms fetch to complete or start
+      // If rooms is empty and not loading, it means useChat hasn't started fetching yet
+      if (rooms.length === 0 && !loading) {
+        console.log('[ChatPage] Waiting for initial rooms fetch...');
+        return;
+      }
+
+      const roomIdInt = parseInt(roomId);
+
+      // Check if already showing the correct room (prevent unnecessary re-renders)
+      if (selectedRoom && selectedRoom.room_id === roomIdInt) {
+        return;
+      }
+
+      // First, try to find room in existing rooms list
+      const room = rooms.find(r => r.room_id === roomIdInt);
+
+      if (room) {
+        setSelectedRoom(room);
+        fetchingRoomRef.current = null;
+        lastFetchedRoomIdRef.current = roomIdInt;
+      } else {
+        // Only fetch from API if:
+        // 1. We're not already fetching this room
+        // 2. We haven't just fetched this room
+        // 3. Rooms have finished loading (to give them a chance to populate)
+        // 4. User context has finished loading
+        // 5. Initial rooms fetch has completed (rooms.length > 0 || loading finished)
+        if (
+          fetchingRoomRef.current !== roomIdInt &&
+          lastFetchedRoomIdRef.current !== roomIdInt &&
+          !loading
+        ) {
           try {
             console.log('[ChatPage] Room not found in list, fetching from API:', roomId);
+            fetchingRoomRef.current = roomIdInt;
+
             const response = await nodeApi.get(`/chat/rooms/${roomId}`);
             if (response.data.success) {
               setSelectedRoom(response.data.data);
+              lastFetchedRoomIdRef.current = roomIdInt;
             }
           } catch (error) {
             console.error('[ChatPage] Failed to fetch room data:', error);
             setSelectedRoom(null);
+          } finally {
+            fetchingRoomRef.current = null;
           }
         }
+      }
 
-        if (isMobile) {
-          setIsSidebarOpen(false);
-        }
-      } else {
-        setSelectedRoom(null);
+      if (isMobile) {
+        setIsSidebarOpen(false);
       }
     };
 
     fetchRoomData();
-  }, [roomId, rooms, isMobile]);
+  }, [roomId, rooms, isMobile, loading, userLoading, selectedRoom]);
 
   const handleRoomSelect = (room) => {
     navigate(`/chat/${room.room_id}`);
@@ -121,11 +168,21 @@ const ChatPage = () => {
       >
         {selectedRoom ? (
           <ChatRoom
+            key={selectedRoom.room_id}
             room={selectedRoom}
             onBack={handleBack}
             showBackButton={isMobile}
           />
+        ) : roomId && (userLoading || loading) ? (
+          // Show loading state when we have a roomId but data is still loading
+          <div className="flex-1 flex items-center justify-center bg-[#F8F9FA]">
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-[#03AC0E] mb-4"></div>
+              <p className="text-gray-600 font-medium">Memuat chat...</p>
+            </div>
+          </div>
         ) : (
+          // Show welcome message only when there's no roomId in URL
           <div className="flex-1 flex items-center justify-center bg-[#F8F9FA]">
             <div className="text-center px-4 animate-fade-in">
               <div className="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-[#E8F7EA] to-[#D5F7E1] rounded-full flex items-center justify-center shadow-lg">
