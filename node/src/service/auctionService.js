@@ -2,6 +2,7 @@ import db from '../config/database.js';
 import AuctionBidsRepository from '../repository/auctionBidsRepository.js';
 import AuctionsRepository from '../repository/auctionsRepository.js';
 import UserRepository from '../repository/userRepository.js';
+import NotificationService from './notificationService.js';
 
 class AuctionService {
 
@@ -58,6 +59,17 @@ class AuctionService {
             });
 
             await AuctionsRepository.updateState(conn, auctionId, bidAmount, userId, newEndTime);
+
+            if (highestBid && highestBid.bidderId !== userId) {
+                console.log(`[OUTBID] Notifying user ${highestBid.bidderId} that they've been outbid on auction ${auctionId}`);
+                await NotificationService.notifyOutbid(highestBid.bidderId, {
+                    auction_id: auctionId,
+                    product_name: auction.productName || 'Barang Lelang',
+                    current_price: bidAmount
+                });
+            } else {
+                console.log(`[OUTBID] No notification needed - same bidder or no previous bid`);
+            }
 
             await conn.query('COMMIT');
 

@@ -8,9 +8,10 @@ BEGIN;
 -- ====================================================================
 INSERT INTO "users" ("user_id", "email", "password", "role", "name", "address", "balance", "created_at") VALUES
 (1, 'buyer@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Test', 'Jl. Pembeli No. 1', 10000000, NOW()),
-(2, 'seller1@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
-(3, 'seller2@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW()),
-(4, 'admin@nimonspedia.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'ADMIN', 'Super Admin', 'Headquarters', 0, NOW());
+(2, 'buyer2@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Dua', 'Jl. Pembeli No. 2', 8000000, NOW()),
+(3, 'seller1@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
+(4, 'seller2@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW()),
+(5, 'admin@nimonspedia.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'ADMIN', 'Super Admin', 'Headquarters', 0, NOW());
 SELECT setval(pg_get_serial_sequence('users', 'user_id'), COALESCE(MAX(user_id) + 1, 1), false) FROM users;
 
 

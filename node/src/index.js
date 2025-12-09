@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 
 import adminRoute from './route/adminRoute.js';
 import auctionRoute from './route/auctionRoute.js';
+import notificationRoute from './route/notificationRoute.js';
 import auctionWorkerService from './service/auctionWorkerService.js';
 import auctionSocketHandler from './socket/AuctionSocketHandler.js';
 
@@ -41,6 +42,7 @@ app.get('/api/node', (req, res) => {
 
 app.use('/admin', adminRoute);
 app.use('/auctions', auctionRoute);
+app.use('/notifications', notificationRoute);
 
 // Initialize Socket.IO with auction handler
 auctionSocketHandler(io);

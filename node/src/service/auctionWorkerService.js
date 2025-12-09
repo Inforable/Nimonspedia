@@ -1,7 +1,7 @@
 import db from '../config/database.js';
 import AuctionsRepository from '../repository/auctionsRepository.js';
 import OrdersRepository from '../repository/ordersRepository.js'; 
-// import NotificationService from './notificationService.js'; TODO
+import NotificationService from './notificationService.js';
 
 class AuctionWorkerService {
     
@@ -114,11 +114,18 @@ class AuctionWorkerService {
                     winner_id: auction.winnerId,
                     auctionData: auctionData
                 });
+
+               
                 
-                console.log(`✅ Order created for Auction #${auctionId}, Winner: ${auction.winnerId}`);
+                console.log(`Order created for Auction #${auctionId}, Winner: ${auction.winnerId}`);
+                // Send notification to winner
+                NotificationService.notifyAuctionWin(auction.winnerId, {
+                    auction_id: auctionId,
+                    product_name: auction.productName || 'Barang Lelang', 
+                    current_price: auction.currentPrice
+                });
                 
-                // Trigger Notifikasi TODO
-                // NotificationService.send(auction.winnerId, "You won!");
+                console.log(`Notification sent to User #${auction.winnerId}`);
             } else {
                 console.log(`⚠️ Auction #${auctionId} closed without winner.`);
             }
