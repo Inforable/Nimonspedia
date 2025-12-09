@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { id } from 'date-fns/locale';
 import NewChatModal from './NewChatModal';
 import { apiPhp } from '../../api/axios';
+import './chat-responsive.css';
 
 const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isConnected }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,13 +91,13 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isCon
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      <div className="p-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between mb-4">
+    <div className="chat-sidebar flex flex-col h-full bg-white">
+      <div className="p-3 sm:p-4 border-b border-gray-200 bg-white">
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Chat</h1>
+            <h1 className="chat-title text-lg sm:text-xl font-bold text-gray-900">Chat</h1>
             {isConnected && (
-              <p className="text-xs text-[#03AC0E] font-medium flex items-center mt-0.5">
+              <p className="chat-subtitle text-xs text-[#03AC0E] font-medium flex items-center mt-0.5">
                 <span className="w-1.5 h-1.5 bg-[#03AC0E] rounded-full mr-1.5"></span>
                 Terhubung
               </p>
@@ -105,7 +106,7 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isCon
           {userRole === 'BUYER' && (
             <button
               onClick={() => setShowNewChatModal(true)}
-              className="bg-[#03AC0E] hover:bg-[#02850B] text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95"
+              className="chat-new-button bg-[#03AC0E] hover:bg-[#02850B] text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95"
             >
               + Chat Baru
             </button>
@@ -118,10 +119,10 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isCon
             placeholder="Cari percakapan..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 bg-white text-gray-900 placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent text-sm transition-all duration-200"
+            className="chat-search-input w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 border border-gray-200 bg-white text-gray-900 placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent text-xs sm:text-sm transition-all duration-200"
           />
           <svg
-            className="absolute left-3 top-3 h-5 w-5 text-gray-400"
+            className="chat-icon-md absolute left-2.5 sm:left-3 top-2 sm:top-2.5 h-4 w-4 sm:h-5 sm:w-5 text-gray-400"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -198,31 +199,31 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isCon
                 <button
                   key={room.room_id}
                   onClick={() => onSelectRoom(room)}
-                  className={`w-full p-3 transition-all duration-200 text-left border-b transform focus:outline-none ${
+                  className={`chat-room-item w-full p-2.5 sm:p-3 transition-all duration-200 text-left border-b transform focus:outline-none ${
                     isSelected
                       ? 'bg-[#2a2a2a] border-[#3a3a3a] hover:bg-[#2f2f2f]'
                       : 'bg-[#1a1a1a] border-[#2a2a2a] hover:bg-[#222222]'
                   }`}
                 >
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
                     <div className="flex-shrink-0 relative">
                       {room.chat_partner_logo ? (
                         <img
                           src={room.chat_partner_logo}
                           alt={room.chat_partner_name}
-                          className={`w-12 h-12 rounded-full object-cover transition-all duration-200 ${
+                          className={`chat-avatar-md w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full object-cover transition-all duration-200 ${
                             isSelected ? 'ring-2 ring-[#03AC0E]' : ''
                           }`}
                         />
                       ) : (
-                        <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-[#03AC0E] to-[#02850B] flex items-center justify-center text-white font-bold shadow-sm transition-all duration-200 ${
+                        <div className={`chat-avatar-md w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-[#03AC0E] to-[#02850B] flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-sm transition-all duration-200 ${
                           isSelected ? 'ring-2 ring-[#03AC0E]' : ''
                         }`}>
                           {room.chat_partner_name?.charAt(0).toUpperCase() || '?'}
                         </div>
                       )}
                       {room.unread_count > 0 && (
-                        <div className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-[#FF6B6B] text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md px-1.5 animate-pulse">
+                        <div className="absolute -top-1 -right-1 min-w-[18px] sm:min-w-[20px] h-4 sm:h-5 bg-[#FF6B6B] text-white text-[10px] sm:text-xs font-bold rounded-full flex items-center justify-center shadow-md px-1 sm:px-1.5 animate-pulse">
                           {room.unread_count > 9 ? '9+' : room.unread_count}
                         </div>
                       )}
@@ -230,18 +231,18 @@ const ChatRoomList = ({ rooms, selectedRoom, onSelectRoom, loading, error, isCon
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
-                        <h3 className={`text-sm font-bold truncate transition-colors duration-200 ${
+                        <h3 className={`chat-username text-xs sm:text-sm font-bold truncate transition-colors duration-200 ${
                           isSelected ? 'text-white' : room.unread_count > 0 ? 'text-white' : 'text-gray-200'
                         }`}>
                           {room.chat_partner_name || 'Unknown'}
                         </h3>
-                        <span className={`text-xs ml-2 flex-shrink-0 transition-colors duration-200 ${
+                        <span className={`chat-timestamp text-[10px] sm:text-xs ml-2 flex-shrink-0 transition-colors duration-200 ${
                           isSelected ? 'text-gray-300' : room.unread_count > 0 ? 'text-[#03AC0E] font-medium' : 'text-gray-400'
                         }`}>
                           {formatTimestamp(room.last_message_at)}
                         </span>
                       </div>
-                      <p className={`text-xs truncate transition-colors duration-200 flex items-center ${
+                      <p className={`chat-message-text text-[10px] sm:text-xs truncate transition-colors duration-200 flex items-center ${
                         isSelected ? 'text-gray-300' : room.unread_count > 0 ? 'text-gray-300 font-medium' : 'text-gray-500'
                       }`}>
                         {truncateMessage(

@@ -5,6 +5,7 @@ import TypingIndicator from './TypingIndicator';
 import { useChatMessages } from '../../hooks/useChatMessages';
 import { useTypingIndicator } from '../../hooks/useTypingIndicator';
 import { apiPhp } from '../../api/axios';
+import './chat-responsive.css';
 
 const ChatRoom = ({ room, onBack, showBackButton = false }) => {
   const {
@@ -81,19 +82,13 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
     setIsMenuOpen(false);
   };
 
-  const handleReportUser = () => {
-    // TODO: Implement report user functionality
-    alert('Report user functionality - coming soon!');
-    setIsMenuOpen(false);
-  };
-
   if (!room) {
     return null;
   }
 
   return (
     <div className="flex flex-col h-full bg-[#F8F9FA]">
-      <div className="px-4 py-3 border-b border-gray-200 bg-white flex items-center space-x-3 shadow-sm">
+      <div className="chat-header px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-200 bg-white flex items-center space-x-2 sm:space-x-3 shadow-sm">
         {showBackButton && (
           <button
             onClick={onBack}
@@ -115,24 +110,24 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
           </button>
         )}
 
-        <div className="flex items-center space-x-3 flex-1">
+        <div className="flex items-center space-x-2 sm:space-x-3 flex-1">
           {room.chat_partner_logo ? (
             <img
               src={room.chat_partner_logo}
               alt={room.chat_partner_name}
-              className="w-11 h-11 rounded-full object-cover border-2 border-gray-100"
+              className="chat-avatar-sm w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full object-cover border-2 border-gray-100"
             />
           ) : (
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#03AC0E] to-[#02850B] flex items-center justify-center text-white font-bold text-base shadow-sm">
+            <div className="chat-avatar-sm w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full bg-gradient-to-br from-[#03AC0E] to-[#02850B] flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-sm">
               {room.chat_partner_name?.charAt(0).toUpperCase() || '?'}
             </div>
           )}
-          <div>
-            <h2 className="text-base font-bold text-gray-900">
+          <div className="min-w-0 flex-1">
+            <h2 className="chat-title text-sm sm:text-base font-bold text-gray-900 truncate">
               {room.chat_partner_name || 'Unknown'}
             </h2>
-            <p className="text-xs text-[#03AC0E] font-medium flex items-center">
-              <span className="w-2 h-2 bg-[#03AC0E] rounded-full mr-1.5 animate-pulse"></span>
+            <p className="chat-subtitle text-xs text-[#03AC0E] font-medium flex items-center">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#03AC0E] rounded-full mr-1 sm:mr-1.5 animate-pulse"></span>
               Online
             </p>
           </div>
@@ -141,11 +136,11 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
         <div className="relative" ref={menuRef}>
           <button
             onClick={toggleMenu}
-            className="p-2 hover:bg-gray-50 rounded-full transition-colors"
+            className="p-1.5 sm:p-2 hover:bg-gray-50 rounded-full transition-colors"
             aria-label="Chat options"
           >
             <svg
-              className="h-5 w-5 text-gray-700"
+              className="chat-icon-md h-4 w-4 sm:h-5 sm:w-5 text-gray-700"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -160,47 +155,39 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
           </button>
 
           {isMenuOpen && (
-            <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 z-50 py-2 overflow-hidden">
+            <div className="absolute right-0 mt-2 w-64 sm:w-72 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-100 z-50 p-3 overflow-hidden animate-fade-in">
               <button
                 onClick={handleClearChat}
-                className="w-full text-left px-4 py-2.5 hover:bg-gray-50 text-sm text-gray-700 flex items-center space-x-3 transition-colors"
+                className="w-full text-left p-4 mb-2 bg-white hover:bg-blue-50/50 active:bg-blue-100/50 rounded-xl border-2 border-blue-300 hover:border-blue-400 transition-all flex items-center gap-4 group"
               >
-                <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-                <span className="font-medium">Hapus Chat</span>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 group-hover:from-blue-200 group-hover:to-indigo-200 flex items-center justify-center transition-all flex-shrink-0 shadow-sm">
+                  <svg className="h-6 w-6 text-blue-700 group-hover:text-blue-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </div>
+                <span className="font-bold text-lg text-gray-900 group-hover:text-blue-900">Delete Chat</span>
               </button>
 
               <button
                 onClick={handleBlockUser}
-                className="w-full text-left px-4 py-2.5 hover:bg-gray-50 text-sm text-gray-700 flex items-center space-x-3 transition-colors"
+                className="w-full text-left p-4 bg-white hover:bg-blue-50/50 active:bg-blue-100/50 rounded-xl border-2 border-blue-300 hover:border-blue-400 transition-all flex items-center gap-4 group"
               >
-                <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                </svg>
-                <span className="font-medium">Blokir Pengguna</span>
-              </button>
-
-              <div className="border-t border-gray-100 my-1"></div>
-
-              <button
-                onClick={handleReportUser}
-                className="w-full text-left px-4 py-2.5 hover:bg-red-50 text-sm text-red-600 flex items-center space-x-3 transition-colors"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <span className="font-medium">Laporkan Pengguna</span>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 group-hover:from-blue-200 group-hover:to-indigo-200 flex items-center justify-center transition-all flex-shrink-0 shadow-sm">
+                  <svg className="h-6 w-6 text-blue-700 group-hover:text-blue-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                  </svg>
+                </div>
+                <span className="font-bold text-lg text-gray-900 group-hover:text-blue-900">Block User</span>
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-[#F8F9FA]">
+      <div className="chat-message-list flex-1 overflow-y-auto bg-[#F8F9FA]">
         {error && (
-          <div className="p-4 bg-red-50 border-b border-red-100">
-            <p className="text-red-600 text-sm">{error}</p>
+          <div className="p-3 sm:p-4 bg-red-50 border-b border-red-100">
+            <p className="text-red-600 text-xs sm:text-sm">{error}</p>
           </div>
         )}
 
@@ -214,7 +201,7 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
         />
 
         {typingUsers.length > 0 && (
-          <div className="px-4 pb-2">
+          <div className="px-3 sm:px-4 pb-2">
             <TypingIndicator users={typingUsers} />
           </div>
         )}

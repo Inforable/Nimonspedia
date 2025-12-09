@@ -7,6 +7,7 @@ import { useChat } from '../hooks/useChat';
 import { useSocket } from '../hooks/useSocket';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import { nodeApi } from '../api/axios';
+import '../components/chat/chat-responsive.css';
 
 const ChatPage = () => {
   const { roomId } = useParams();
@@ -97,11 +98,11 @@ const ChatPage = () => {
   }
 
   return (
-    <div className="flex h-screen bg-[#F8F9FA]">
+    <div className="chat-container chat-page-container flex h-screen bg-[#F8F9FA]">
       <div
         className={`${
           isSidebarOpen ? 'block' : 'hidden'
-        } md:block w-full md:w-80 lg:w-96 bg-white border-r border-gray-200 flex flex-col shadow-sm transition-all duration-300 ease-in-out`}
+        } md:block w-full md:w-80 lg:w-96 bg-white border-r border-gray-200 flex flex-col shadow-sm chat-transition`}
       >
         <ChatRoomList
           rooms={rooms}
@@ -116,7 +117,7 @@ const ChatPage = () => {
       <div
         className={`${
           isSidebarOpen && isMobile ? 'hidden' : 'block'
-        } flex-1 flex flex-col transition-all duration-300 ease-in-out`}
+        } flex-1 flex flex-col chat-transition`}
       >
         {selectedRoom ? (
           <ChatRoom
@@ -164,7 +165,7 @@ const ChatPage = () => {
       {isMobile && !isSidebarOpen && (
         <button
           onClick={toggleSidebar}
-          className="fixed bottom-6 right-6 bg-[#03AC0E] hover:bg-[#02850B] text-white p-4 rounded-full shadow-xl z-40 transition-all duration-200 hover:scale-110 active:scale-95"
+          className="chat-floating-button fixed bottom-5 right-5 sm:bottom-6 sm:right-6 bg-[#03AC0E] hover:bg-[#02850B] text-white p-3 sm:p-4 rounded-full shadow-xl z-40 transition-all duration-200 hover:scale-110 active:scale-95"
         >
           <svg
             className="h-6 w-6"

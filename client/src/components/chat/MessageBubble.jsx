@@ -1,6 +1,7 @@
 import React from 'react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import './chat-responsive.css';
 
 const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
   const { message_type, content, sender_name, created_at, is_read, product_name, product_image, product_price } = message;
@@ -22,8 +23,8 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
   };
 
   return (
-    <div className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'} mb-2 px-4`}>
-      <div className={`max-w-xs lg:max-w-md xl:max-w-lg ${isOwnMessage ? 'order-2' : 'order-1'}`}>
+    <div className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'} chat-spacing-sm px-2 sm:px-3 md:px-4`}>
+      <div className={`chat-message-bubble max-w-xs sm:max-w-sm lg:max-w-md xl:max-w-lg ${isOwnMessage ? 'order-2' : 'order-1'}`}>
         {showTimestamp && (
           <div className="text-center text-xs text-gray-500 my-4 py-2">
             <span className="bg-gray-100 px-3 py-1 rounded-full">
@@ -40,11 +41,11 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
           }`}
         >
           {!isOwnMessage && (
-            <p className="text-xs font-semibold text-[#03AC0E] mb-1">{sender_name}</p>
+            <p className="chat-username text-xs font-semibold text-[#03AC0E] mb-1">{sender_name}</p>
           )}
 
           {message_type === 'text' && (
-            <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{content}</p>
+            <p className="chat-message-text text-sm whitespace-pre-wrap break-words leading-relaxed">{content}</p>
           )}
 
           {message_type === 'image' && (() => {
@@ -100,7 +101,7 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
             </div>
           )}
 
-          <div className={`flex items-center justify-end space-x-1 mt-1 ${isOwnMessage ? 'text-gray-600' : 'text-gray-500'} text-xs`}>
+          <div className={`flex items-center justify-end space-x-1 mt-1 ${isOwnMessage ? 'text-gray-600' : 'text-gray-500'} chat-timestamp text-xs`}>
             <span>{formatTime(created_at)}</span>
             {isOwnMessage && (
               <span className={is_read ? 'text-[#03AC0E]' : 'text-gray-500'}>

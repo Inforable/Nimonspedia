@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import './chat-responsive.css';
 
 const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disabled, placeholder }) => {
   const [message, setMessage] = useState('');
@@ -90,7 +91,7 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
   };
 
   return (
-    <div className="bg-white border-t border-gray-200 px-4 py-3">
+    <div className="chat-input-container bg-white border-t border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3">
       {imagePreview && (
         <div className="mb-3 relative inline-block">
           <img
@@ -115,11 +116,11 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
-          className="flex-shrink-0 w-10 h-10 flex items-center justify-center text-gray-500 hover:text-[#03AC0E] hover:bg-gray-50 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="chat-input-button flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gray-500 hover:text-[#03AC0E] hover:bg-gray-50 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           title="Lampirkan gambar"
           type="button"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="chat-icon-md w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -146,17 +147,17 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
             placeholder={placeholder || 'Ketik pesan...'}
             disabled={disabled}
             rows={1}
-            className="w-full px-4 py-2.5 pr-11 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent resize-none max-h-32 disabled:bg-gray-100 disabled:cursor-not-allowed text-sm placeholder:text-gray-400 transition-all duration-200"
-            style={{ minHeight: '42px', maxHeight: '120px' }}
+            className="chat-search-input w-full px-3 sm:px-4 py-2 sm:py-2.5 pr-10 sm:pr-11 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#03AC0E] focus:border-transparent resize-none max-h-32 disabled:bg-gray-100 disabled:cursor-not-allowed text-sm placeholder:text-gray-400 transition-all duration-200"
+            style={{ minHeight: '38px', maxHeight: '120px' }}
           />
 
           {/* Emoji Button */}
           <button
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 transition-colors duration-200"
+            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 transition-colors duration-200"
             title="Emoji"
             type="button"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="chat-icon-sm w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -170,11 +171,11 @@ const MessageInput = ({ onSendText, onSendImage, onTyping, onStopTyping, disable
         <button
           onClick={handleSend}
           disabled={disabled || (!message.trim() && !selectedImage)}
-          className="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-[#03AC0E] text-white rounded-full hover:bg-[#02850B] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md disabled:shadow-none"
+          className="chat-input-button flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#03AC0E] text-white rounded-full hover:bg-[#02850B] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md disabled:shadow-none"
           title="Kirim pesan"
           type="button"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="chat-icon-md w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
