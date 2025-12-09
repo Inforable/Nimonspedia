@@ -147,13 +147,20 @@ class AuthController extends Controller
             // Ambil data file untuk validasi
             $fileData = $this->request->files('store_logo');
 
+            // Validate password confirmation first
+            $password = $this->request->post('password', '');
+            $passwordConfirm = $this->request->post('password_confirm', '');
+
+            if ($password !== $passwordConfirm) {
+                throw new ValidationException('Password dan konfirmasi password tidak cocok.', ['password_confirm' => 'Password tidak cocok']);
+            }
+
             // Create DTO dari request data
             $registerDTO = new RegisterUserDTO(
                 name: $this->request->post('name', ''),
                 email: $this->request->post('email', ''),
-                password: $this->request->post('password', ''),
+                password: $password,
                 address: $this->request->post('address', ''),
-                password_confirm: $this->request->post('password_confirm', ''),
                 role: $this->request->post('role', 'BUYER'),
                 store_name: $this->request->post('store_name'),
                 store_description: $this->request->post('store_description')
@@ -369,6 +376,40 @@ class AuthController extends Controller
             'success' => true,
             'data' => [
                 'token' => $token
+            ]
+        ]);
+        exit;
+    }
+
+    // Get JWT token for authenticated user
+    public function getJWTToken() {
+        header('Content-Type: application/json');
+
+        if (!$this->authService->isLoggedIn()) {
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Not authenticated'
+            ]);
+            exit;
+        }
+
+        $jwtToken = $this->authService->generateJWTToken();
+
+        if (!$jwtToken) {
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Failed to generate token'
+            ]);
+            exit;
+        }
+
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'token' => $jwtToken,
+                'user' => $this->authService->getCurrentUser()
             ]
         ]);
         exit;
