@@ -149,15 +149,37 @@ export default function AuctionDetail() {
         setBidError(data.message || "Bid gagal. Silakan coba lagi.");
     };
 
+    // Listen Event: Auction Ended (auto close by timer)
+    const handleAuctionEnded = (data) => {
+        console.log("🏁 Auction Ended:", data);
+        
+        // Update auction status to ended
+        setAuction(prev => {
+            if (!prev) return prev;
+            return {
+                ...prev,
+                status: 'ended',
+                winnerId: data.winner_id,
+                currentPrice: data.final_price
+            };
+        });
+        
+        // Refresh auction data to get complete winner info
+        console.log("🔄 Refreshing auction data to get winner details...");
+        fetchAuctionData(true);
+    };
+
     socket.on('bid_update', handleBidUpdate);
     socket.on('bid_success', handleBidSuccess);
     socket.on('bid_error', handleBidError);
+    socket.on('auction_ended', handleAuctionEnded);
 
     return () => {
         socket.emit('leave_auction', id);
         socket.off('bid_update', handleBidUpdate);
         socket.off('bid_success', handleBidSuccess);
         socket.off('bid_error', handleBidError);
+        socket.off('auction_ended', handleAuctionEnded);
         console.log(`Left auction room: ${id}`);
     };
   }, [socket, id, auction?.minIncrement]);
@@ -385,6 +407,10 @@ export default function AuctionDetail() {
                             endTime={auction.endTime}
                             startTime={null}
                             status="active"
+                            onTimerEnd={() => {
+                              console.log('Timer ended, refreshing auction data...');
+                              fetchAuctionData(true);
+                            }}
                          />
                     </div>
                 )}
@@ -487,7 +513,7 @@ export default function AuctionDetail() {
                         <div className="font-bold text-gray-700 mb-1">Lelang Telah Berakhir</div>
                         <div className="text-sm text-gray-500">
                           {auction.winnerId ? (
-                            <span>Pemenang: <span className="font-bold text-gray-800">{bids[0]?.bidder_name || "User"}</span></span>
+                            <span>Pemenang: <span className="font-bold text-gray-800">{bids.find(b => b.bidder_id === auction.winnerId)?.bidder_name || "User #" + auction.winnerId}</span></span>
                           ) : (
                             "Tidak ada penawar"
                           )}

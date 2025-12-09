@@ -1,6 +1,37 @@
 import AuctionService from '../service/auctionService.js';
+import ProductsRepository from '../repository/productsRepository.js';
 
 class AuctionController {
+
+    /**
+     * GET /api/products/:id
+     * Mengambil detail produk untuk create auction page
+     */
+    static async getProduct(req, res) {
+        try {
+            const { id } = req.params;
+            const product = await ProductsRepository.findById(id);
+
+            if (!product) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Produk tidak ditemukan'
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                data: product
+            });
+
+        } catch (error) {
+            console.error('Error in getProduct:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Gagal mengambil detail produk'
+            });
+        }
+    }
 
     /**
      * GET /api/auctions

@@ -8,6 +8,12 @@ class AuctionWorkerService {
     constructor() {
         this.isRunning = false;
         this.CHECK_INTERVAL = 5000;
+        this.io = null;
+    }
+
+    setIO(io) {
+        this.io = io;
+        console.log(" Socket.IO injected into Auction Worker");
     }
 
     start() {
@@ -56,33 +62,71 @@ class AuctionWorkerService {
 
             // Double check
             if (!auction || auction.status !== 'active') {
-                await conn.rollback();
+                await conn.query('ROLLBACK');
                 return;
             }
 
-            console.log(`Closing Auction #${auctionId}...`);
+            console.log(`🔚 Closing Auction #${auctionId}...`);
 
+            // Close auction with winner
             await AuctionsRepository.closeAuction(conn, auctionId, auction.winnerId);
 
+            // Emit Socket.IO event for real-time update
+            if (this.io) {
+                const eventData = {
+                    auction_id: auctionId,
+                    winner_id: auction.winnerId,
+                    final_price: auction.currentPrice,
+                    status: 'ended'
+                };
+                
+                // Emit to specific auction room (for detail page viewers)
+                this.io.to(`auction_${auctionId}`).emit('auction_ended', eventData);
+                
+                // Emit globally (for auction list viewers)
+                this.io.emit('auction_ended', eventData);
+                
+                console.log(`📡 Emitted auction_ended event for auction #${auctionId}`);
+            }
+
             if (auction.winnerId) {
-                await OrdersRepository.createFromAuction(conn, {
-                    userId: auction.winnerId,
-                    productId: auction.productId,
+                // Get product's store_id for order creation
+                const productQuery = `
+                    SELECT p.store_id 
+                    FROM products p
+                    WHERE p.product_id = $1
+                `;
+                const productResult = await conn.query(productQuery, [auction.productId]);
+                
+                if (productResult.rows.length === 0) {
+                    throw new Error('Product not found');
+                }
+
+                const auctionData = {
+                    product_id: auction.productId,
                     quantity: auction.quantity,
-                    finalPrice: auction.currentPrice
+                    current_price: auction.currentPrice,
+                    store_id: productResult.rows[0].store_id
+                };
+
+                // Create order for winner
+                await OrdersRepository.createOrderFromAuction({
+                    winner_id: auction.winnerId,
+                    auctionData: auctionData
                 });
-                console.log(` Order created for Auction #${auctionId}`);
+                
+                console.log(`✅ Order created for Auction #${auctionId}, Winner: ${auction.winnerId}`);
                 
                 // Trigger Notifikasi TODO
                 // NotificationService.send(auction.winnerId, "You won!");
             } else {
-                console.log(`Auction #${auctionId} closed without winner.`);
+                console.log(`⚠️ Auction #${auctionId} closed without winner.`);
             }
 
             await conn.query('COMMIT');
 
         } catch (error) {
-            console.error(`Failed to finalize auction #${auctionId}`, error);
+            console.error(`❌ Failed to finalize auction #${auctionId}:`, error);
             await conn.query('ROLLBACK'); 
         } finally {
             if (conn) conn.release();

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 
-const CountdownTimer = ({ endTime, startTime, status }) => {
+const CountdownTimer = ({ endTime, startTime, status, onTimerEnd }) => {
   const [timeLeft, setTimeLeft] = useState('');
   const [isUrgent, setIsUrgent] = useState(false);
+  const [hasEnded, setHasEnded] = useState(false);
 
   useEffect(() => {
     const calculateTimeLeft = () => {
@@ -16,6 +17,12 @@ const CountdownTimer = ({ endTime, startTime, status }) => {
       if (difference <= 0) {
         setTimeLeft(status === 'scheduled' ? 'Dimulai!' : 'Selesai!');
         setIsUrgent(false);
+        
+        // Trigger callback when timer ends (only once)
+        if (!hasEnded && onTimerEnd) {
+          setHasEnded(true);
+          onTimerEnd();
+        }
         return;
       }
 
@@ -49,7 +56,12 @@ const CountdownTimer = ({ endTime, startTime, status }) => {
     const interval = setInterval(calculateTimeLeft, 1000);
 
     return () => clearInterval(interval);
-  }, [endTime, startTime, status]);
+  }, [endTime, startTime, status, onTimerEnd, hasEnded]);
+
+  // Reset hasEnded when endTime or status changes
+  useEffect(() => {
+    setHasEnded(false);
+  }, [endTime, status]);
 
   return (
     <div className={`font-bold ${isUrgent ? 'text-red-600 animate-pulse' : 'text-gray-700'}`}>

@@ -47,8 +47,8 @@ class AuctionService {
             const timeLeft = auction.getTimeLeft(); 
             let newEndTime = auction.endTime;
             
-            if (timeLeft <= 15000) { 
-                newEndTime = new Date(Date.now() + 15000); 
+            if (timeLeft < 15000) { 
+                newEndTime = new Date(Date.now() + 16000); // +16 detik untuk kompensasi network delay
             }
 
             await AuctionBidsRepository.createBid(conn, { 
@@ -238,6 +238,51 @@ class AuctionService {
 
         } catch (error) {
             await conn.query('ROLLBACK');
+            throw error;
+        } finally {
+            conn.release();
+        }
+    }
+
+    createAuction = async ({ product_id, starting_price, min_increment, quantity, start_time, end_time }) => {
+        const conn = await db.connect();
+
+        try {
+            // Validate required fields
+            if (!product_id || !starting_price || !min_increment || !start_time || !end_time) {
+                throw new Error('Missing required fields');
+            }
+
+            // Validate start time is in the future
+            const startDate = new Date(start_time);
+            const now = new Date();
+            if (startDate <= now) {
+                throw new Error('Start time must be in the future');
+            }
+
+            // Validate end time is after start time
+            const endDate = new Date(end_time);
+            if (endDate <= startDate) {
+                throw new Error('End time must be after start time');
+            }
+
+            // Set current price same as starting price
+            const current_price = starting_price;
+
+            // Create auction
+            const newAuction = await AuctionsRepository.create(conn, {
+                product_id,
+                starting_price,
+                current_price,
+                min_increment,
+                quantity: quantity || 1,
+                start_time,
+                end_time
+            });
+
+            return newAuction;
+
+        } catch (error) {
             throw error;
         } finally {
             conn.release();

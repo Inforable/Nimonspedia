@@ -3,6 +3,9 @@ import AuctionController from '../controller/auctionController.js';
 
 const router = express.Router();
 
+// Route Get Product Detail: GET /api/products/:id (for create auction)
+router.get('/products/:id', AuctionController.getProduct);
+
 // Route List: GET /api/auctions?status=active&page=1
 router.get('/', AuctionController.index);
 

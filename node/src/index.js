@@ -45,7 +45,8 @@ app.use('/auctions', auctionRoute);
 // Initialize Socket.IO with auction handler
 auctionSocketHandler(io);
 
-// Start auction worker service
+// Inject Socket.IO to auction worker service and start
+auctionWorkerService.setIO(io);
 auctionWorkerService.start();
 
 const PORT = 3000;
