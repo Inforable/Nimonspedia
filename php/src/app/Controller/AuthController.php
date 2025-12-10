@@ -381,10 +381,10 @@ class AuthController extends Controller
         exit;
     }
 
-    // Get JWT token for authenticated user
-    public function getJWTToken() {
+    // Validate Session for Node.js Socket.IO
+    public function validateSession() {
         header('Content-Type: application/json');
-
+        
         if (!$this->authService->isLoggedIn()) {
             http_response_code(401);
             echo json_encode([
@@ -394,22 +394,14 @@ class AuthController extends Controller
             exit;
         }
 
-        $jwtToken = $this->authService->generateJWTToken();
-
-        if (!$jwtToken) {
-            http_response_code(500);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Failed to generate token'
-            ]);
-            exit;
-        }
-
         echo json_encode([
             'success' => true,
-            'data' => [
-                'token' => $jwtToken,
-                'user' => $this->authService->getCurrentUser()
+            'user' => [
+                'user_id' => $_SESSION['user_id'] ?? null,
+                'user_email' => $_SESSION['user_email'] ?? null,
+                'user_name' => $_SESSION['user_name'] ?? null,
+                'user_role' => $_SESSION['user_role'] ?? null,
+                'user_balance' => $_SESSION['user_balance'] ?? 0
             ]
         ]);
         exit;

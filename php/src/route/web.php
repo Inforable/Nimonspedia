@@ -47,6 +47,9 @@ $router->get('/dashboard', 'AuthController@dashboard')
 // API for Get CSRF Token
 $router->get('/api/csrf-token', 'AuthController@getCsrfToken');
 
+// API for Validate Session (for Node.js Socket.IO)
+$router->get('/api/validate-session', 'AuthController@validateSession');
+
 // Home / Product Discovery Page
 $router->get('/', 'ProductDiscoveryController@index');
 

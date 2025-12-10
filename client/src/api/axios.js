@@ -42,10 +42,11 @@ apiNode.interceptors.response.use(
 
 // Instance untuk PHP
 export const apiPhp = axios.create({
-  baseURL: 'http://localhost:8080/api/php',
+  baseURL: 'http://localhost:8080',
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Send cookies with requests
   withCredentials: true,
 });
 

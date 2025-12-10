@@ -12,6 +12,10 @@ const __dirname = path.dirname(__filename);
 
 // Import routes
 import adminRoute from './route/adminRoute.js';
+import auctionRoute from './route/auctionRoute.js';
+import notificationRoute from './route/notificationRoute.js';
+import auctionWorkerService from './service/auctionWorkerService.js';
+import auctionSocketHandler from './socket/AuctionSocketHandler.js';
 
 // Import chat modules (using dynamic import for CommonJS modules)
 let chatRoutes, chatHandlers, socketAuthMiddleware;
@@ -113,6 +117,15 @@ async function initializeChatFeature() {
         console.log('User disconnected:', socket.id);
       });
     });
+app.use('/auctions', auctionRoute);
+app.use('/notifications', notificationRoute);
+
+// Initialize Socket.IO with auction handler
+auctionSocketHandler(io);
+
+// Inject Socket.IO to auction worker service and start
+auctionWorkerService.setIO(io);
+auctionWorkerService.start();
 
     console.log('✓ Chat WebSocket handlers loaded');
     console.log('✓ Chat feature fully initialized');
@@ -129,4 +142,5 @@ httpServer.listen(PORT, async () => {
   console.log(`Node.js Service berjalan di port ${PORT}`);
   console.log('Initializing chat feature...');
   await initializeChatFeature();
+  console.log(`Socket.IO ready for connections`);
 });
