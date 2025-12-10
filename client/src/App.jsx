@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
+import { UserProvider } from './context/UserContext';
 import AuctionList from './pages/auctionList.jsx';
 import AuctionDetail from './pages/auctionDetail.jsx';
 import CreateAuction from './pages/createAuction.jsx';
@@ -73,24 +74,25 @@ function App() {
     <Router>
       <AuthProvider>
         <FeatureFlagProvider>
-          <SocketProvider>
-            <Routes>
-              {/* Home Route */}
+          <UserProvider>
+        <SocketProvider>
+              <Routes>
+                {/* Home Route */}
               <Route path="/" element={<div className="p-10 text-center text-xl">Selamat Datang di Nimonspedia!</div>} />
               
               {/* Admin Routes */}
-              <Route path="/admin/login" element={<LoginAdmin />} />
-              <Route path="/admin" element={
+                <Route path="/admin/login" element={<LoginAdmin />} />
+                <Route path="/admin" element={
                 <ProtectedRoute>
                   <DashboardAdmin />
                 </ProtectedRoute>
               } />
 
-              {/* Disabled Feature Route */}
+                {/* Disabled Feature Route */}
               <Route path="/disabled" element={<DisabledPage />} />
 
               {/* Auction Route */}
-              <Route path="/auction" element={
+                <Route path="/auction" element={
                 <ProtectedRoute>
                   <FeatureGuard feature="auction">
                     <AuctionPage />
@@ -136,6 +138,18 @@ function App() {
         {/* Default / 404 */}
         <Route path="/" element={<div className="p-10">Selamat Datang di Nimonspedia React!</div>} />
       </Routes>
+            {/* Chat Routes */}
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat/:roomId" element={<ChatPage />} />
+
+            {/* Profile Routes */}
+            <Route path="/profile" element={<ProfilePage />} />
+
+            {/* Default / 404 */}
+            <Route path="/" element={<div className="p-10">Selamat Datang di Nimonspedia React!</div>} />
+          </Routes>
+        </SocketProvider>
+      </UserProvider>
     </Router>
   );
 }

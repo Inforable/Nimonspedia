@@ -129,14 +129,18 @@ class StoreController extends Controller
     public function dashboard() {
         try {
             $sellerId = $this->authService->getCurrentUserId();
+            error_log("Seller dashboard accessed by user_id: " . $sellerId);
 
             // ambil data toko
             $store = $this->storeRepo->findByUserId($sellerId);
             if (!$store) {
-                // Jika seller (karena lolos middleware) tapi belum punya toko (misal: proses registrasi gagal)
-                $this->authService->setFlashMessage('error', 'Profil toko Anda tidak ditemukan.');
-                return $this->redirect('/logout');
+                error_log("Store not found for seller user_id: " . $sellerId);
+                $this->authService->setFlashMessage('error', 'Profil toko Anda tidak ditemukan. Silakan hubungi admin.');
+                $this->authService->logoutUser();
+                return $this->redirect('/login');
             }
+
+            error_log("Store found for seller user_id: " . $sellerId . ", store_id: " . $store->getId());
 
             // Use StoreService for dashboard statistics
             $stats = $this->storeService->getDashboardStats($sellerId);

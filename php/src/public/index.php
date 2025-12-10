@@ -1,11 +1,32 @@
 <?php
 
-// start session
-session_start();
-
 // autoloader
 require_once __DIR__ . '/../app/Core/Autoloader.php';
 (new \Core\Autoloader())->register();
+
+// Setup database connection for session handler
+try {
+    $config = require __DIR__ . '/../config/database.php';
+
+    $dsn = "{$config['driver']}:host={$config['host']};port={$config['port']};dbname={$config['database']}";
+
+    $sessionPdo = new \PDO(
+        $dsn,
+        $config['username'],
+        $config['password'],
+        $config['options']
+    );
+
+    // Register database session handler
+    $sessionHandler = new \Core\DatabaseSessionHandler($sessionPdo);
+    session_set_save_handler($sessionHandler, true);
+} catch (\PDOException $e) {
+    // Fallback to file-based sessions if database connection fails
+    error_log('Database session handler failed, using file-based sessions: ' . $e->getMessage());
+}
+
+// start session
+session_start();
 
 // buat container untuk dependency injection
 $container = new \Core\Container();

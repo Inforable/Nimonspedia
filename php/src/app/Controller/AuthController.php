@@ -394,6 +394,19 @@ class AuthController extends Controller
             exit;
         }
 
+        $userId = $this->authService->getCurrentUserId();
+        $user = $this->userRepo->find($userId);
+
+        if (!$user) {
+            http_response_code(404);
+            echo json_encode([
+                'success' => false,
+                'message' => 'User not found'
+            ]);
+            exit;
+        }
+
+        // Return user data (exclude sensitive fields)
         echo json_encode([
             'success' => true,
             'user' => [

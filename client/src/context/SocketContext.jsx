@@ -16,48 +16,53 @@ export const SocketProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [reconnectAttempts, setReconnectAttempts] = useState(0);
 
-  // WebSocket server URL - adjust based on environment
   const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3000';
 
   const connect = useCallback(() => {
-    // Don't create new connection if already connected
     if (socket?.connected) {
-      console.log('Socket already connected');
+      console.log('[SocketContext] Already connected, skipping...');
       return;
     }
 
-    console.log('Connecting to WebSocket server...');
+    // BUYER & SELLER: Menggunakan PHP session cookies (withCredentials: true)
+    // ADMIN: Menggunakan JWT token dari localStorage (admin_token)
+    const adminToken = localStorage.getItem('admin_token');
 
-    // Get authentication token (JWT token for regular users or admin token)
-    const token = localStorage.getItem('jwt_token') || localStorage.getItem('admin_token');
+    console.log('[SocketContext] 🔌 Connecting to WebSocket...', {
+      url: SOCKET_URL,
+      authMethod: adminToken ? 'JWT (Admin)' : 'PHP Session (Buyer/Seller)',
+      hasAdminToken: !!adminToken
+    });
 
-    // Create socket connection
-    const newSocket = io(SOCKET_URL, {
+    const socketOptions = {
       transports: ['websocket', 'polling'],
-      withCredentials: true, // Important for session cookies
-      auth: {
-        token: token || undefined
-      },
+      withCredentials: true, // PENTING: Untuk mengirim PHP session cookies
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       reconnectionAttempts: 5
-    });
+    };
 
-    // Connection event handlers
+    // Hanya tambahkan token jika admin
+    if (adminToken) {
+      socketOptions.auth = {
+        token: adminToken
+      };
+    }
+
+    const newSocket = io(SOCKET_URL, socketOptions);
+
     newSocket.on('connect', () => {
-      console.log('✓ Connected to WebSocket server:', newSocket.id);
+      console.log('[SocketContext] ✅ Connected to WebSocket server');
       setIsConnected(true);
       setReconnectAttempts(0);
     });
 
     newSocket.on('disconnect', (reason) => {
-      console.log('✗ Disconnected from WebSocket server:', reason);
+      console.log('[SocketContext] ❌ Disconnected from WebSocket:', reason);
       setIsConnected(false);
 
-      // Auto-reconnect on certain disconnect reasons
       if (reason === 'io server disconnect') {
-        // Server disconnected, need to reconnect manually
         setTimeout(() => {
           newSocket.connect();
         }, 1000);
@@ -65,30 +70,29 @@ export const SocketProvider = ({ children }) => {
     });
 
     newSocket.on('connect_error', (error) => {
-      console.error('WebSocket connection error:', error.message);
+      console.error('[SocketContext] ❌ Connection error:', error.message);
       setIsConnected(false);
       setReconnectAttempts(prev => prev + 1);
     });
 
     newSocket.on('reconnect', (attemptNumber) => {
-      console.log('Reconnected after', attemptNumber, 'attempts');
+      console.log('[SocketContext] 🔄 Reconnected on attempt:', attemptNumber);
       setIsConnected(true);
       setReconnectAttempts(0);
     });
 
     newSocket.on('reconnect_attempt', (attemptNumber) => {
-      console.log('Reconnection attempt', attemptNumber);
+      console.log('[SocketContext] 🔄 Reconnect attempt:', attemptNumber);
       setReconnectAttempts(attemptNumber);
     });
 
     newSocket.on('reconnect_failed', () => {
-      console.error('Failed to reconnect to WebSocket server');
+      console.error('[SocketContext] ❌ Reconnection failed');
       setIsConnected(false);
     });
 
-    // Global error handler
     newSocket.on('error', (error) => {
-      console.error('Socket error:', error);
+      console.error('[SocketContext] ❌ Socket error:', error);
     });
 
     setSocket(newSocket);
@@ -98,39 +102,40 @@ export const SocketProvider = ({ children }) => {
 
   const disconnect = useCallback(() => {
     if (socket) {
-      console.log('Disconnecting from WebSocket server...');
       socket.disconnect();
       setSocket(null);
       setIsConnected(false);
     }
   }, [socket]);
 
-  // Connect on mount if user is authenticated
   useEffect(() => {
-    // Check if user is logged in (check for JWT token or user data)
-    const token = localStorage.getItem('jwt_token') || localStorage.getItem('admin_token');
-    const user = localStorage.getItem('user_data');
+    // For BUYER/SELLER: Auto-connect immediately (using PHP session cookies)
+    // For ADMIN: Wait for token to be set (manual connect from AdminPage)
+    const adminToken = localStorage.getItem('admin_token');
 
-    if (token || user) {
+    if (!adminToken) {
+      console.log('[SocketContext] No admin token, auto-connecting with PHP session...');
       connect();
+    } else {
+      console.log('[SocketContext] Admin token found, waiting for explicit connect...');
     }
 
-    // Cleanup on unmount
     return () => {
       if (socket) {
         socket.disconnect();
       }
     };
-  }, []); // Only run once on mount
+  }, [connect]);
 
-  // Reconnect when user logs in
   useEffect(() => {
+    // Handle storage event from other tabs (hanya untuk admin_token)
     const handleStorageChange = (e) => {
-      if ((e.key === 'jwt_token' || e.key === 'user_data') && e.newValue) {
-        // User logged in
-        connect();
-      } else if ((e.key === 'jwt_token' || e.key === 'user_data') && !e.newValue) {
-        // User logged out
+      if (e.key === 'admin_token' && e.newValue) {
+        console.log('[SocketContext] Admin token change detected, reconnecting...');
+        disconnect();
+        setTimeout(() => connect(), 500);
+      } else if (e.key === 'admin_token' && !e.newValue) {
+        console.log('[SocketContext] Admin token removed, disconnecting...');
         disconnect();
       }
     };

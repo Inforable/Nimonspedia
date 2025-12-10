@@ -1,0 +1,537 @@
+/*
+ * Responsive CSS for Chat Components
+ * Target screen sizes: 1280x768 and 400x800
+ */
+
+/* ========================================
+   BASE STYLES (All Screens)
+   ======================================== */
+.chat-container {
+  display: flex;
+  height: 100vh;
+  background-color: #F8F9FA;
+}
+
+.chat-message-bubble {
+  max-width: 80%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ========================================
+   LARGE SCREENS (1280px and above)
+   ======================================== */
+@media (min-width: 1280px) {
+  /* Chat sidebar optimal width for large screens */
+  .chat-sidebar {
+    width: 384px; /* 96 * 4 = 384px (lg:w-96) */
+    min-width: 384px;
+  }
+
+  /* Message bubbles can be wider */
+  .chat-message-bubble {
+    max-width: 65%;
+  }
+
+  /* Modal dialog comfortable size */
+  .chat-modal-content {
+    max-width: 672px; /* 2xl */
+  }
+
+  /* Input area spacing */
+  .chat-input-container {
+    padding: 1rem 1.5rem;
+  }
+
+  /* Avatar sizes */
+  .chat-avatar-sm {
+    width: 2.75rem; /* 44px */
+    height: 2.75rem;
+  }
+
+  .chat-avatar-md {
+    width: 3rem; /* 48px */
+    height: 3rem;
+  }
+
+  /* Font sizes */
+  .chat-username {
+    font-size: 1rem;
+  }
+
+  .chat-message-text {
+    font-size: 0.9375rem; /* 15px */
+  }
+
+  .chat-timestamp {
+    font-size: 0.75rem;
+  }
+}
+
+/* ========================================
+   MEDIUM SCREENS (768px to 1279px)
+   ======================================== */
+@media (min-width: 768px) and (max-width: 1279px) {
+  /* Chat sidebar medium width */
+  .chat-sidebar {
+    width: 320px; /* 80 * 4 = 320px (md:w-80) */
+    min-width: 320px;
+  }
+
+  /* Message bubbles moderate size */
+  .chat-message-bubble {
+    max-width: 70%;
+  }
+
+  /* Modal dialog moderate size */
+  .chat-modal-content {
+    max-width: 600px;
+  }
+
+  /* Input area spacing */
+  .chat-input-container {
+    padding: 0.875rem 1rem;
+  }
+
+  /* Avatar sizes */
+  .chat-avatar-sm {
+    width: 2.5rem; /* 40px */
+    height: 2.5rem;
+  }
+
+  .chat-avatar-md {
+    width: 2.75rem; /* 44px */
+    height: 2.75rem;
+  }
+
+  /* Font sizes */
+  .chat-username {
+    font-size: 0.9375rem;
+  }
+
+  .chat-message-text {
+    font-size: 0.875rem; /* 14px */
+  }
+
+  .chat-timestamp {
+    font-size: 0.6875rem;
+  }
+}
+
+/* ========================================
+   MOBILE SCREENS (400px to 767px)
+   ======================================== */
+@media (min-width: 400px) and (max-width: 767px) {
+  /* Full width sidebar on mobile */
+  .chat-sidebar {
+    width: 100%;
+  }
+
+  /* Message bubbles take more space */
+  .chat-message-bubble {
+    max-width: 85%;
+    padding: 0.625rem 0.75rem; /* Reduced padding */
+  }
+
+  /* Modal takes full width with margin */
+  .chat-modal-content {
+    max-width: calc(100% - 2rem);
+    margin: 1rem;
+  }
+
+  /* Compact input area */
+  .chat-input-container {
+    padding: 0.75rem;
+  }
+
+  /* Smaller buttons */
+  .chat-input-button {
+    width: 2.25rem; /* 36px instead of 40px */
+    height: 2.25rem;
+  }
+
+  /* Smaller avatars */
+  .chat-avatar-sm {
+    width: 2.25rem; /* 36px */
+    height: 2.25rem;
+  }
+
+  .chat-avatar-md {
+    width: 2.5rem; /* 40px */
+    height: 2.5rem;
+  }
+
+  /* Adjusted font sizes */
+  .chat-username {
+    font-size: 0.875rem;
+  }
+
+  .chat-message-text {
+    font-size: 0.8125rem; /* 13px */
+  }
+
+  .chat-timestamp {
+    font-size: 0.625rem;
+  }
+
+  /* Compact header */
+  .chat-header {
+    padding: 0.75rem;
+  }
+
+  /* Smaller icons */
+  .chat-icon-sm {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .chat-icon-md {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE (below 400px)
+   ======================================== */
+@media (max-width: 399px) {
+  /* Ultra compact design */
+  .chat-sidebar {
+    width: 100%;
+  }
+
+  /* Message bubbles take even more space */
+  .chat-message-bubble {
+    max-width: 90%;
+    padding: 0.5rem 0.625rem; /* Minimal padding */
+  }
+
+  /* Modal full screen approach */
+  .chat-modal-content {
+    max-width: calc(100% - 1rem);
+    margin: 0.5rem;
+  }
+
+  /* Very compact input area */
+  .chat-input-container {
+    padding: 0.625rem 0.5rem;
+  }
+
+  /* Smaller buttons */
+  .chat-input-button {
+    width: 2rem; /* 32px */
+    height: 2rem;
+  }
+
+  /* Smaller avatars */
+  .chat-avatar-sm {
+    width: 2rem; /* 32px */
+    height: 2rem;
+  }
+
+  .chat-avatar-md {
+    width: 2.25rem; /* 36px */
+    height: 2.25rem;
+  }
+
+  /* Smaller font sizes */
+  .chat-username {
+    font-size: 0.8125rem;
+  }
+
+  .chat-message-text {
+    font-size: 0.75rem; /* 12px */
+  }
+
+  .chat-timestamp {
+    font-size: 0.625rem;
+  }
+
+  /* Compact header */
+  .chat-header {
+    padding: 0.625rem 0.5rem;
+  }
+
+  /* Smaller icons */
+  .chat-icon-sm {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .chat-icon-md {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* Reduce search bar padding */
+  .chat-search-input {
+    padding: 0.5rem 0.75rem 0.5rem 2rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Compact list items */
+  .chat-room-item {
+    padding: 0.625rem 0.5rem;
+  }
+}
+
+/* ========================================
+   LANDSCAPE ORIENTATION (Mobile)
+   ======================================== */
+@media (max-width: 767px) and (orientation: landscape) {
+  /* Optimize for landscape mobile */
+  .chat-container {
+    height: 100vh;
+  }
+
+  /* Reduce header height */
+  .chat-header {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Compact input area for more message space */
+  .chat-input-container {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Smaller avatars in landscape */
+  .chat-avatar-sm,
+  .chat-avatar-md {
+    width: 1.75rem; /* 28px */
+    height: 1.75rem;
+  }
+}
+
+/* ========================================
+   SPECIFIC FIXES FOR 1280x768
+   ======================================== */
+@media (width: 1280px) and (height: 768px) {
+  /* Optimize vertical space */
+  .chat-message-list {
+    max-height: calc(100vh - 180px);
+  }
+
+  .chat-sidebar {
+    max-height: 100vh;
+  }
+}
+
+/* ========================================
+   SPECIFIC FIXES FOR 400x800
+   ======================================== */
+@media (max-width: 400px) {
+  /* Full width utilization */
+  .chat-page-container {
+    padding: 0;
+  }
+
+  /* Message list optimization */
+  .chat-message-list {
+    padding: 0.5rem;
+  }
+
+  /* Floating button positioning */
+  .chat-floating-button {
+    bottom: 1.25rem;
+    right: 1.25rem;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  /* New chat button compact */
+  .chat-new-button {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Store list in modal */
+  .chat-store-item {
+    padding: 0.625rem;
+  }
+
+  /* Store avatar in modal */
+  .chat-store-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+@media (max-width: 767px) {
+  .mobile-hide {
+    display: none !important;
+  }
+
+  .mobile-show {
+    display: block !important;
+  }
+
+  .mobile-full-width {
+    width: 100% !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .desktop-hide {
+    display: none !important;
+  }
+
+  .desktop-show {
+    display: block !important;
+  }
+}
+
+/* ========================================
+   TYPOGRAPHY RESPONSIVE
+   ======================================== */
+@media (max-width: 400px) {
+  .chat-title {
+    font-size: 1.125rem; /* 18px */
+  }
+
+  .chat-subtitle {
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 401px) and (max-width: 767px) {
+  .chat-title {
+    font-size: 1.25rem; /* 20px */
+  }
+
+  .chat-subtitle {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-title {
+    font-size: 1.5rem; /* 24px */
+  }
+
+  .chat-subtitle {
+    font-size: 0.875rem;
+  }
+}
+
+/* ========================================
+   SPACING RESPONSIVE
+   ======================================== */
+@media (max-width: 400px) {
+  .chat-spacing-sm {
+    margin-bottom: 0.375rem;
+  }
+
+  .chat-spacing-md {
+    margin-bottom: 0.5rem;
+  }
+
+  .chat-spacing-lg {
+    margin-bottom: 0.75rem;
+  }
+}
+
+@media (min-width: 401px) {
+  .chat-spacing-sm {
+    margin-bottom: 0.5rem;
+  }
+
+  .chat-spacing-md {
+    margin-bottom: 0.75rem;
+  }
+
+  .chat-spacing-lg {
+    margin-bottom: 1rem;
+  }
+}
+
+/* ========================================
+   DROPDOWN MENU RESPONSIVE
+   ======================================== */
+.chat-dropdown-menu {
+  min-width: 176px; /* 44 * 4 = 176px for mobile */
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 400px) {
+  .chat-dropdown-menu {
+    min-width: 160px;
+    right: -8px; /* Slight offset on very small screens */
+  }
+
+  .chat-dropdown-item {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .chat-dropdown-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+@media (min-width: 401px) and (max-width: 767px) {
+  .chat-dropdown-menu {
+    min-width: 176px;
+  }
+
+  .chat-dropdown-item {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  .chat-dropdown-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-dropdown-menu {
+    min-width: 192px;
+  }
+
+  .chat-dropdown-item {
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .chat-dropdown-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* ========================================
+   ANIMATION & TRANSITIONS
+   ======================================== */
+.chat-transition {
+  transition: all 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-transition {
+    transition: none;
+  }
+
+  .animate-fade-in {
+    animation: none;
+  }
+}

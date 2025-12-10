@@ -11,12 +11,10 @@ const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
-// Configure multer for image upload
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     const uploadDir = path.join(__dirname, '../../../uploads/chat');
 
-    // Create directory if it doesn't exist
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -32,7 +30,7 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB max
+    fileSize: 5 * 1024 * 1024
   },
   fileFilter: function (req, file, cb) {
     const allowedTypes = /jpeg|jpg|png|gif|webp/;
@@ -47,10 +45,6 @@ const upload = multer({
   }
 });
 
-/**
- * GET /api/node/chat/rooms
- * Get all chat rooms for the authenticated user
- */
 router.get('/rooms', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -69,7 +63,6 @@ router.get('/rooms', authMiddleware, async (req, res) => {
       data: result
     });
   } catch (error) {
-    console.error('Error fetching chat rooms:', error);
     res.status(error.message.includes('Unauthorized') ? 403 : 500).json({
       success: false,
       message: error.message || 'Failed to fetch chat rooms'
@@ -77,10 +70,6 @@ router.get('/rooms', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * GET /api/node/chat/rooms/:roomId
- * Get chat room details
- */
 router.get('/rooms/:roomId', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -93,7 +82,6 @@ router.get('/rooms/:roomId', authMiddleware, async (req, res) => {
       data: room
     });
   } catch (error) {
-    console.error('Error fetching chat room:', error);
     res.status(error.message.includes('Unauthorized') ? 403 : 404).json({
       success: false,
       message: error.message || 'Failed to fetch chat room'
@@ -101,10 +89,6 @@ router.get('/rooms/:roomId', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * POST /api/node/chat/rooms
- * Create a new chat room
- */
 router.post('/rooms', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -129,7 +113,6 @@ router.post('/rooms', authMiddleware, async (req, res) => {
       data: room
     });
   } catch (error) {
-    console.error('Error creating chat room:', error);
     res.status(error.message.includes('Unauthorized') ? 403 : 500).json({
       success: false,
       message: error.message || 'Failed to create chat room'
@@ -137,10 +120,6 @@ router.post('/rooms', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * GET /api/node/chat/rooms/:roomId/messages
- * Get messages from a chat room with pagination
- */
 router.get('/rooms/:roomId/messages', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -160,7 +139,6 @@ router.get('/rooms/:roomId/messages', authMiddleware, async (req, res) => {
       data: result
     });
   } catch (error) {
-    console.error('Error fetching messages:', error);
     res.status(error.message.includes('Unauthorized') ? 403 : 500).json({
       success: false,
       message: error.message || 'Failed to fetch messages'
@@ -168,10 +146,6 @@ router.get('/rooms/:roomId/messages', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * POST /api/node/chat/messages
- * Send a message (via REST API, but WebSocket is preferred)
- */
 router.post('/messages', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -198,7 +172,6 @@ router.post('/messages', authMiddleware, async (req, res) => {
       data: result
     });
   } catch (error) {
-    console.error('Error sending message:', error);
     res.status(error.message.includes('Unauthorized') ? 403 : 500).json({
       success: false,
       message: error.message || 'Failed to send message'
@@ -206,10 +179,6 @@ router.post('/messages', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * PUT /api/node/chat/rooms/:roomId/read
- * Mark all messages in a room as read
- */
 router.put('/rooms/:roomId/read', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -224,7 +193,6 @@ router.put('/rooms/:roomId/read', authMiddleware, async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error marking messages as read:', error);
     res.status(error.message.includes('Unauthorized') ? 403 : 500).json({
       success: false,
       message: error.message || 'Failed to mark messages as read'
@@ -232,10 +200,6 @@ router.put('/rooms/:roomId/read', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * DELETE /api/node/chat/messages/:messageId
- * Delete a message
- */
 router.delete('/messages/:messageId', authMiddleware, async (req, res) => {
   try {
     const { user_id } = req.user;
@@ -248,7 +212,6 @@ router.delete('/messages/:messageId', authMiddleware, async (req, res) => {
       message: 'Message deleted successfully'
     });
   } catch (error) {
-    console.error('Error deleting message:', error);
     res.status(error.message.includes('Unauthorized') || error.message.includes('not found') ? 403 : 500).json({
       success: false,
       message: error.message || 'Failed to delete message'
@@ -256,10 +219,6 @@ router.delete('/messages/:messageId', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * POST /api/node/chat/upload-image
- * Upload chat image
- */
 router.post('/upload-image', authMiddleware, upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
@@ -271,10 +230,8 @@ router.post('/upload-image', authMiddleware, upload.single('image'), async (req,
 
     const filePath = await chatService.uploadChatImage(req.file);
 
-    // Return relative path from uploads directory
     const relativePath = '/uploads/chat/' + path.basename(filePath);
 
-    // Get caption from request body
     const caption = req.body.caption || '';
 
     res.json({
@@ -286,12 +243,10 @@ router.post('/upload-image', authMiddleware, upload.single('image'), async (req,
       }
     });
   } catch (error) {
-    // Clean up file if upload failed
     if (req.file && req.file.path) {
       fs.unlinkSync(req.file.path);
     }
 
-    console.error('Error uploading image:', error);
     res.status(400).json({
       success: false,
       message: error.message || 'Failed to upload image'
@@ -299,10 +254,6 @@ router.post('/upload-image', authMiddleware, upload.single('image'), async (req,
   }
 });
 
-/**
- * GET /api/node/chat/unread-count
- * Get total unread message count for user
- */
 router.get('/unread-count', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -316,7 +267,6 @@ router.get('/unread-count', authMiddleware, async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error fetching unread count:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch unread count'
@@ -324,10 +274,6 @@ router.get('/unread-count', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * GET /api/node/chat/available-stores
- * Get list of stores available for buyer to chat with
- */
 router.get('/available-stores', authMiddleware, async (req, res) => {
   try {
     const { user_id, role } = req.user;
@@ -351,7 +297,6 @@ router.get('/available-stores', authMiddleware, async (req, res) => {
       data: stores
     });
   } catch (error) {
-    console.error('Error fetching available stores:', error);
     res.status(500).json({
       success: false,
       message: error.message || 'Failed to fetch available stores'
@@ -359,10 +304,6 @@ router.get('/available-stores', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * GET /api/node/chat/feature-check
- * Check if chat feature is enabled for user
- */
 router.get('/feature-check', authMiddleware, async (req, res) => {
   try {
     const { user_id } = req.user;
@@ -374,7 +315,6 @@ router.get('/feature-check', authMiddleware, async (req, res) => {
       data: result
     });
   } catch (error) {
-    console.error('Error checking chat feature:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to check chat feature status'

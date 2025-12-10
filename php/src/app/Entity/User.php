@@ -7,8 +7,8 @@ use Base\Entity;
 class User extends Entity
 {
     // Role constants
-    const ROLE_BUYER = 'buyer';
-    const ROLE_SELLER = 'seller';
+    const ROLE_BUYER = 'BUYER';
+    const ROLE_SELLER = 'SELLER';
 
     protected array $fillable = [
         'user_id',

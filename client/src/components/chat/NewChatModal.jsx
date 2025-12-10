@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { nodeApi } from '../../api/axios';
+import { nodeApi, apiPhp } from '../../api/axios';
+import './chat-responsive.css';
 
 const NewChatModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -11,9 +12,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStore, setSelectedStore] = useState(null);
 
-  /**
-   * Fetch available stores from API
-   */
   useEffect(() => {
     if (isOpen) {
       fetchStores();
@@ -34,7 +32,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
 
       setStores(response.data.data || []);
     } catch (err) {
-      console.error('Error fetching stores:', err);
       setError(
         err.response?.data?.message ||
         'Gagal memuat daftar toko. Silakan coba lagi.'
@@ -44,9 +41,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
     }
   };
 
-  /**
-   * Create new chat room with selected store
-   */
   const handleCreateChat = async () => {
     if (!selectedStore) {
       setError('Silakan pilih toko terlebih dahulu');
@@ -57,13 +51,9 @@ const NewChatModal = ({ isOpen, onClose }) => {
     setError(null);
 
     try {
-      // Get current user info from localStorage or context
-      const userStr = localStorage.getItem('user_data');
-      if (!userStr) {
-        throw new Error('User not authenticated');
-      }
-
-      const user = JSON.parse(userStr);
+      // Fetch user data from PHP API instead of localStorage
+      const userResponse = await apiPhp.get('/user/me');
+      const user = userResponse.data.data;
       const buyerId = user.user_id || user.id;
 
       const response = await nodeApi.post('/chat/rooms', {
@@ -73,11 +63,9 @@ const NewChatModal = ({ isOpen, onClose }) => {
 
       const room = response.data.data;
 
-      // Navigate to the new chat room
       navigate(`/chat/${room.room_id}`);
       onClose();
     } catch (err) {
-      console.error('Error creating chat room:', err);
       setError(
         err.response?.data?.message ||
         'Gagal membuat chat room. Silakan coba lagi.'
@@ -87,16 +75,10 @@ const NewChatModal = ({ isOpen, onClose }) => {
     }
   };
 
-  /**
-   * Handle search input with debounce
-   */
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
   };
 
-  /**
-   * Reset modal state
-   */
   const handleClose = () => {
     setSearchQuery('');
     setSelectedStore(null);
@@ -107,12 +89,11 @@ const NewChatModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-900/20 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] flex flex-col shadow-xl">
-        {/* Header */}
-        <div className="p-6 border-b border-gray-200">
+    <div className="fixed inset-0 bg-gray-900/20 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+      <div className="chat-modal-content bg-white rounded-lg max-w-2xl w-full max-h-[85vh] sm:max-h-[80vh] flex flex-col shadow-xl">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-semibold text-gray-900">Mulai Chat Baru</h2>
+            <h2 className="chat-title text-lg sm:text-xl md:text-2xl font-semibold text-gray-900">Mulai Chat Baru</h2>
             <button
               onClick={handleClose}
               disabled={creating}
@@ -128,24 +109,23 @@ const NewChatModal = ({ isOpen, onClose }) => {
               </svg>
             </button>
           </div>
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="chat-subtitle text-xs sm:text-sm text-gray-500 mt-2">
             Pilih toko yang ingin Anda hubungi untuk memulai percakapan
           </p>
         </div>
 
-        {/* Search */}
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-3 sm:p-4 border-b border-gray-200">
           <div className="relative">
             <input
               type="text"
               placeholder="Cari nama toko..."
               value={searchQuery}
               onChange={handleSearchChange}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="chat-search-input w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
               disabled={creating}
             />
             <svg
-              className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+              className="chat-icon-md absolute left-2.5 sm:left-3 top-2 sm:top-2.5 h-4 w-4 sm:h-5 sm:w-5 text-gray-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -160,10 +140,8 @@ const NewChatModal = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        {/* Store List */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4">
           {loading ? (
-            // Loading skeleton
             <div className="space-y-3">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="flex items-center space-x-3 p-3 animate-pulse">
@@ -176,7 +154,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
               ))}
             </div>
           ) : error ? (
-            // Error state
             <div className="text-center py-8">
               <svg
                 className="mx-auto h-12 w-12 text-red-400 mb-3"
@@ -200,7 +177,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
               </button>
             </div>
           ) : stores.length === 0 ? (
-            // Empty state
             <div className="text-center py-8">
               <svg
                 className="mx-auto h-12 w-12 text-gray-400 mb-3"
@@ -220,7 +196,6 @@ const NewChatModal = ({ isOpen, onClose }) => {
               </p>
             </div>
           ) : (
-            // Store list
             <div className="space-y-2">
               {stores.map(store => {
                 const isSelected = selectedStore?.store_id === store.store_id;
@@ -230,45 +205,42 @@ const NewChatModal = ({ isOpen, onClose }) => {
                     onClick={() => setSelectedStore(store)}
                     disabled={creating}
                     style={{ backgroundColor: isSelected ? '#f0fdf4' : '#ffffff' }}
-                    className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
+                    className={`chat-store-item w-full p-2.5 sm:p-3 rounded-lg border-2 transition-all text-left ${
                       isSelected
                         ? 'border-green-500 shadow-md'
                         : 'border-gray-200 hover:border-green-300'
                     } ${creating ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
-                    <div className="flex items-center space-x-3">
-                      {/* Store Logo */}
+                    <div className="flex items-center space-x-2 sm:space-x-3">
                       {store.logo ? (
                         <img
                           src={store.logo}
-                          alt={store.name}
-                          className={`w-12 h-12 rounded-lg object-cover ${isSelected ? 'ring-2 ring-green-400' : ''}`}
+                          alt={store.store_name}
+                          className={`chat-store-avatar w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-lg object-cover ${isSelected ? 'ring-2 ring-green-400' : ''}`}
                         />
                       ) : (
-                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-semibold text-lg ${
+                        <div className={`chat-store-avatar w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-lg flex items-center justify-center text-white font-semibold text-base sm:text-lg ${
                           isSelected ? 'bg-green-600' : 'bg-green-500'
                         }`}>
-                          {store.name?.charAt(0).toUpperCase() || 'T'}
+                          {store.store_name?.charAt(0).toUpperCase() || 'T'}
                         </div>
                       )}
 
-                      {/* Store Info */}
                       <div className="flex-1 min-w-0">
-                        <h3 className={`font-semibold truncate ${
+                        <h3 className={`chat-username text-sm sm:text-base font-semibold truncate ${
                           isSelected ? 'text-green-900' : 'text-gray-900'
                         }`}>
-                          {store.name || 'Toko Tanpa Nama'}
+                          {store.store_name || 'Toko Tanpa Nama'}
                         </h3>
-                        {store.address && (
-                          <p className={`text-sm truncate ${
+                        {store.description && (
+                          <p className={`chat-subtitle text-xs sm:text-sm truncate ${
                             isSelected ? 'text-green-700' : 'text-gray-600'
                           }`}>
-                            {store.address}
+                            {store.description}
                           </p>
                         )}
                       </div>
 
-                      {/* Selected Indicator */}
                       {isSelected && (
                         <div className="flex-shrink-0">
                           <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center">
@@ -296,21 +268,20 @@ const NewChatModal = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-gray-200">
-          <div className="flex items-center space-x-3">
+        <div className="p-3 sm:p-4 border-t border-gray-200">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             <button
               onClick={handleClose}
               disabled={creating}
               style={{ backgroundColor: '#ffffff' }}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
+              className="flex-1 px-3 sm:px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors text-sm"
             >
               Batal
             </button>
             <button
               onClick={handleCreateChat}
               disabled={!selectedStore || creating}
-              className="flex-1 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors"
+              className="flex-1 px-3 sm:px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors text-sm"
             >
               {creating ? (
                 <span className="flex items-center justify-center">

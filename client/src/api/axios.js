@@ -1,53 +1,54 @@
 import axios from 'axios';
 
 // Instance untuk Node.js
+// BUYER & SELLER: Menggunakan PHP session cookies (withCredentials: true)
+// Session cookies otomatis dikirim dengan setiap request
 export const apiNode = axios.create({
   baseURL: 'http://localhost:8080/api/node',
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // PENTING: Untuk mengirim session cookies
   withCredentials: true,
 });
 
-// Add auth token to Node.js requests
-apiNode.interceptors.request.use((config) => {
-  const token = localStorage.getItem('admin_token');
+// Alias untuk nodeApi (backward compatibility)
+export const nodeApi = apiNode;
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+// Instance untuk PHP
+export const apiPhp = axios.create({
+  baseURL: 'http://localhost:8080/api/php',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  withCredentials: true, // PENTING: Untuk mengirim session cookies
+});
+
+// ADMIN ONLY: Add JWT token to requests (jika ada admin_token di localStorage)
+apiNode.interceptors.request.use((config) => {
+  // Hanya untuk admin, cek admin_token
+  const adminToken = localStorage.getItem('admin_token');
+
+  if (adminToken) {
+    config.headers.Authorization = `Bearer ${adminToken}`;
   }
+  // Untuk buyer/seller, session cookies sudah otomatis dikirim via withCredentials
 
   return config;
 }, (error) => {
   return Promise.reject(error);
 });
 
-// Handle 401 responses for admin token
-apiNode.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      const hasAdminToken = localStorage.getItem('admin_token');
-      if (hasAdminToken) {
-        localStorage.removeItem('admin_token');
-        // Redirect to admin login if on admin page
-        if (window.location.pathname.startsWith('/admin')) {
-          window.location.href = '/admin/login';
-        }
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+// ADMIN ONLY: Add JWT token to PHP requests
+apiPhp.interceptors.request.use((config) => {
+  const adminToken = localStorage.getItem('admin_token');
 
-// Instance untuk PHP
-export const apiPhp = axios.create({
-  baseURL: 'http://localhost:8080',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  withCredentials: true, // Send cookies with requests
-  withCredentials: true,
+  if (adminToken) {
+    config.headers.Authorization = `Bearer ${adminToken}`;
+  }
+  // Untuk buyer/seller, session cookies sudah otomatis dikirim via withCredentials
+
+  return config;
 });
 
 export default apiNode;
