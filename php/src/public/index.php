@@ -18,8 +18,9 @@ try {
     );
 
     // Register database session handler
-    $sessionHandler = new \Core\DatabaseSessionHandler($sessionPdo);
-    session_set_save_handler($sessionHandler, true);
+    // DISABLED: Using Redis session handler from php.ini instead
+    // $sessionHandler = new \Core\DatabaseSessionHandler($sessionPdo);
+    // session_set_save_handler($sessionHandler, true);
 } catch (\PDOException $e) {
     // Fallback to file-based sessions if database connection fails
     error_log('Database session handler failed, using file-based sessions: ' . $e->getMessage());

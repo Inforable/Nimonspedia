@@ -157,11 +157,12 @@ class AuthController extends Controller
 
             // Create DTO dari request data
             $registerDTO = new RegisterUserDTO(
-                name: $this->request->post('name', ''),
                 email: $this->request->post('email', ''),
                 password: $password,
-                address: $this->request->post('address', ''),
+                password_confirm: $passwordConfirm,
+                name: $this->request->post('name', ''),
                 role: $this->request->post('role', 'BUYER'),
+                address: $this->request->post('address', ''),
                 store_name: $this->request->post('store_name'),
                 store_description: $this->request->post('store_description')
             );

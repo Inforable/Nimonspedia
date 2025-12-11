@@ -318,6 +318,34 @@ class ChatRepository {
     const result = await pool.query(query, [userId]);
     return parseInt(result.rows[0].count);
   }
+
+  async countUserChatRooms(userId, role, search = '') {
+    let query;
+    let params;
+
+    if (role === 'BUYER') {
+      query = `
+        SELECT COUNT(*) as count
+        FROM chat_rooms cr
+        JOIN stores s ON cr.store_id = s.store_id
+        WHERE cr.buyer_id = $1
+        ${search ? 'AND s.store_name ILIKE $2' : ''}
+      `;
+      params = search ? [userId, `%${search}%`] : [userId];
+    } else {
+      query = `
+        SELECT COUNT(*) as count
+        FROM chat_rooms cr
+        JOIN stores s ON cr.store_id = s.store_id
+        WHERE s.user_id = $1
+        ${search ? 'AND s.store_name ILIKE $2' : ''}
+      `;
+      params = search ? [userId, `%${search}%`] : [userId];
+    }
+
+    const result = await pool.query(query, params);
+    return parseInt(result.rows[0].count);
+  }
 }
 
 export default new ChatRepository();

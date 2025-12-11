@@ -11,10 +11,17 @@ function extractSessionId(req) {
 
 const verifyUser = async (req, res, next) => {
     try {
+        // Debugging
+        console.log('[AuthMiddleware DEBUG] Headers:', req.headers);
+        console.log('[AuthMiddleware DEBUG] Cookies:', req.headers.cookie);
+        
         // PHP session check (untuk user biasa)
         const sessionId = extractSessionId(req);
+        console.log('[AuthMiddleware DEBUG] Extracted Session ID:', sessionId);
+        
         if (sessionId) {
             const user = await authenticateWithSession(sessionId);
+            console.log('[AuthMiddleware DEBUG] User from session:', user);
             if (user) {
                 req.user = user;
                 return next();
@@ -32,9 +39,11 @@ const verifyUser = async (req, res, next) => {
             }
         }
 
+        console.log('[AuthMiddleware DEBUG] Authentication failed');
         return res.status(401).json({ success: false, message: 'Unauthorized' });
 
     } catch (error) {
+        console.error('[AuthMiddleware DEBUG] Error:', error);
         return res.status(500).json({ success: false, message: 'Auth Error' });
     }
 };

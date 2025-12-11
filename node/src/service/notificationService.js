@@ -145,6 +145,16 @@ class NotificationService {
         }
     }
 
+    async getSubscriptionsByUserId(userId) {
+        try {
+            const subscriptions = await PushRepository.getSubscriptionsByUserId(userId);
+            return subscriptions;
+        } catch (error) {
+            console.error('[SUBSCRIPTION] Get Error:', error);
+            throw error;
+        }
+    }
+
     async removeSubscription(userId) {
         await PushRepository.deleteAllUserSubscriptions(userId);
     }
