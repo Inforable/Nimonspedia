@@ -7,7 +7,7 @@ class AuctionController {
      * GET /api/products/:id
      * Mengambil detail produk untuk create auction page
      */
-    static async getProduct(req, res) {
+    async getProduct(req, res) {
         try {
             const { id } = sanitizeData(req.params);
             const product = await ProductRepository.findById(id);
@@ -36,7 +36,7 @@ class AuctionController {
      * GET /api/auctions
      * Mengambil daftar lelang dengan filter status dan pagination.
      */
-    static async index(req, res) {
+    async index(req, res) {
         try {
             const query = sanitizeData(req.query);
 
@@ -73,7 +73,7 @@ class AuctionController {
      * GET /api/auctions/:id
      * Mengambil detail satu lelang beserta history bid-nya.
      */
-    static async show(req, res) {
+    async show(req, res) {
         try {
             const { id } = sanitizeData(req.params);
 
@@ -105,7 +105,7 @@ class AuctionController {
      * POST /api/auctions
      * Membuat lelang baru (Biasanya oleh Seller).
      */
-    static async store(req, res) {
+    async store(req, res) {
         try {
             const body = sanitizeData(req.body);
 
@@ -155,7 +155,7 @@ class AuctionController {
      * POST /api/auctions/:id/stop
      * Menghentikan lelang secara manual oleh seller.
      */
-    static async stopAuction(req, res) {
+    async stopAuction(req, res) {
         try {
             const { id } = sanitizeData(req.params);
 
@@ -193,7 +193,7 @@ class AuctionController {
      * POST /api/auctions/:id/cancel
      * Membatalkan lelang secara manual oleh seller.
      */
-    static async cancelAuction(req, res) {
+    async cancelAuction(req, res) {
         try {
             const { id } = sanitizeData(req.params);
 
@@ -228,4 +228,4 @@ class AuctionController {
     }
 }
 
-export default AuctionController;
+export default new AuctionController();

@@ -1,23 +1,23 @@
 import express from 'express';
-import { login } from '../controller/adminController.js';
-import { getUsers } from '../controller/userController.js';
+import AdminController from '../controller/adminController.js'; 
+import UserController from '../controller/userController.js';
+import FeatureFlagController from '../controller/featureFlagController.js';
 import { verifyAdmin } from '../middleware/authMiddleware.js';
-import { getFlags, updateFlag } from '../controller/featureFlagController.js';
 import { sanitize } from '../util/sanitizer.js';
 
 const router = express.Router();
 
 // Route untuk login admin
-router.post('/login', login);
+router.post('/login', AdminController.login);
 
 // Route untuk verifikasi admin
-router.get('/users', verifyAdmin, getUsers);
+router.get('/users', verifyAdmin, UserController.getUsers);
 
 // Route untuk mendapatkan fitur flags
-router.get('/flags', verifyAdmin, getFlags);
+router.get('/flags', verifyAdmin, FeatureFlagController.getFlags);
 
 // Route untuk memperbarui fitur flags
-router.post('/flags', verifyAdmin, updateFlag);
+router.post('/flags', verifyAdmin, FeatureFlagController.updateFlag);
 
 router.post('/test-xss', (req, res) => {
     const inputKotor = req.body.text;

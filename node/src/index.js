@@ -11,8 +11,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Import routes
-import adminRoute from './route/adminRoute.js';
-import auctionRoute from './route/auctionRoute.js';
+import adminRoute from './route/adminRoutes.js';
+import auctionRoute from './route/auctionRoutes.js';
 import notificationRoute from './route/notificationRoute.js';
 import auctionWorkerService from './service/auctionWorkerService.js';
 import auctionSocketHandler from './socket/auctionSocketHandler.js';
