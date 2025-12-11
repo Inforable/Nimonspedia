@@ -1,17 +1,17 @@
 import chatService from '../service/chatService.js';
 import chatRepository from '../repository/chatRepository.js';
-import pushNotificationService from '../service/pushNotificationService.js';
+import NotificationService from '../service/notificationService.js';
 
 const typingIndicators = new Map();
-
 const userRooms = new Map();
 
 function setupChatHandlers(io, socket) {
-  const userId = socket.user?.user_id;
+  const userId = socket.user?.id;
   const userRole = socket.user?.role;
   const userName = socket.user?.name;
 
   if (!userId || !userRole) {
+    console.log("Chat Handler: Unauthorized socket connection rejected"); // Debugging
     return;
   }
 
@@ -114,27 +114,26 @@ function setupChatHandlers(io, socket) {
         room_id
       });
 
-      const recipientId = userRole === 'BUYER' ? room.seller_id : room.buyer_id;
-      const recipientName = userRole === 'BUYER' ? room.seller_name : room.buyer_name;
+      const recipientId = userRole === 'buyer' ? room.sellerId : room.buyerId;
 
       const recipientSockets = await io.in(roomName).fetchSockets();
-      const recipientOnline = recipientSockets.some(s => s.user?.user_id === recipientId);
+      const recipientOnline = recipientSockets.some(s => s.user?.id === recipientId);
 
       if (!recipientOnline) {
         try {
           const notificationContent = message_type === 'image' ? 'Gambar' :
                                       message_type === 'item_preview' ? 'Produk' :
                                       content;
-          await pushNotificationService.sendChatNotification(
+
+          await NotificationService.notifyNewChat(
             recipientId,
             userName,
-            notificationContent,
-            room_id
+            notificationContent
           );
         } catch (error) {
+            console.error("Failed to send chat push notification:", error);
         }
       }
-
     } catch (error) {
       socket.emit('chat:error', { message: error.message || 'Failed to send message' });
     }

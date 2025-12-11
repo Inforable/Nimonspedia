@@ -1,10 +1,8 @@
 import AuctionService from '../service/auctionService.js';
-import { parse } from 'cookie'; 
 import axios from 'axios';
 
 const auctionHandler = (io) => {
-
-    // --- A. MIDDLEWARE: Autentikasi via PHP Session ---
+    // Autentikasi via PHP Session
     io.use(async (socket, next) => {
         try {
             const cookieHeader = socket.request.headers.cookie;
@@ -75,11 +73,11 @@ const auctionHandler = (io) => {
         }
     });
 
-    // --- B. EVENT HANDLERS ---
+    // Event Handler
     io.on('connection', (socket) => {
         console.log(`User connected: ${socket.user.name} (${socket.id})`);
 
-        // 1. Join Room Lelang
+        // Join Room Lelang
         // Client: socket.emit('join_auction', auctionId);
         socket.on('join_auction', (auctionId) => {
             const roomName = `auction_${auctionId}`;
@@ -87,19 +85,18 @@ const auctionHandler = (io) => {
             console.log(`User ${socket.user.id} joined room: ${roomName}`);
         });
 
-        // 2. Leave Room Lelang
+        // Leave Room Lelang
         socket.on('leave_auction', (auctionId) => {
             const roomName = `auction_${auctionId}`;
             socket.leave(roomName);
         });
 
-        // 3. Place Bid (Event Utama)
-        // Spec[cite: 312]: Handle bidding, countdown, winner determination
+        // Place Bid (Event Utama)
         socket.on('place_bid', async (payload) => {
             const { auctionId, bidAmount } = payload;
             const roomName = `auction_${auctionId}`;
 
-            console.log('🎯 Bid received:', { auctionId, bidAmount, user: socket.user });
+            console.log('Bid received:', { auctionId, bidAmount, user: socket.user });
 
             try {
                 // Validate user is authenticated
@@ -107,27 +104,23 @@ const auctionHandler = (io) => {
                     throw new Error('Authentication required. Please login first.');
                 }
 
-                console.log('💰 Processing bid:', { auctionId, userId: socket.user.id, bidAmount });
+                console.log('Processing bid:', { auctionId, userId: socket.user.id, bidAmount });
 
-                // PANGGIL SERVICE (Jangan tulis logic if/else di sini!)
-                // Service akan return data terbaru hasil transaksi
                 const result = await AuctionService.placeBid(
                     auctionId, 
                     socket.user.id, 
                     bidAmount
                 );
 
-                console.log('✅ Bid successful:', result);
+                console.log('Bid successful:', result);
 
                 // Jika sukses, BROADCAST ke SEMUA orang di room (termasuk pengirim)
-                // Spec[cite: 374]: "WebSocket broadcast dilakukan saat ada bid baru"
                 io.to(roomName).emit('bid_update', {
                     auction_id: auctionId,
                     new_price: result.newPrice,
                     winner_id: socket.user.id,
-                    winner_name: socket.user.name, // Agar UI bisa tulis nama
+                    winner_name: socket.user.name,
                     new_end_time: result.newEndTime, // PENTING: Untuk reset timer 15 detik
-                    total_bids: result.totalBids // Update counter bid
                 });
 
                 // Opsional: Kirim notifikasi sukses personal ke pengirim saja
@@ -135,7 +128,7 @@ const auctionHandler = (io) => {
 
             } catch (error) {
                 // Jika gagal (Saldo kurang / Telat), kirim error HANYA ke pengirim
-                console.error("❌ Bid Error:", error.message);
+                console.error("Bid Error:", error.message);
                 socket.emit('bid_error', { 
                     message: error.message 
                 });
