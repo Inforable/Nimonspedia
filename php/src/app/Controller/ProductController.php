@@ -6,6 +6,7 @@ use Base\Controller;
 use Repository\ProductRepository;
 use Repository\CategoryRepository;
 use Repository\StoreRepository;
+use Repository\AuctionRepository;
 use Service\AuthService;
 use Service\CSRFService;
 use Service\FileService;
@@ -26,6 +27,7 @@ class ProductController extends Controller
     private ProductRepository $productRepo;
     private CategoryRepository $categoryRepo;
     private StoreRepository $storeRepo;
+    private AuctionRepository $auctionRepo;
     private OrderRepository $orderRepo;
     private AuthService $authService;
     private CSRFService $csrfService;
@@ -42,6 +44,7 @@ class ProductController extends Controller
         ProductRepository $productRepo,
         CategoryRepository $categoryRepo,
         StoreRepository $storeRepo,
+        AuctionRepository $auctionRepo,
         OrderRepository $orderRepo,
         AuthService $authService,
         CSRFService $csrfService,
@@ -56,6 +59,7 @@ class ProductController extends Controller
         $this->productRepo = $productRepo;
         $this->categoryRepo = $categoryRepo;
         $this->storeRepo = $storeRepo;
+        $this->auctionRepo = $auctionRepo;
         $this->orderRepo = $orderRepo;
         $this->authService = $authService;
         $this->csrfService = $csrfService;
@@ -108,7 +112,7 @@ class ProductController extends Controller
                 'limit' => (int)($this->request->get('limit', 10))
             ];
 
-            $result = $this->productRepo->getProductsForSeller($store->getId(), $filters);
+            $result = $this->productRepo->getProductsForSeller($store->getId(), $filters, $this->auctionRepo);
 
             return $this->jsonSuccess('Produk berhasil dimuat', $result);
         } catch (Exception $e) {
@@ -271,7 +275,7 @@ class ProductController extends Controller
                 'search' => $this->request->get('search', ''),
                 'category_id' => $this->request->get('category_id')
             ];
-            $result = $this->productRepo->getProductsForSeller($store->getId(), $filters);
+            $result = $this->productRepo->getProductsForSeller($store->getId(), $filters, $this->auctionRepo);
             $products = $result['products'] ?? [];
 
             // Add category name to each product

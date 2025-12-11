@@ -5,6 +5,7 @@ namespace Controller;
 use Base\Controller;
 use Repository\ProductRepository;
 use Repository\CategoryRepository;
+use Repository\AuctionRepository;
 use Service\AuthService;
 use Service\CSRFService;
 use Core\Request;
@@ -14,6 +15,7 @@ class ProductDiscoveryController extends Controller
 {
     private ProductRepository $productRepo;
     private CategoryRepository $categoryRepo;
+    private AuctionRepository $auctionRepo;
     private AuthService $authService;
     private CSRFService $csrfService;
     private Request $request;
@@ -22,12 +24,14 @@ class ProductDiscoveryController extends Controller
     public function __construct(
         ProductRepository $productRepo,
         CategoryRepository $categoryRepo,
+        AuctionRepository $auctionRepo,
         AuthService $authService,
         CSRFService $csrfService,
         Request $request
     ) {
         $this->productRepo = $productRepo;
         $this->categoryRepo = $categoryRepo;
+        $this->auctionRepo = $auctionRepo;
         $this->authService = $authService;
         $this->csrfService = $csrfService;
         $this->request = $request;
@@ -106,6 +110,9 @@ class ProductDiscoveryController extends Controller
             $csrfToken = $this->csrfService->getToken();
             $currentUser = $this->authService->getCurrentUser();
             
+            // Check if product has active auction
+            $activeAuction = $this->auctionRepo->getActiveAuctionByProductId($productId);
+            
             // Debug CSRF token
             error_log('=== ProductDiscoveryController@showProduct DEBUG ===');
             error_log('CSRF Token generated: ' . substr($csrfToken, 0, 20) . '...');
@@ -120,7 +127,8 @@ class ProductDiscoveryController extends Controller
                 'isBuyer' => $isBuyer,
                 '_token' => $csrfToken,
                 'csrfToken' => $csrfToken,
-                'currentUser' => $currentUser
+                'currentUser' => $currentUser,
+                'activeAuction' => $activeAuction
             ]);
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@showProduct: ' . $e->getMessage());

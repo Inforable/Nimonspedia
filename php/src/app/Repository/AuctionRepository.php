@@ -3,10 +3,11 @@
 namespace Repository;
 
 use Base\Repository;
+use Repository\Interface\AuctionRepositoryInterface;
 use PDO;
 use Exception;
 
-class AuctionRepository extends Repository
+class AuctionRepository extends Repository implements AuctionRepositoryInterface
 {
     protected string $table = 'auctions';
     protected string $primaryKey = 'auction_id';

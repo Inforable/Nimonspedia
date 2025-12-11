@@ -21,7 +21,7 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
     }
 
     // Get products untuk seller dengan filter, sorting, dan pagination
-    public function getProductsForSeller(int $storeId, array $filters): array {
+    public function getProductsForSeller(int $storeId, array $filters, $auctionRepo = null): array {
         $sql = "SELECT p.* FROM {$this->table} p WHERE p.store_id = :store_id AND p.deleted_at IS NULL";
         $bindings = [':store_id' => $storeId];
         
@@ -87,11 +87,22 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $products = array_map(fn($data) => new Product($data), $results);
         
-        // Tambahkan categories untuk setiap product
+        // Tambahkan categories dan auction status untuk setiap product
         $productsWithCategories = [];
         foreach ($products as $product) {
             $productData = $product->toArray();
             $productData['categories'] = $this->getProductCategories($product->getId());
+            
+            // Check if product has active auction
+            if ($auctionRepo) {
+                $activeAuction = $auctionRepo->getActiveAuctionByProductId($product->getId());
+                $productData['has_active_auction'] = $activeAuction !== null;
+                $productData['auction_status'] = $activeAuction ? $activeAuction['status'] : null;
+            } else {
+                $productData['has_active_auction'] = false;
+                $productData['auction_status'] = null;
+            }
+            
             $productsWithCategories[] = $productData;
         }
         

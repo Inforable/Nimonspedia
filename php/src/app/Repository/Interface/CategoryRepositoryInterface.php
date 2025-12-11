@@ -11,4 +11,6 @@ interface CategoryRepositoryInterface
     public function delete($id): bool;
     
     public function findByName(string $name): ?object;
+    public function getAllOrdered(): array;
+    public function getCategoriesWithProductCount(): array;
 }

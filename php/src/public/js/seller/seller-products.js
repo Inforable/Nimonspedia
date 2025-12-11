@@ -190,6 +190,16 @@ function createProductRow(product) {
     if (product.categories && product.categories.length > 0) {
         categoriesText = product.categories.map(cat => cat.name).join(', ');
     }
+    
+    // Check auction status
+    const hasAuction = product.has_active_auction || false;
+    const isAuctionActive = product.auction_status === 'active';
+    const auctionBadge = hasAuction ? `
+        <span class="auction-badge ${isAuctionActive ? 'auction-active' : 'auction-inactive'}" 
+              aria-label="${isAuctionActive ? 'Lelang sedang berlangsung' : 'Lelang dijadwalkan'}">
+            ${isAuctionActive ? 'DALAM LELANG' : 'LELANG TERJADWAL'}
+        </span>
+    ` : '';
 
     return `
         <tr class="product-row">
@@ -205,7 +215,7 @@ function createProductRow(product) {
                     <div class="product-details">
                         <h4 class="product-name">${escapeHtml(product.product_name)}</h4>
                         <p class="product-id">ID: ${product.product_id}</p>
-                    </div>
+                        ${auctionBadge}
                 </div>
             </td>
             <td class="category-cell">
@@ -223,9 +233,10 @@ function createProductRow(product) {
             <td class="action-cell">
                 <div class="action-buttons" role="group" aria-label="Aksi produk ${escapeHtml(product.product_name)}">
                     <button
-                        class="btn-action btn-edit"
-                        onclick="editProduct(${product.product_id})"
+                        class="btn-action btn-edit ${hasAuction ? 'disabled' : ''}"
+                        onclick="${hasAuction ? 'return false;' : `editProduct(${product.product_id})`}"
                         aria-label="Edit produk ${escapeHtml(product.product_name)}"
+                        ${hasAuction ? 'disabled title="Tidak dapat mengedit produk yang sedang dalam lelang"' : ''}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -234,9 +245,10 @@ function createProductRow(product) {
                         <span>Edit</span>
                     </button>
                     <button
-                        class="btn-action btn-delete"
-                        onclick="showDeleteModal(${product.product_id}, '${escapeHtml(product.product_name)}')"
+                        class="btn-action btn-delete ${hasAuction ? 'disabled' : ''}"
+                        onclick="${hasAuction ? 'return false;' : `showDeleteModal(${product.product_id}, '${escapeHtml(product.product_name)}')`}"
                         aria-label="Hapus produk ${escapeHtml(product.product_name)}"
+                        ${hasAuction ? 'disabled title="Tidak dapat menghapus produk yang sedang dalam lelang"' : ''}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 6h18"/>

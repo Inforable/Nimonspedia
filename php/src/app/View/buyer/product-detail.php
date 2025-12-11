@@ -5,6 +5,7 @@ $isLoggedIn = $isLoggedIn ?? false;
 $isBuyer = $isBuyer ?? false;
 $_token = $csrfToken ?? $_token ?? '';
 $currentUser = $currentUser ?? null;
+$activeAuction = $activeAuction ?? null;
 
 $imagePath = $product['main_image_path'] 
     ? '/uploads/products/' . htmlspecialchars($product['main_image_path']) 
@@ -123,7 +124,15 @@ $imagePath = $product['main_image_path']
                         <div>
                             <h3><?php echo htmlspecialchars($product['store_name']); ?></h3>
                             <p><?php echo nl2br(htmlspecialchars($product['store_description'])); ?></p>
-                            <a href="/store/<?php echo $product['store_id']; ?>" class="btn">Kunjungi Toko</a>
+                            <div style="display: flex; gap: 12px; margin-top: 16px;">
+                                <a href="/store/<?php echo $product['store_id']; ?>" class="btn">Kunjungi Toko</a>
+                                <?php if ($isLoggedIn && $isBuyer): ?>
+                                    <a href="/chat?store_id=<?php echo $product['store_id']; ?>" class="btn" style="background-color: #10B981;">Mulai Chat</a>
+                                <?php endif; ?>
+                                <?php if ($activeAuction && $activeAuction['status'] === 'active'): ?>
+                                    <a href="/auction/<?php echo $activeAuction['auction_id']; ?>" class="btn" style="background-color: #F59E0B; color: white;">Pergi ke Lelang</a>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
                 </div>

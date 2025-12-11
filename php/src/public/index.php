@@ -69,6 +69,10 @@ $container->set('CategoryRepository', function($c) {
     return new Repository\CategoryRepository($c->get('Database'));
 });
 
+$container->set('AuctionRepository', function($c) {
+    return new Repository\AuctionRepository($c->get('Database'));
+});
+
 $container->set('CartItemRepository', function($c) {
     return new Repository\CartItemRepository($c->get('Database'));
 });
@@ -197,6 +201,7 @@ $container->set('Controller\ProductDiscoveryController', function($c) {
     return new Controller\ProductDiscoveryController(
         $c->get('ProductRepository'),
         $c->get('CategoryRepository'),
+        $c->get('AuctionRepository'),
         $c->get('AuthService'),
         $c->get('CSRFService'),
         $c->get('Request')
@@ -256,6 +261,7 @@ $container->set('Controller\ProductController', function($c) {
         $c->get('ProductRepository'),
         $c->get('CategoryRepository'),
         $c->get('StoreRepository'),
+        $c->get('AuctionRepository'),
         $c->get('OrderRepository'),
         $c->get('AuthService'),
         $c->get('CSRFService'),
