@@ -10,11 +10,21 @@ class ChatMessage {
         
         // Opsinal untuk preview produk
         this.productId = data.product_id || null;
+
+        // Handling product preview data
+        if (data.product_name) {
+            this.product = {
+                id: data.product_id,
+                name: data.product_name,
+                image: data.product_image,
+                price: Number(data.product_price)
+            };
+        }
         
         // Handling join data
         this.senderName = data.sender_name || null;
     }
-    
+
     toJSON() {
         return {
             messageId: this.messageId,
@@ -24,6 +34,7 @@ class ChatMessage {
             content: this.content,
             type: this.messageType,
             productId: this.productId,
+            product: this.product || null,
             isRead: this.isRead,
             createdAt: this.createdAt
         };

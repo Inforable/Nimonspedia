@@ -2,8 +2,7 @@ import pool from '../config/database.js';
 import UserRepository from './userRepository.js';
 import Order from '../model/order.js';
 
-class ordersRepository {
-
+class OrderRepository {
     static async createOrderFromAuction({ winner_id, auctionData }) {
         const client = await pool.connect();
         
@@ -13,8 +12,9 @@ class ordersRepository {
             const buyer_id = winner_id;
             const store_id = auctionData.store_id;
             const total_price = auctionData.current_price;
-            const shipping_address = await UserRepository.findUserById(client, winner_id).then(user => user.address);
-
+            const user = await UserRepository.findUserById(client, winner_id);
+            if (!user) throw new Error("Winner user not found");
+            const shipping_address = user.address;
 
             const items = [{
                 product_id: auctionData.product_id,
@@ -22,7 +22,6 @@ class ordersRepository {
                 price_at_order: auctionData.current_price
             }];
 
-          
             // Insert order with approved status and confirmed timestamp
             const orderQuery = `
                 INSERT INTO orders (buyer_id, store_id, total_price, shipping_address, status, confirmed_at) 
@@ -43,7 +42,7 @@ class ordersRepository {
             }
 
             await client.query('COMMIT');
-            return new Order(order);
+            return new Order({ ...order, items: items });
         } catch (error) {
             await client.query('ROLLBACK');
             throw error;
@@ -160,4 +159,4 @@ class ordersRepository {
     }
 }
 
-export default ordersRepository;
+export default OrderRepository;

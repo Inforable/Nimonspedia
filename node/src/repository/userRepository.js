@@ -1,4 +1,5 @@
 import pool from '../config/database.js';
+import User from '../model/user.js';
 
 class UserRepository {
     static async findAllUsers(search = '', roleFilter = ' ', page = 1, limit = 10) {
@@ -40,7 +41,7 @@ class UserRepository {
             const countResult = await pool.query(countQuery, queryParams);
 
             return {
-                users: dataResult.rows,
+                users: dataResult.rows.map(row => new User(row)), 
                 total: parseInt(countResult.rows[0].total)
             };
         } catch (error) {
@@ -55,8 +56,9 @@ class UserRepository {
             FROM users
             WHERE user_id = $1
         `;
-        const result = await client.query(query, [userId]);
-        return result.rows[0] || null; 
+        const db = client || pool;
+        const result = await db.query(query, [userId]);
+        return result.rows[0] ? new User(result.rows[0]) : null;
     }
 
     static async deductBalance(client, userId, amount) {
@@ -64,8 +66,10 @@ class UserRepository {
             UPDATE users
             SET balance = balance - $1
             WHERE user_id = $2
+            RETURNING balance
         `;
-        await client.query(query, [amount, userId]);
+        const result = await client.query(query, [amount, userId]);
+        return result.rows[0];
     }
 
     static async addBalance(client, userId, amount) {
@@ -73,8 +77,10 @@ class UserRepository {
             UPDATE users
             SET balance = balance + $1
             WHERE user_id = $2
+            RETURNING balance
         `;
-        await client.query(query, [amount, userId]);
+        const result = await client.query(query, [amount, userId]);
+        return result.rows[0];
     }
 }
 

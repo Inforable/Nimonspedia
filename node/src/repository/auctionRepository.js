@@ -1,6 +1,6 @@
 import Auction from '../model/auction.js';
 
-class AuctionsRepository {
+class AuctionRepository {
     static async findByIdWithLock(client, auctionId) {
         const query = "SELECT * FROM auctions WHERE auction_id = $1 FOR UPDATE";
         const result = await client.query(query, [auctionId]);
@@ -88,14 +88,17 @@ class AuctionsRepository {
         const params = [status];
         
         if (search) {
-            query += ` AND (LOWER(p.product_name) LIKE LOWER($${params.length + 1}) OR LOWER(s.store_name) LIKE LOWER($${params.length + 1}))`;
             params.push(`%${search}%`);
+            query += ` AND (LOWER(p.product_name) LIKE LOWER($${params.length}) OR LOWER(s.store_name) LIKE LOWER($${params.length}))`;
         }
+
+        const limitIndex = params.length + 1;
+        const offsetIndex = params.length + 2;
         
         query += `
             GROUP BY a.auction_id, p.product_name, p.main_image_path, s.store_name
             ORDER BY a.created_at DESC 
-            LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+            LIMIT $${limitIndex} OFFSET $${offsetIndex}
         `;
         
         params.push(limit, offset);
@@ -164,4 +167,4 @@ class AuctionsRepository {
     }
 }
 
-export default AuctionsRepository;
+export default AuctionRepository;

@@ -1,4 +1,5 @@
 import pool from '../config/database.js';
+import Product from '../model/product.js';
 
 class ProductsRepository {
     static async findById(productId) {
@@ -19,7 +20,7 @@ class ProductsRepository {
         `;
         
         const result = await pool.query(query, [productId]);
-        return result.rows[0] || null;
+        return result.rows[0] ? new Product(result.rows[0]) : null;
     }
 
     static async updateStock(client, productId, newStock) {
@@ -31,7 +32,7 @@ class ProductsRepository {
         `;
         
         const result = await client.query(query, [newStock, productId]);
-        return result.rows[0] || null;
+        return result.rows[0] ? new Product(result.rows[0]) : null;
     }
 }
 

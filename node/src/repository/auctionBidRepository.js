@@ -1,8 +1,7 @@
 import pool from '../config/database.js'; 
 import AuctionBid from '../model/auctionBid.js';
 
-class AuctionsBidsRepository {
-
+class AuctionBidRepository {
     static async createBid(client, { auction_id, bidder_id, bid_amount }) {
         const query = `
             INSERT INTO auction_bids (auction_id, bidder_id, bid_amount, bid_time) 
@@ -32,11 +31,19 @@ class AuctionsBidsRepository {
     }   
 
     static async findHighestBidByAuctionId(client, auctionId) {
-        const query = "SELECT * FROM auction_bids WHERE auction_id = $1 ORDER BY bid_amount DESC LIMIT 1";
-        const result = await client.query(query, [auctionId]);
+        const query = `
+            SELECT ab.*, u.name as bidder_name
+            FROM auction_bids ab
+            JOIN users u ON ab.bidder_id = u.user_id
+            WHERE ab.auction_id = $1 
+            ORDER BY ab.bid_amount DESC 
+            LIMIT 1
+        `;
+        
+        const db = client || pool;
+        const result = await db.query(query, [auctionId]);
         return result.rows[0] ? new AuctionBid(result.rows[0]) : null; 
     }
-
 }
 
-export default AuctionsBidsRepository;
+export default AuctionBidRepository;

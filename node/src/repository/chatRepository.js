@@ -1,4 +1,6 @@
 import pool from '../config/database.js';
+import ChatRoom from '../model/chatRoom.js';
+import ChatMessage from '../model/chatMessage.js';
 
 class ChatRepository {
   async createChatRoom(storeId, buyerId) {
@@ -11,7 +13,7 @@ class ChatRepository {
     `;
 
     const result = await pool.query(query, [storeId, buyerId]);
-    return result.rows[0];
+    return new ChatRoom(result.rows[0]);
   }
 
   async getChatRoomById(roomId) {
@@ -36,7 +38,7 @@ class ChatRepository {
     `;
 
     const result = await pool.query(query, [roomId]);
-    return result.rows[0] || null;
+    return result.rows[0] ? new ChatRoom(result.rows[0]) : null;
   }
 
   async getChatRoomByStoreAndBuyer(storeId, buyerId) {
@@ -61,7 +63,7 @@ class ChatRepository {
     `;
 
     const result = await pool.query(query, [storeId, buyerId]);
-    return result.rows[0] || null;
+    return result.rows[0] ? new ChatRoom(result.rows[0]) : null;
   }
 
   async getUserChatRooms(userId, role, search = '', limit = 20, offset = 0) {
@@ -159,7 +161,7 @@ class ChatRepository {
     }
 
     const result = await pool.query(query, params);
-    return result.rows;
+    return result.rows.map(row => new ChatRoom(row));
   }
 
   async updateLastMessageAt(roomId) {
@@ -205,7 +207,7 @@ class ChatRepository {
 
     const result = await pool.query(query, params);
 
-    return result.rows.reverse();
+    return result.rows.reverse().map(row => new ChatMessage(row));
   }
 
   async createMessage(roomId, senderId, messageType, content, productId = null) {
@@ -217,7 +219,7 @@ class ChatRepository {
     `;
 
     const result = await pool.query(query, [roomId, senderId, messageType, content, productId]);
-    return result.rows[0];
+    return new ChatMessage(result.rows[0]);
   }
 
   async markMessageAsRead(messageId) {
@@ -286,7 +288,7 @@ class ChatRepository {
     `;
 
     const result = await pool.query(query, [messageId]);
-    return result.rows[0] || null;
+    return result.rows[0] ? new ChatMessage(result.rows[0]) : null;
   }
 
   async getTotalUnreadCount(userId, role) {
@@ -318,4 +320,4 @@ class ChatRepository {
   }
 }
 
-export default new ChatRepository();
+export default ChatRepository;

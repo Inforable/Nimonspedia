@@ -1,4 +1,5 @@
 import pool from '../config/database.js';
+import FeatureAccess from '../model/featureAccess.js';
 
 class FeatureFlagRepository {
     // Mendapatkan semua feature flag global
@@ -9,7 +10,7 @@ class FeatureFlagRepository {
             ORDER BY feature_name ASC
         `;
         const result = await pool.query(query);
-        return result.rows;
+        return result.rows.map(row => new FeatureAccess(row));
     }
 
     // Ambil flag spesifik user
@@ -19,7 +20,7 @@ class FeatureFlagRepository {
             WHERE user_id = $1
         `;
         const result = await pool.query(query, [userId]);
-        return result.rows;
+        return result.rows.map(row => new FeatureAccess(row));
     }
 
     // Update atau insert flag
@@ -44,7 +45,7 @@ class FeatureFlagRepository {
             const result = await client.query(insertQuery, [userId || null, featureName, isEnabled, reason]);
 
             await client.query('COMMIT');
-            return result.rows[0];
+            return new FeatureAccess(result.rows[0]);
 
         } catch (error) {
             await client.query('ROLLBACK');
@@ -72,7 +73,7 @@ class FeatureFlagRepository {
         
         const result = await pool.query(query, params);
         
-        return result.rows[0];
+        return result.rows[0] || null;
     }
 }
 

@@ -1,4 +1,5 @@
 import pool from '../config/database.js';
+import PushPreference from '../model/pushPreference.js';
 
 class PushRepository {
   async createSubscription(userId, endpoint, p256dhKey, authKey) {
@@ -77,7 +78,7 @@ class PushRepository {
       };
     }
 
-    return result.rows[0];
+    return new PushPreference(result.rows[0]);
   }
 
   async updateUserPreferences(userId, preferences) {
@@ -102,7 +103,7 @@ class PushRepository {
       order_enabled !== undefined ? order_enabled : true
     ]);
 
-    return result.rows[0];
+    return new PushPreference(result.rows[0]);
   }
 
   async checkPreference(userId, notificationType) {
@@ -147,4 +148,4 @@ class PushRepository {
   }
 }
 
-export default new PushRepository();
+export default PushRepository;
