@@ -15,7 +15,7 @@ import adminRoute from './route/adminRoute.js';
 import auctionRoute from './route/auctionRoute.js';
 import notificationRoute from './route/notificationRoute.js';
 import auctionWorkerService from './service/auctionWorkerService.js';
-import auctionSocketHandler from './socket/AuctionSocketHandler.js';
+import auctionSocketHandler from './socket/auctionSocketHandler.js';
 
 // Import chat modules (using dynamic import for CommonJS modules)
 let chatRoutes, chatHandlers, socketAuthMiddleware;

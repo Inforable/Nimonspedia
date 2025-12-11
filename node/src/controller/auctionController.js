@@ -1,5 +1,5 @@
 import AuctionService from '../service/auctionService.js';
-import ProductsRepository from '../repository/productsRepository.js';
+import ProductsRepository from '../repository/productRepository.js';
 
 class AuctionController {
 
