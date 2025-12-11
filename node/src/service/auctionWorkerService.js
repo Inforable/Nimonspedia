@@ -1,6 +1,5 @@
 import db from '../config/database.js';
 import AuctionRepository from '../repository/auctionRepository.js';
-import OrderRepository from '../repository/orderRepository.js'; 
 import ProductRepository from '../repository/productRepository.js';
 import NotificationService from './notificationService.js';
 
@@ -37,7 +36,7 @@ class AuctionWorkerService {
         const conn = await db.connect();
         
         try {
-            const expiredAuctions = await AuctionsRepository.findExpiredActive(conn);
+            const expiredAuctions = await AuctionRepository.findExpiredActive(conn);
 
             if (expiredAuctions.length === 0) return; 
 

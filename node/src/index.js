@@ -11,8 +11,8 @@ import chatRoute from './route/chatRoute.js';
 import notificationRoute from './route/notificationRoute.js';
 import auctionWorkerService from './service/auctionWorkerService.js';
 import auctionSocketHandler from './socket/auctionSocketHandler.js';
-import socketAuthMiddleware from './middleware/socketAuth.js';
-import chatHandlers from './socket/chatHandlers.js';
+import socketAuthMiddleware from './middleware/socketAuthMiddleware.js';
+import { setupChatHandlers } from './socket/chatSocketHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,7 +80,7 @@ io.on('connection', (socket) => {
     console.log('User connected to WebSocket:', socket.id, '-', socket.user?.email || 'Guest');
 
     // Setup chat event handlers (Menggunakan instance io dan socket)
-    chatHandlers.setupChatHandlers(io, socket);
+    setupChatHandlers(io, socket);
 
     socket.on('disconnect', () => {
         console.log('User disconnected:', socket.id);

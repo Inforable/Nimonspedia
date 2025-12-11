@@ -1,5 +1,4 @@
-import chatService from '../service/chatService.js';
-import chatRepository from '../repository/chatRepository.js';
+import chatService from '../service/chatService.js';;
 import NotificationService from '../service/notificationService.js';
 
 const typingIndicators = new Map();
