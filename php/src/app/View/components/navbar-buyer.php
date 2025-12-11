@@ -26,6 +26,8 @@ $userBalance = (int)($currentUser['balance']);
         <!-- navigation links -->
         <div class="navbar-links">
             <a href="/" class="navbar-link">Beranda</a>
+            <a href="/auction" class="navbar-link">Lelang</a>
+            <a href="/chat" class="navbar-link">Chat</a>
         </div>
 
         <!-- navbar actions -->

@@ -41,6 +41,18 @@ $userBalance = (int)($currentUser['balance']);
                     <span>Pesanan</span>
                 </a>
             </li>
+            <li>
+                <a href="/auction" class="navbar-link <?= str_starts_with($currentPage, '/auction') ? 'active' : '' ?>">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="navbar-link-icon"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><path d="M20 3v12"/><circle cx="20" cy="18" r="3"/></svg>
+                    <span>Lelang</span>
+                </a>
+            </li>
+            <li>
+                <a href="/chat" class="navbar-link <?= str_starts_with($currentPage, '/chat') ? 'active' : '' ?>">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="navbar-link-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Chat</span>
+                </a>
+            </li>
         </ul>
 
         <div class="navbar-actions">
