@@ -3,7 +3,7 @@ import xss from 'xss';
 const options = {
     whiteList: {},
     stripIgnoreTag: true,
-    stripIgnoreTagBody: ['script'],
+    stripIgnoreTagBody: ['script', 'style'],
 };
 
 const myXss = new xss.FilterXSS(options);
@@ -16,14 +16,27 @@ export const sanitize = (text) => {
 };
 
 // Fungsi untuk membersihkan objek
-export const sanitizeObject = (obj) => {
-    const cleanObj = {};
-    for (const key in obj) {
-        if (typeof obj[key] === 'string') {
-            cleanObj[key] = sanitize(obj[key]);
-        } else {
-            cleanObj[key] = obj[key];
-        }
+export const sanitizeData = (data) => {
+    // Jika String langsung dibersihkan
+    if (typeof data === 'string') {
+        return sanitize(data);
     }
-    return cleanObj;
+
+    // Jika Array, loop dan bersihkan tiap item
+    if (Array.isArray(data)) {
+        return data.map(item => sanitizeData(item));
+    }
+
+    // Jika Object, loop properti dan bersihkan tiap value
+    if (typeof data === 'object' && data !== null) {
+        const cleanObj = {};
+        for (const key in data) {
+            // Recurse: Panggil fungsi ini lagi untuk value di dalamnya
+            cleanObj[key] = sanitizeData(data[key]);
+        }
+        return cleanObj;
+    }
+
+    // Jika tipe lain, return as is
+    return data;
 };
