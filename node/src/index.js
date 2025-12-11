@@ -69,6 +69,7 @@ app.get('/api/node', (req, res) => {
 app.use('/admin', adminRoute);
 app.use('/auctions', auctionRoute);
 app.use('/notifications', notificationRoute);
+app.use('/push', notificationRoute); // Alias for backward compatibility
 app.use('/chat', chatRoute);
 app.use('/flags', flagRoute);
 

@@ -190,6 +190,101 @@ $categories = $categories ?? [];
         </div>
     </div>
 
+    <!-- Auction Modal -->
+    <div id="auctionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auctionModalTitle">
+        <div class="modal-container" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="auctionModalTitle" class="modal-title">Mulai Lelang</h3>
+                <button onclick="closeAuctionModal()" class="modal-close" aria-label="Tutup modal lelang">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="background: #F3F4F6; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+                    <p style="font-size: 14px; color: #6B7280; margin-bottom: 8px;">Produk yang akan dilelang:</p>
+                    <p style="font-weight: 600; color: #111827; margin-bottom: 4px;" id="auctionProductName">-</p>
+                    <p style="font-size: 14px; color: #6B7280;">Stok tersedia: <span id="auctionProductStock">0</span></p>
+                </div>
+                
+                <form id="auctionForm" onsubmit="event.preventDefault(); submitAuction();">
+                    <div style="margin-bottom: 20px;">
+                        <label for="auctionStartTime" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                            Waktu Mulai Lelang <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input
+                            type="datetime-local"
+                            id="auctionStartTime"
+                            required
+                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                        />
+                        <p style="font-size: 12px; color: #6B7280; margin-top: 4px;">Minimal 1 jam dari sekarang</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label for="auctionQuantity" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                            Kuantitas <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="auctionQuantity"
+                            min="1"
+                            required
+                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            placeholder="Masukkan jumlah barang"
+                        />
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label for="auctionStartingPrice" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                            Harga Awal (Rp) <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="auctionStartingPrice"
+                            min="1000"
+                            step="1000"
+                            required
+                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            placeholder="Contoh: 50000"
+                        />
+                        <p style="font-size: 12px; color: #6B7280; margin-top: 4px;">Harga awal untuk memulai bidding</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label for="auctionMinIncrement" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                            Minimum Increment (Rp) <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="auctionMinIncrement"
+                            min="100"
+                            step="100"
+                            required
+                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            placeholder="Contoh: 5000"
+                        />
+                        <p style="font-size: 12px; color: #6B7280; margin-top: 4px;">Kenaikan minimal dari bid terakhir</p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button onclick="closeAuctionModal()" class="btn-secondary">Batal</button>
+                <button onclick="submitAuction()" class="btn-primary" style="background-color: #F59E0B;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 3v12"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <path d="M20 3v12"/>
+                        <circle cx="20" cy="18" r="3"/>
+                    </svg>
+                    <span>Buat Lelang</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- toast notification -->
     <div id="toast" class="toast hidden" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="toast-content">

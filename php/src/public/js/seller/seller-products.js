@@ -232,6 +232,35 @@ function createProductRow(product) {
             </td>
             <td class="action-cell">
                 <div class="action-buttons" role="group" aria-label="Aksi produk ${escapeHtml(product.product_name)}">
+                    ${hasAuction ? `
+                        <button
+                            class="btn-action btn-auction"
+                            onclick="viewAuction(${product.product_id})"
+                            aria-label="Lihat lelang produk ${escapeHtml(product.product_name)}"
+                            title="Lihat detail lelang"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                            </svg>
+                            <span>Lihat Lelang</span>
+                        </button>
+                    ` : `
+                        <button
+                            class="btn-action btn-start-auction"
+                            onclick="showAuctionModal(${product.product_id}, '${escapeHtml(product.product_name)}', ${product.stock}, ${product.price})"
+                            aria-label="Mulai lelang produk ${escapeHtml(product.product_name)}"
+                            title="Mulai lelang untuk produk ini"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 3v12"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <path d="M20 3v12"/>
+                                <circle cx="20" cy="18" r="3"/>
+                            </svg>
+                            <span>Mulai Lelang</span>
+                        </button>
+                    `}
                     <button
                         class="btn-action btn-edit ${hasAuction ? 'disabled' : ''}"
                         onclick="${hasAuction ? 'return false;' : `editProduct(${product.product_id})`}"
@@ -449,4 +478,92 @@ function showToast(message, type = 'success') {
     setTimeout(() => {
         toast.classList.remove('toast-show');
     }, 3000);
+}
+
+// =================================================================
+// AUCTION MANAGEMENT
+// =================================================================
+
+let currentAuctionProductId = null;
+
+function showAuctionModal(productId, productName, stock, price) {
+    currentAuctionProductId = productId;
+    
+    // Set product info in modal
+    document.getElementById('auctionProductName').textContent = productName;
+    document.getElementById('auctionProductStock').textContent = stock;
+    
+    // Reset form
+    document.getElementById('auctionForm').reset();
+    
+    // Set default values
+    document.getElementById('auctionStartingPrice').value = Math.floor(price * 0.8); // 80% dari harga normal
+    document.getElementById('auctionMinIncrement').value = Math.max(1000, Math.floor(price * 0.05)); // 5% dari harga
+    document.getElementById('auctionQuantity').max = stock;
+    document.getElementById('auctionQuantity').value = 1;
+    
+    // Set minimum start time (1 hour from now)
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+    const minDateTime = now.toISOString().slice(0, 16);
+    document.getElementById('auctionStartTime').min = minDateTime;
+    document.getElementById('auctionStartTime').value = minDateTime;
+    
+    // Show modal
+    document.getElementById('auctionModal').classList.remove('hidden');
+    document.getElementById('auctionModal').classList.add('flex');
+}
+
+function closeAuctionModal() {
+    document.getElementById('auctionModal').classList.add('hidden');
+    document.getElementById('auctionModal').classList.remove('flex');
+    currentAuctionProductId = null;
+}
+
+async function submitAuction() {
+    const startTime = document.getElementById('auctionStartTime').value;
+    const quantity = parseInt(document.getElementById('auctionQuantity').value);
+    const minIncrement = parseInt(document.getElementById('auctionMinIncrement').value);
+    const startingPrice = parseInt(document.getElementById('auctionStartingPrice').value);
+    
+    // Validation
+    if (!startTime || !quantity || !minIncrement || !startingPrice) {
+        showToast('Mohon lengkapi semua field', 'error');
+        return;
+    }
+    
+    if (quantity < 1) {
+        showToast('Kuantitas minimal 1', 'error');
+        return;
+    }
+    
+    if (startingPrice < 1000) {
+        showToast('Harga awal minimal Rp 1.000', 'error');
+        return;
+    }
+    
+    if (minIncrement < 100) {
+        showToast('Increment minimal Rp 100', 'error');
+        return;
+    }
+    
+    const submitBtn = document.querySelector('#auctionModal button[onclick="submitAuction()"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Memproses...';
+    
+    try {
+        // Note: Ini akan diroute ke React SPA untuk create auction
+        window.location.href = `/auction/create?product_id=${currentAuctionProductId}&start_time=${encodeURIComponent(startTime)}&quantity=${quantity}&min_increment=${minIncrement}&starting_price=${startingPrice}`;
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Gagal membuat lelang', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Buat Lelang';
+    }
+}
+
+function viewAuction(productId) {
+    // Redirect to auction list/detail in React SPA
+    // The React app will determine which auction to show
+    window.location.href = `/auction?product_id=${productId}`;
 }

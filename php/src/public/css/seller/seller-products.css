@@ -548,6 +548,27 @@ body {
     transform: translateY(-2px);
 }
 
+/* auction buttons */
+.btn-start-auction {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+.btn-start-auction:hover {
+    background: #FDE68A;
+    transform: translateY(-2px);
+}
+
+.btn-auction {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.btn-auction:hover {
+    background: #BFDBFE;
+    transform: translateY(-2px);
+}
+
 /* disabled button state for products in auction */
 .btn-action.disabled {
     opacity: 0.5;
