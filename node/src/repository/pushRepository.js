@@ -148,4 +148,4 @@ class PushRepository {
   }
 }
 
-export default PushRepository;
+export default new PushRepository();

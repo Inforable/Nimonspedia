@@ -320,4 +320,4 @@ class ChatRepository {
   }
 }
 
-export default ChatRepository;
+export default new ChatRepository();

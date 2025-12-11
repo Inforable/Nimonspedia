@@ -1,10 +1,10 @@
 import db from '../config/database.js';
-import AuctionsRepository from '../repository/auctionsRepository.js';
-import OrdersRepository from '../repository/ordersRepository.js'; 
+import AuctionRepository from '../repository/auctionRepository.js';
+import OrderRepository from '../repository/orderRepository.js'; 
+import ProductRepository from '../repository/productRepository.js';
 import NotificationService from './notificationService.js';
 
 class AuctionWorkerService {
-    
     constructor() {
         this.isRunning = false;
         this.CHECK_INTERVAL = 5000;
@@ -13,11 +13,11 @@ class AuctionWorkerService {
 
     setIO(io) {
         this.io = io;
-        console.log(" Socket.IO injected into Auction Worker");
+        console.log("Socket.IO injected into Auction Worker");
     }
 
     start() {
-        console.log(" Auction Worker started...");
+        console.log("Auction Worker started...");
         
         setInterval(async () => {
             if (this.isRunning) return; // Cegah tabrakan jika proses sebelumnya belum kelar
@@ -44,9 +44,8 @@ class AuctionWorkerService {
             console.log(`Found ${expiredAuctions.length} expired auctions. Processing...`);
 
             for (const auction of expiredAuctions) {
-                await this.finalizeAuction(auction.auction_id);
+                await this.finalizeAuction(auction.auctionId);
             }
-
         } finally {
             if (conn) conn.release(); 
         }
@@ -86,27 +85,22 @@ class AuctionWorkerService {
                 // Emit globally (for auction list viewers)
                 this.io.emit('auction_ended', eventData);
                 
-                console.log(`📡 Emitted auction_ended event for auction #${auctionId}`);
+                console.log(`Emitted auction_ended event for auction #${auctionId}`);
             }
 
             if (auction.winnerId) {
                 // Get product's store_id for order creation
-                const productQuery = `
-                    SELECT p.store_id 
-                    FROM products p
-                    WHERE p.product_id = $1
-                `;
-                const productResult = await conn.query(productQuery, [auction.productId]);
+                const product = await ProductRepository.findById(auction.productId);
                 
-                if (productResult.rows.length === 0) {
-                    throw new Error('Product not found');
+                if (!product) {
+                    throw new Error(`Product not found for auction ${auctionId}`);
                 }
 
                 const auctionData = {
                     product_id: auction.productId,
                     quantity: auction.quantity,
                     current_price: auction.currentPrice,
-                    store_id: productResult.rows[0].store_id
+                    store_id: product.storeId
                 };
 
                 // Create order for winner
@@ -114,26 +108,22 @@ class AuctionWorkerService {
                     winner_id: auction.winnerId,
                     auctionData: auctionData
                 });
+ 
+                console.log(`Order created for Auction #${auctionId}, Winner: ${auction.winnerId}`); // Debugging
 
-               
-                
-                console.log(`Order created for Auction #${auctionId}, Winner: ${auction.winnerId}`);
                 // Send notification to winner
                 NotificationService.notifyAuctionWin(auction.winnerId, {
                     auction_id: auctionId,
-                    product_name: auction.productName || 'Barang Lelang', 
+                    product_name: product.productName, 
                     current_price: auction.currentPrice
-                });
-                
-                console.log(`Notification sent to User #${auction.winnerId}`);
+                }).catch(err => console.error("Notif Error:", err));    
+                console.log(`Notification sent to User #${auction.winnerId}`); // Debugging
             } else {
-                console.log(`⚠️ Auction #${auctionId} closed without winner.`);
+                console.log(`Auction #${auctionId} closed without winner.`); // Debugging
             }
-
             await conn.query('COMMIT');
-
         } catch (error) {
-            console.error(`❌ Failed to finalize auction #${auctionId}:`, error);
+            console.error(`Failed to finalize auction #${auctionId}:`, error);
             await conn.query('ROLLBACK'); 
         } finally {
             if (conn) conn.release();

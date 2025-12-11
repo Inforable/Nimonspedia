@@ -1,7 +1,7 @@
 import UserRepository from "../repository/userRepository.js";
 
 class UserService {
-    static async getAllUsers(search, role, page, limit) {
+    async getAllUsers(search, role, page, limit) {
         const pageNum = parseInt(page) || 1;
         const limitNum = parseInt(limit) || 10;
         const searchTerm = search || '';
@@ -21,4 +21,4 @@ class UserService {
     }
 }
 
-export default UserService;
+export default new UserService();

@@ -1,112 +1,97 @@
 import webpush from 'web-push';
-import pool from '../config/database.js'; 
+import PushRepository from '../repository/pushRepository.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
+// Setup VAPID
 webpush.setVapidDetails(
-    `mailto:${process.env.VAPID_EMAIL}`,
+    process.env.VAPID_SUBJECT || 'mailto:admin@nimonspedia.com',
     process.env.VAPID_PUBLIC_KEY,
     process.env.VAPID_PRIVATE_KEY
 );
 
 class NotificationService {
-
-    /**
-     * CORE FUNCTION: Mengirim payload ke semua device user tertentu
-     * @param {number} userId - Target User ID
-     * @param {object} payload - { title, body, url, type }
-     */
+    // Mengirim payload ke semua device user tertentu
     async sendToUser(userId, payload) {
         try {
-            // A. Cek Preferensi User
-            // Default true jika belum di-set
-            const prefQuery = `SELECT * FROM push_preferences WHERE user_id = $1`;
-            const prefRes = await pool.query(prefQuery, [userId]);
-            const pref = prefRes.rows[0];
-
-            // Filter berdasarkan tipe notifikasi
-            if (pref) {
-                if (payload.type === 'chat' && !pref.chat_enabled) return;
-                if (payload.type === 'auction' && !pref.auction_enabled) return;
-                if (payload.type === 'order' && !pref.order_enabled) return;
+            // Cek Preferensi
+            const isEnabled = await PushRepository.checkPreference(userId, payload.data.type); // Akses payload.data.type
+            
+            if (!isEnabled) {
+                return { success: false, reason: 'User preference disabled' };
             }
 
-            // Ambil Semua Subscription Aktif User
-            const subQuery = `SELECT * FROM push_subscriptions WHERE user_id = $1`;
-            const subRes = await pool.query(subQuery, [userId]);
-            const subscriptions = subRes.rows;
+            // Ambil Subscription
+            const subscriptions = await PushRepository.getSubscriptionsByUserId(userId);
 
             if (subscriptions.length === 0) {
-                console.log(`[NOTIFICATION] ❌ User #${userId} has NO push subscriptions registered. Cannot send '${payload.type}' notification.`);
-                return; // Tidak ada device terdaftar
+                return { success: false, reason: 'No subscriptions' };
             }
 
-            console.log(`[NOTIFICATION] ✓ Sending '${payload.type}' notification to User #${userId} (${subscriptions.length} devices)`);
+            // Kirim Paralel
+            const results = await Promise.allSettled(
+                subscriptions.map(sub => {
+                    const pushConfig = {
+                        endpoint: sub.endpoint,
+                        keys: { auth: sub.auth_key, p256dh: sub.p256dh_key }
+                    };
 
-            // Kirim Paralel ke Semua Device
-            const notifications = subscriptions.map(sub => {
-                const pushConfig = {
-                    endpoint: sub.endpoint,
-                    keys: {
-                        auth: sub.auth_key,
-                        p256dh: sub.p256dh_key
-                    }
-                };
+                    const options = { TTL: 86400 }; 
 
-                return webpush.sendNotification(pushConfig, JSON.stringify(payload))
-                    .catch(async (err) => {
-                        // Auto-Cleanup: Hapus subscription jika endpoint sudah tidak valid (Expired/Unsubscribed)
-                        if (err.statusCode === 410 || err.statusCode === 404) {
-                            console.log(`Removing dead subscription #${sub.subscription_id}`);
-                            await pool.query(`DELETE FROM push_subscriptions WHERE subscription_id = $1`, [sub.subscription_id]);
-                        } else {
-                            console.error("Push Error:", err.body || err);
-                        }
-                    });
-            });
-
-            await Promise.all(notifications);
+                    return webpush.sendNotification(pushConfig, JSON.stringify(payload), options)
+                        .catch(async (err) => {
+                            if (err.statusCode === 410 || err.statusCode === 404) {
+                                // Auto-Cleanup subscription mati
+                                await PushRepository.deleteSubscription(sub.subscription_id);
+                            }
+                            throw err;
+                        });
+                })
+            );
+            // Statistik pengiriman
+            const successful = results.filter(r => r.status === 'fulfilled').length;
+            console.log(`[NOTIFICATION] Sent '${payload.data.type}' to User #${userId}. Success: ${successful}/${subscriptions.length}`);
 
         } catch (error) {
             console.error("NotificationService Error:", error);
         }
     }
 
-    // --- PUBLIC METHODS (Business Logic) ---
-
-    /**
-     * Trigger: Saat AuctionWorkerService menutup lelang
-     * Use Case: Auction Win Notification
-     */
     async notifyAuctionWin(userId, auction) {
         const payload = {
             title: 'Selamat! Anda Menang Lelang',
-            body: `Anda memenangkan "${auction.product_name}" seharga Rp ${auction.current_price.toLocaleString()}`,
-            url: `/auction/${auction.auction_id}`,
-            type: 'auction'
+            body: `Anda memenangkan "${auction.product_name}" seharga Rp ${auction.current_price.toLocaleString('id-ID')}`,
+            icon: '/icon-192x192.png',
+            badge: '/badge-72x72.png',
+            data: {
+                type: 'auction',
+                url: `/auction/${auction.auction_id}`
+            },
+            actions: [
+                { action: 'open', title: 'Lihat Detail' }
+            ]
         };
         await this.sendToUser(userId, payload);
     }
 
-    /**
-     * Trigger: Saat ada bid baru yang lebih tinggi (Socket Handler)
-     * Use Case: Outbid Notification
-     */
     async notifyOutbid(userId, auction) {
         const payload = {
             title: 'Bid Anda Terlampaui!',
-            body: `Seseorang menawar lebih tinggi di "${auction.product_name}". Tawar balik sekarang sebelum waktu habis!`,
-            url: `/auction/${auction.auction_id}`,
-            type: 'auction'
+            body: `Seseorang menawar lebih tinggi di "${auction.product_name}". Tawar balik sekarang!`,
+            icon: '/icon-192x192.png',
+            badge: '/badge-72x72.png',
+            data: {
+                type: 'auction',
+                url: `/auction/${auction.auction_id}`
+            },
+            actions: [
+                { action: 'open', title: 'Bid Lagi' }
+            ]
         };
         await this.sendToUser(userId, payload);
     }
 
-    /**
-     * Trigger: Saat Order status berubah (via Webhook/PHP Bridge)
-     * Use Case: Order Notification
-     */
     async notifyOrderStatus(userId, orderId, status) {
         const statusMap = {
             'approved': 'Pesanan Dikonfirmasi',
@@ -116,95 +101,52 @@ class NotificationService {
         
         const payload = {
             title: `Update Pesanan #${orderId}`,
-            body: `Status pesanan Anda sekarang: ${statusMap[status] || status}`,
-            url: `/order/${orderId}`,
-            type: 'order'
+            body: `Status: ${statusMap[status] || status}`,
+            icon: '/icon-192x192.png',
+            badge: '/badge-72x72.png',
+            data: {
+                type: 'order',
+                url: `/order/${orderId}`
+            },
+            actions: [
+                { action: 'open', title: 'Cek Pesanan' }
+            ]
         };
         await this.sendToUser(userId, payload);
     }
 
-    /**
-     * Trigger: Saat ada chat masuk (Socket Handler)
-     * Use Case: Chat Notification
-     */
     async notifyNewChat(receiverId, senderName, messageContent) {
         const payload = {
-            title: `Pesan baru dari ${senderName}`,
+            title: `Pesan baru dari ${senderName} 💬`,
             body: messageContent.length > 50 ? messageContent.substring(0, 50) + '...' : messageContent,
-            url: `/chat`, // Atau URL spesifik room
-            type: 'chat'
+            icon: '/icon-192x192.png',
+            badge: '/badge-72x72.png',
+            data: {
+                type: 'chat',
+                url: `/chat`
+            },
+            actions: [
+                { action: 'open', title: 'Balas' }
+            ]
         };
         await this.sendToUser(receiverId, payload);
     }
 
-    /**
-     * Save push subscription for a user
-     * @param {number} userId - User ID
-     * @param {object} subscription - Push subscription object from browser
-     */
     async saveSubscription(userId, subscription) {
         try {
             const { endpoint, keys } = subscription;
-            
-            if (!endpoint || !keys || !keys.auth || !keys.p256dh) {
-                throw new Error('Invalid subscription object');
-            }
+            if (!endpoint || !keys) throw new Error('Invalid subscription');
 
-            // Check if subscription already exists
-            const checkQuery = `SELECT subscription_id FROM push_subscriptions WHERE endpoint = $1`;
-            const checkRes = await pool.query(checkQuery, [endpoint]);
-
-            if (checkRes.rows.length > 0) {
-                // Update existing subscription
-                const updateQuery = `
-                    UPDATE push_subscriptions 
-                    SET user_id = $1, auth_key = $2, p256dh_key = $3, updated_at = NOW()
-                    WHERE endpoint = $4
-                `;
-                await pool.query(updateQuery, [userId, keys.auth, keys.p256dh, endpoint]);
-                console.log(`[SUBSCRIPTION] Updated existing subscription for user ${userId}`);
-            } else {
-                // Insert new subscription
-                const insertQuery = `
-                    INSERT INTO push_subscriptions (user_id, endpoint, auth_key, p256dh_key)
-                    VALUES ($1, $2, $3, $4)
-                `;
-                await pool.query(insertQuery, [userId, endpoint, keys.auth, keys.p256dh]);
-                console.log(`[SUBSCRIPTION] Saved new subscription for user ${userId}`);
-            }
-
-            // Initialize preferences if not exists
-            const prefCheckQuery = `SELECT user_id FROM push_preferences WHERE user_id = $1`;
-            const prefCheckRes = await pool.query(prefCheckQuery, [userId]);
-            
-            if (prefCheckRes.rows.length === 0) {
-                const prefInsertQuery = `
-                    INSERT INTO push_preferences (user_id, chat_enabled, auction_enabled, order_enabled)
-                    VALUES ($1, TRUE, TRUE, TRUE)
-                `;
-                await pool.query(prefInsertQuery, [userId]);
-                console.log(`[SUBSCRIPTION] Initialized preferences for user ${userId}`);
-            }
-
+            await PushRepository.createSubscription(userId, endpoint, keys.p256dh, keys.auth);
+            console.log(`[SUBSCRIPTION] Saved for user ${userId}`);
         } catch (error) {
-            console.error('[SUBSCRIPTION] Error saving subscription:', error);
+            console.error('[SUBSCRIPTION] Error:', error);
             throw error;
         }
     }
 
-    /**
-     * Remove all push subscriptions for a user
-     * @param {number} userId - User ID
-     */
     async removeSubscription(userId) {
-        try {
-            const query = `DELETE FROM push_subscriptions WHERE user_id = $1`;
-            const result = await pool.query(query, [userId]);
-            console.log(`[SUBSCRIPTION] Removed ${result.rowCount} subscription(s) for user ${userId}`);
-        } catch (error) {
-            console.error('[SUBSCRIPTION] Error removing subscription:', error);
-            throw error;
-        }
+        await PushRepository.deleteAllUserSubscriptions(userId);
     }
 }
 

@@ -1,15 +1,15 @@
 import FeatureFlagRepository from "../repository/featureFlagRepository.js";
 
 class FeatureFlagService {
-    static async getGlobalFlags() {
+    async getGlobalFlags() {
         return await FeatureFlagRepository.getGlobalFlags();
     }
 
-    static async getUserFlags(userId) {
+    async getUserFlags(userId) {
         return await FeatureFlagRepository.getUserFlags(userId);
     }
 
-    static async updateFlag(data) {
+    async updateFlag(data) {
         // Validasi input
         if (!data.featureName) {
             throw new Error('Feature name is required');
@@ -34,4 +34,4 @@ class FeatureFlagService {
     }
 }
 
-export default FeatureFlagService;
+export default new FeatureFlagService();

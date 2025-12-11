@@ -3,18 +3,20 @@ import jwt from 'jsonwebtoken';
 import AdminRepository from '../repository/adminRepository.js';
 
 class AdminService {
-    static async login(email, password) {
+    async login(email, password) {
+        // Cari user berdasarkan email
         const admin = await AdminRepository.findByEmail(email);
 
-        if (!admin) {
-            throw new Error('Admin tidak ditemukan');
+        // Pastikan user ada dan role-nya 'ADMIN'
+        if (!admin || admin.role !== 'ADMIN') {
+            throw new Error('Email atau password salah'); 
         }
 
         // Verifikasi password
         const isMatch = await bcrypt.compare(password, admin.password);
 
         if (!isMatch) {
-            throw new Error('Password salah');
+            throw new Error('Email atau password salah');
         }
 
         // Generate JWT Token
@@ -25,7 +27,7 @@ class AdminService {
                 email: admin.email
             },
             process.env.JWT_SECRET,
-            { expiresIn: process.env.JWT_EXPIRES_IN }
+            { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
         );
 
         return {
@@ -40,4 +42,4 @@ class AdminService {
     }
 }
 
-export default AdminService;
+export default new AdminService();

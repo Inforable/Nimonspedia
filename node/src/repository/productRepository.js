@@ -1,7 +1,7 @@
 import pool from '../config/database.js';
 import Product from '../model/product.js';
 
-class ProductsRepository {
+class ProductRepository {
     static async findById(productId) {
         const query = `
             SELECT 
@@ -36,4 +36,4 @@ class ProductsRepository {
     }
 }
 
-export default ProductsRepository;
+export default ProductRepository;
