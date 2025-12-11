@@ -1,16 +1,16 @@
 import AuctionService from '../service/auctionService.js';
-import ProductsRepository from '../repository/productRepository.js';
+import ProductRepository from '../repository/productRepository.js'; 
+import { sanitizeData } from '../util/sanitizer.js';
 
 class AuctionController {
-
     /**
      * GET /api/products/:id
      * Mengambil detail produk untuk create auction page
      */
     static async getProduct(req, res) {
         try {
-            const { id } = req.params;
-            const product = await ProductsRepository.findById(id);
+            const { id } = sanitizeData(req.params);
+            const product = await ProductRepository.findById(id);
 
             if (!product) {
                 return res.status(404).json({
@@ -23,7 +23,6 @@ class AuctionController {
                 success: true,
                 data: product
             });
-
         } catch (error) {
             console.error('Error in getProduct:', error);
             res.status(500).json({
@@ -39,19 +38,20 @@ class AuctionController {
      */
     static async index(req, res) {
         try {
-            // Ambil Parameter Query
-            const page = parseInt(req.query.page) || 1;
-            const limit = parseInt(req.query.limit) || 10;
-            const status = req.query.status || 'active'; // Default: active
-            const search = req.query.search || ''; // Search query for product name or store
+            const query = sanitizeData(req.query);
 
-            // Panggil Service
+            // Ambil Parameter Query
+            const page = parseInt(query.page) || 1;
+            const limit = parseInt(query.limit) || 10;
+            const status = query.status || 'active'; // Default: active
+            const search = query.search || ''; // Search query for product name or store
+
             const result = await AuctionService.getAuctionList(status, page, limit, search);
 
             // Kirim Response
             res.status(200).json({
                 success: true,
-                data: result.auctions, // Data sudah berupa instance Model atau Object bersih
+                data: result.auctions,
                 meta: {
                     page,
                     limit,
@@ -60,7 +60,6 @@ class AuctionController {
                     totalPages: Math.ceil(result.total / limit)
                 }
             });
-
         } catch (error) {
             console.error("Error in getAuctions:", error);
             res.status(500).json({
@@ -76,7 +75,7 @@ class AuctionController {
      */
     static async show(req, res) {
         try {
-            const { id } = req.params;
+            const { id } = sanitizeData(req.params);
 
             const auctionDetail = await AuctionService.getAuctionDetail(id);
 
@@ -93,7 +92,6 @@ class AuctionController {
                 success: true,
                 data: auctionDetail
             });
-
         } catch (error) {
             console.error(`Error in getAuctionDetail (${req.params.id}):`, error);
             res.status(500).json({
@@ -109,6 +107,8 @@ class AuctionController {
      */
     static async store(req, res) {
         try {
+            const body = sanitizeData(req.body);
+
             // Validasi Input Dasar
             const { 
                 product_id, 
@@ -126,7 +126,7 @@ class AuctionController {
                 });
             }
 
-            // 2. Panggil Service untuk Create
+            // Panggil Service untuk Create
             const newAuction = await AuctionService.createAuction({
                 product_id,
                 starting_price,
@@ -136,13 +136,12 @@ class AuctionController {
                 end_time
             });
 
-            // 3. Response Created (201)
+            // Response Created (201)
             res.status(201).json({
                 success: true,
                 message: "Lelang berhasil dibuat.",
                 data: newAuction
             });
-
         } catch (error) {
             console.error("Error creating auction:", error);
             res.status(400).json({
@@ -158,17 +157,18 @@ class AuctionController {
      */
     static async stopAuction(req, res) {
         try {
-            const { id } = req.params;
-            const { seller_id } = req.body;
+            const { id } = sanitizeData(req.params);
 
-            if (!seller_id) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Seller ID is required."
+            const sellerId = req.user.id;
+
+            if (!sellerId) {
+                return res.status(401).json({ 
+                    success: false, 
+                    message: "Unauthorized" 
                 });
             }
 
-            const result = await AuctionService.stopAuction(id, seller_id);
+            const result = await AuctionService.stopAuction(id, sellerId);
 
             res.status(200).json({
                 success: true,
@@ -177,6 +177,10 @@ class AuctionController {
             });
 
         } catch (error) {
+            if (error.message === 'You are not authorized to stop this auction') {
+                return res.status(403).json({ success: false, message: error.message });
+            }
+
             console.error(`Error stopping auction (${req.params.id}):`, error);
             res.status(400).json({
                 success: false,
@@ -191,17 +195,18 @@ class AuctionController {
      */
     static async cancelAuction(req, res) {
         try {
-            const { id } = req.params;
-            const { seller_id } = req.body;
+            const { id } = sanitizeData(req.params);
 
-            if (!seller_id) {
+            const sellerId = req.user.id;
+
+            if (!sellerId) {
                 return res.status(400).json({
                     success: false,
                     message: "Seller ID is required."
                 });
             }
 
-            const result = await AuctionService.cancelAuction(id, seller_id);
+            const result = await AuctionService.cancelAuction(id, sellerId);
 
             res.status(200).json({
                 success: true,
@@ -210,6 +215,10 @@ class AuctionController {
             });
 
         } catch (error) {
+            if (error.message === 'You are not authorized to cancel this auction') {
+                return res.status(403).json({ success: false, message: error.message });
+            }
+
             console.error(`Error cancelling auction (${req.params.id}):`, error);
             res.status(400).json({
                 success: false,

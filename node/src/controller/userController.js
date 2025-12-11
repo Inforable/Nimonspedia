@@ -1,9 +1,9 @@
 import UserService from "../service/userService.js";
+import { sanitizeData } from "../util/sanitizer.js";
 
 export const getUsers = async (req, res) => {
     try {
-        const { search, role, page, limit } = req.query;
-
+        const { search, role, page, limit } = sanitizeData(req.query);
         const result = await UserService.getAllUsers(search, role, page, limit);
 
         res.status(200).json({

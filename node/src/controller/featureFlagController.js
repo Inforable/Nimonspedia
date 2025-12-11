@@ -1,14 +1,16 @@
+import FeatureFlagService from "../service/featureFlagService.js";
 import FeatureFlagRepository from "../repository/featureFlagRepository.js";
+import { sanitizeData } from "../util/sanitizer.js";
 
 export const getFlags = async (req, res) => {
     try {
-        const { user_id } = req.query;
+        const { user_id } = sanitizeData(req.query);
 
         let data;
         if (user_id) {
-            data = await FeatureFlagRepository.getUserFlags(user_id);
+            data = await FeatureFlagService.getUserFlags(user_id);
         } else {
-            data = await FeatureFlagRepository.getGlobalFlags();
+            data = await FeatureFlagService.getGlobalFlags();
         }
 
         return res.status(200).json({
@@ -16,7 +18,7 @@ export const getFlags = async (req, res) => {
             data: data
         });
     } catch (error) {
-        console.error(error);
+        console.error("Get Flags Error:", error);
         return res.status(500).json({
             success: false,
             message: 'Terjadi kesalahan pada server'
@@ -26,21 +28,27 @@ export const getFlags = async (req, res) => {
 
 export const updateFlag = async (req, res) => {
     try {
-        const result = await FeatureFlagRepository.upsertFlag(req.body);
+        // Sanitize Input
+        const cleanBody = sanitizeData(req.body);
+
+        const result = await FeatureFlagService.updateFlag(cleanBody);
 
         return res.status(200).json({
             success: true,
             message: 'Feature flag updated successfully',
-            data: result
+            data: result.data
         });
+
     } catch (error) {
-        if (error.message === 'Reason is required when disabling a feature') {
+        if (error.message === 'Reason is required when disabling a feature' || 
+            error.message === 'Feature name is required') {
             return res.status(400).json({ 
                 success: false, 
-                message: 'Alasan wajib diisi saat menonaktifkan fitur.' 
+                message: error.message 
             });
         }
-        console.error(error);
+        
+        console.error("Update Flag Error:", error);
         return res.status(500).json({
             success: false,
             message: 'Terjadi kesalahan pada server'
@@ -50,17 +58,26 @@ export const updateFlag = async (req, res) => {
 
 export const getMyFlags = async (req, res) => {
     try {
-        const userId = req.user ? req.user.user_id : null;
+        const userId = req.user ? req.user.id : null;
 
         const auction = await FeatureFlagRepository.checkAccess(userId, 'auction_enabled');
         const chat = await FeatureFlagRepository.checkAccess(userId, 'chat_enabled');
         const checkout = await FeatureFlagRepository.checkAccess(userId, 'checkout_enabled');
 
         const formatFlag = (data, defaultName) => {
-            if (!data) return { feature_name: defaultName, is_enabled: true };
+            // Default: Jika tidak ada rule, fitur dianggap ENABLED (True)
+            if (!data) {
+                return { 
+                    feature_name: defaultName, 
+                    is_enabled: true,
+                    reason: null,
+                    type: 'GLOBAL'
+                };
+            }
 
             return {
-                feature_name: data.is_enabled,
+                feature_name: defaultName,
+                is_enabled: data.isEnabled,
                 reason: data.reason,
                 type: data.type
             };
@@ -74,6 +91,7 @@ export const getMyFlags = async (req, res) => {
                 checkout: formatFlag(checkout, 'checkout_enabled')
             }
         });
+
     } catch (error) {
         console.error("Get My Flags Error:", error);
         return res.status(500).json({
