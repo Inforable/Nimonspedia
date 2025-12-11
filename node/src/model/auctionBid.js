@@ -10,13 +10,13 @@ class AuctionBid {
 
     toJSON() {
         return {
-            bid_id: this.bidId,
-            auction_id: this.auctionId,
-            bidder_id: this.bidderId,
-            bidder_name: this.bidderName,
-            bid_amount: this.bidAmount,
-            bid_time: this.bidTime
-        };
+            bidId: this.bidId,
+            auctionId: this.auctionId,
+            bidderId: this.bidderId,
+            bidderName: this.bidderName,
+            bidAmount: this.bidAmount,
+            bidTime: this.bidTime
+        }
     }
 }
 

@@ -1,0 +1,32 @@
+class User {
+    constructor(data) {
+        this.userId = data.user_id;
+        this.email = data.email;
+        this.role = data.role; // 'BUYER', 'SELLER', 'ADMIN'
+        this.name = data.name;
+        this.balance = Number(data.balance);
+        this.registeredAt = new Date(data.created_at);
+        
+        // Feature Flags
+        // Defaultnya true semua kalau belum di-set
+        this.features = data.features || {
+            chatEnabled: true,
+            auctionEnabled: true,
+            checkoutEnabled: true
+        };
+    }
+
+    toJSON() {
+        return {
+            id: this.userId,
+            email: this.email,
+            role: this.role,
+            name: this.name,
+            balance: this.balance,
+            registeredAt: this.registeredAt,
+            features: this.features
+        };
+    }
+}
+
+export default User;

@@ -18,7 +18,7 @@ class Order {
 
     toJSON() {
         return {
-            id: this.orderId,
+            orderId: this.orderId,
             buyerId: this.buyerId,
             storeId: this.storeId,
             totalPrice: this.totalPrice,
