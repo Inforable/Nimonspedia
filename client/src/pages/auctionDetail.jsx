@@ -2,9 +2,9 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { apiNode, apiPhp } from '../api/axios';
 import useSocket from '../hooks/useSocket';
-import CountdownTimer from '../components/CountdownTimer';
+import CountdownTimer from '../components/auction/CountdownTimer';
 import ConfirmationModal from '../components/ConfirmationModal';
-import StatusBadge from '../components/StatusBadge';
+import StatusBadge from '../components/auction/StatusBadge';
 import BidHistoryTable from '../components/BidHistoryTable';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import {

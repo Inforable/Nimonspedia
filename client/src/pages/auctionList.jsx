@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { apiNode } from '../api/axios';
 import AuctionCard from '../components/AuctionCard';
-import Pagination from '../components/Pagination';
+import Pagination from '../components/common/Pagination';
 import useDebounce from '../hooks/useDebounce';
 import useSocket from '../hooks/useSocket';
+import usePagination from '../hooks/usePagination';
 import {
   SearchIcon,
   GavelIcon,
@@ -21,10 +22,9 @@ const AuctionList = () => {
   const [error, setError] = useState(null);
   
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const limit = 12; // Items per page
+  const pagination = usePagination(total, limit);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -42,7 +42,7 @@ const AuctionList = () => {
       const response = await apiNode.get('/auctions', {
         params: {
           status: activeTab,
-          page: currentPage,
+          page: pagination.currentPage,
           limit: limit,
           search: debouncedSearchQuery,
         },
@@ -50,7 +50,6 @@ const AuctionList = () => {
 
       if (response.data.success) {
         setAuctions(response.data.data);
-        setTotalPages(response.data.meta.totalPages);
         setTotal(response.data.meta.total);
       }
     } catch (err) {
@@ -59,7 +58,7 @@ const AuctionList = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, currentPage, debouncedSearchQuery, limit]);
+  }, [activeTab, pagination.currentPage, debouncedSearchQuery, limit]);
 
   // Initial fetch and refetch on dependencies change
   useEffect(() => {
@@ -68,7 +67,7 @@ const AuctionList = () => {
 
   // Reset to page 1 when tab or search changes
   useEffect(() => {
-    setCurrentPage(1);
+    pagination.goToFirstPage();
   }, [activeTab, debouncedSearchQuery]);
 
   // WebSocket event listeners for real-time updates
@@ -135,12 +134,6 @@ const AuctionList = () => {
   // Handle tab change
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-  };
-
-  // Handle page change
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Handle search input
@@ -279,11 +272,7 @@ const AuctionList = () => {
 
             {/* Pagination */}
             <div className="mt-8 flex justify-center">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={handlePageChange}
-                />
+                <Pagination {...pagination} />
             </div>
           </>
         )}

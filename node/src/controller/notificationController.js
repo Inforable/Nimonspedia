@@ -16,7 +16,9 @@ class NotificationController {
 
             res.status(200).json({
                 success: true,
-                publicKey: publicKey
+                data: {
+                    publicKey: publicKey
+                }
             });
         } catch (error) {
             console.error('Get VAPID Key Error:', error);

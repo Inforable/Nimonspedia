@@ -7,7 +7,7 @@ import { useChat } from '../hooks/useChat';
 import { useSocket } from '../hooks/useSocket';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import { useUserContext } from '../context/UserContext';
-import { nodeApi } from '../api/axios';
+import { apiNode } from '../api/axios';
 import '../components/chat/chat-responsive.css';
 
 const ChatPage = () => {
@@ -92,7 +92,7 @@ const ChatPage = () => {
             console.log('[ChatPage] Room not found in list, fetching from API:', roomId);
             fetchingRoomRef.current = roomIdInt;
 
-            const response = await nodeApi.get(`/chat/rooms/${roomId}`);
+            const response = await apiNode.get(`/chat/rooms/${roomId}`);
             if (response.data.success) {
               setSelectedRoom(response.data.data);
               lastFetchedRoomIdRef.current = roomIdInt;

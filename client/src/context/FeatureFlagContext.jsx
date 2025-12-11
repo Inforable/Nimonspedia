@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { apiNode } from '../api/axios';
-import { useAuth } from './AuthContext';
+import { useAuth } from './AdminAuthContext';
 
 const FeatureFlagContext = createContext();
 

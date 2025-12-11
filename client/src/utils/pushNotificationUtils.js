@@ -96,7 +96,8 @@ export async function unsubscribeFromPush() {
         // Kirim sinyal ke backend untuk menghapus di DB
         if (success) {
             try {
-                await apiNode.post('/notifications/unsubscribe', {
+                await apiNode.delete('/notifications/unsubscribe', {
+                    data: { endpoint: subscription.endpoint }
                 });
                 console.log('Unsubscription successful on browser and API.');
             } catch (error) {
@@ -108,45 +109,59 @@ export async function unsubscribeFromPush() {
     return false;
 }
 
-
-// Inisialisasi Push Subscription
-export async function initializePushSubscription() {
-    // Cek Support Awal
-    if (!isServiceWorkerSupported() || !isPushSupported() || !isNotificationSupported()) {
-        console.warn('Push notifications are not fully supported in this browser');
+// Get current push subscription
+export async function getPushSubscription() {
+    if (!isPushSupported()) {
         return null;
     }
 
+    const registration = await navigator.serviceWorker.ready;
+    return await registration.pushManager.getSubscription();
+}
+
+// Setup push notifications (register SW + subscribe + send to server)
+export async function setupPushNotifications(vapidPublicKey) {
     try {
         // Register Service Worker
         await registerServiceWorker();
 
-        // Ambil VAPID Public Key dari Backend (Dinamis)
-        const { data } = await apiNode.get('/notifications/public-key');
-        const vapidPublicKey = data.publicKey;
-        if (!vapidPublicKey) throw new Error("VAPID Key not available");
-        
         // Request Permission
         const permission = await requestNotificationPermission();
-
         if (permission !== 'granted') {
             console.log('Notification permission denied');
             return null;
         }
 
-        // Subscribe ke Push
+        // Subscribe to Push
         const subscription = await subscribeToPush(vapidPublicKey);
 
         if (subscription) {
-            // Kirim Subscription ke Backend Node.js
-            await apiNode.post('/notifications/subscribe', {
-                subscription: subscription 
-            });
-            console.log("Push Subscription synced successfully!");
+            // Send subscription to backend
+            const subscriptionData = {
+                endpoint: subscription.endpoint,
+                keys: {
+                    p256dh: btoa(
+                        String.fromCharCode.apply(
+                            null,
+                            new Uint8Array(subscription.getKey('p256dh'))
+                        )
+                    ),
+                    auth: btoa(
+                        String.fromCharCode.apply(
+                            null,
+                            new Uint8Array(subscription.getKey('auth'))
+                        )
+                    )
+                }
+            };
+
+            await apiNode.post('/notifications/subscribe', subscriptionData);
+            console.log('Push subscription synced successfully!');
             return subscription;
         }
     } catch (error) {
-        console.error("Error setting up push notifications:", error);
+        console.error('Error setting up push notifications:', error);
+        throw error;
     }
     return null;
 }
@@ -154,9 +169,12 @@ export async function initializePushSubscription() {
 export default {
     isServiceWorkerSupported,
     isPushSupported,
+    isNotificationSupported,
     getNotificationPermission,
     requestNotificationPermission,
     registerServiceWorker,
+    subscribeToPush,
     unsubscribeFromPush,
-    initializePushSubscription
+    getPushSubscription,
+    setupPushNotifications
 };

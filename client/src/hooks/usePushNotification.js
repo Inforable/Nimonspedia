@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { nodeApi } from '../api/axios';
+import { apiNode } from '../api/axios';
 import {
   setupPushNotifications,
   getNotificationPermission,
@@ -8,7 +8,7 @@ import {
   unsubscribeFromPush,
   isNotificationSupported,
   isPushSupported
-} from '../utils/registerServiceWorker';
+} from '../utils/pushNotificationUtils';
 
 export const usePushNotification = () => {
   const [isSupported, setIsSupported] = useState(false);
@@ -30,7 +30,7 @@ export const usePushNotification = () => {
 
   const getVapidPublicKey = useCallback(async () => {
     try {
-      const response = await nodeApi.get('/push/vapid-public-key');
+      const response = await apiNode.get('/notifications/public-key');
       return response.data.data.publicKey;
     } catch (err) {
       throw new Error('Failed to get VAPID public key');
@@ -57,7 +57,7 @@ export const usePushNotification = () => {
         }
       };
 
-      await nodeApi.post('/push/subscribe', subscriptionData);
+      await apiNode.post('/notifications/subscribe', subscriptionData);
     } catch (err) {
       throw err;
     }
@@ -107,7 +107,7 @@ export const usePushNotification = () => {
 
       await unsubscribeFromPush();
 
-      await nodeApi.delete('/push/unsubscribe', {
+      await apiNode.delete('/notifications/unsubscribe', {
         data: { endpoint: currentSubscription.endpoint }
       });
 
@@ -149,7 +149,7 @@ export const usePushNotification = () => {
     setError(null);
 
     try {
-      await nodeApi.post('/push/test', {
+      await apiNode.post('/notifications/test', {
         type: 'chat',
         title: title || 'Test Notification',
         body: body || 'This is a test notification from Nimonspedia'
