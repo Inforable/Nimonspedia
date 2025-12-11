@@ -1,5 +1,3 @@
-// node/src/model/featureAccess.js
-
 class FeatureAccess {
     constructor(data) {
         this.accessId = data.access_id;
@@ -14,8 +12,8 @@ class FeatureAccess {
         return {
             accessId: this.accessId,
             userId: this.userId,
-            feature: this.featureName,
-            isEnabled: this.isEnabled,
+            feature_name: this.featureName,
+            is_enabled: this.isEnabled,
             reason: this.reason,
             updatedAt: this.updatedAt
         };

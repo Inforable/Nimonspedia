@@ -2,6 +2,7 @@ class User {
     constructor(data) {
         this.userId = data.user_id;
         this.email = data.email;
+        this.password = data.password;
         this.role = data.role; // 'BUYER', 'SELLER', 'ADMIN'
         this.name = data.name;
         this.balance = Number(data.balance);

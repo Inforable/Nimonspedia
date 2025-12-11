@@ -6,6 +6,11 @@ class AdminController {
         try {
             const { email, password } = sanitizeData(req.body);
 
+            console.log('Admin Login Attempt');
+            console.log('Email:', email);
+            console.log('Password received:', password ? 'Yes' : 'No');
+            console.log('Password length:', password ? password.length : 0);
+
             if (!email || !password) {
                 return res.status(400).json({
                     success: false,
