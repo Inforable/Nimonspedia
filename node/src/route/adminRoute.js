@@ -13,6 +13,9 @@ router.post('/login', AdminController.login);
 // Route untuk verifikasi admin
 router.get('/users', verifyAdmin, UserController.getUsers);
 
+// Route untuk mendapatkan fitur flags current user
+router.get('/flags/me', verifyAdmin, FeatureFlagController.getMyFlags);
+
 // Route untuk mendapatkan fitur flags
 router.get('/flags', verifyAdmin, FeatureFlagController.getFlags);
 

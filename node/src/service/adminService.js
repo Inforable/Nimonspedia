@@ -7,6 +7,18 @@ class AdminService {
         // Cari user berdasarkan email
         const admin = await AdminRepository.findByEmail(email);
 
+        // Debug logging
+        console.log('Admin found:', admin ? 'Yes' : 'No');
+        if (admin) {
+            console.log('Admin data:', {
+                id: admin.userId,
+                email: admin.email,
+                role: admin.role,
+                hasPassword: !!admin.password,
+                passwordLength: admin.password ? admin.password.length : 0
+            });
+        }
+
         // Pastikan user ada dan role-nya 'ADMIN'
         if (!admin || admin.role !== 'ADMIN') {
             throw new Error('Email atau password salah'); 
@@ -22,7 +34,7 @@ class AdminService {
         // Generate JWT Token
         const token = jwt.sign(
             {
-                id: admin.user_id,
+                id: admin.userId,
                 role: admin.role,
                 email: admin.email
             },
@@ -33,7 +45,7 @@ class AdminService {
         return {
             token,
             user: {
-                id: admin.user_id,
+                id: admin.userId,
                 name: admin.name,
                 email: admin.email,
                 role: admin.role
