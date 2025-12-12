@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import MessageList from './MessageList';
 import MessageInput from './MessageInput';
 import TypingIndicator from './TypingIndicator';
@@ -25,43 +25,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
 
   // Use centralized user context
   const { userId: currentUserId } = useUserContext();
-
-  // Dropdown menu state
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef(null);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsMenuOpen(false);
-      }
-    };
-
-    if (isMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isMenuOpen]);
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const handleClearChat = () => {
-    // TODO: Implement clear chat functionality
-    alert('Clear chat functionality - coming soon!');
-    setIsMenuOpen(false);
-  };
-
-  const handleBlockUser = () => {
-    // TODO: Implement block user functionality
-    alert('Block user functionality - coming soon!');
-    setIsMenuOpen(false);
-  };
 
   if (!room) {
     return null;
@@ -112,56 +75,6 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
               Online
             </p>
           </div>
-        </div>
-
-        <div className="relative" ref={menuRef}>
-          <button
-            onClick={toggleMenu}
-            className="p-1.5 sm:p-2 hover:bg-gray-50 rounded-full transition-colors"
-            aria-label="Chat options"
-          >
-            <svg
-              className="chat-icon-md h-4 w-4 sm:h-5 sm:w-5 text-gray-700"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2.5}
-                d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
-              />
-            </svg>
-          </button>
-
-          {isMenuOpen && (
-            <div className="absolute right-0 mt-2 w-64 sm:w-72 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-100 z-50 p-3 overflow-hidden animate-fade-in">
-              <button
-                onClick={handleClearChat}
-                className="w-full text-left p-4 mb-2 bg-white hover:bg-gray-50 active:bg-gray-100 rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-4 group"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100 group-hover:from-gray-100 group-hover:to-gray-200 flex items-center justify-center transition-all flex-shrink-0 shadow-sm">
-                  <svg className="h-6 w-6 text-gray-700 group-hover:text-gray-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </div>
-                <span className="font-bold text-lg text-white group-hover:text-white">Delete Chat</span>
-              </button>
-
-              <button
-                onClick={handleBlockUser}
-                className="w-full text-left p-4 bg-white hover:bg-gray-50 active:bg-gray-100 rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-4 group"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100 group-hover:from-gray-100 group-hover:to-gray-200 flex items-center justify-center transition-all flex-shrink-0 shadow-sm">
-                  <svg className="h-6 w-6 text-gray-700 group-hover:text-gray-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                  </svg>
-                </div>
-                <span className="font-bold text-lg text-white group-hover:text-white">Block User</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
 

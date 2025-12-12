@@ -36,7 +36,10 @@ $checkoutEnabled = $featureFlags['checkout_enabled'] ?? true;
             <a href="/auction" class="navbar-link">Lelang</a>
             <?php endif; ?>
             <?php if ($chatEnabled): ?>
-            <a href="/chat" class="navbar-link">Chat</a>
+            <a href="/chat" class="navbar-link" style="position: relative;">
+                Chat
+                <span class="chat-unread-badge" id="chat-unread-badge" style="display: none; position: absolute; top: -8px; right: -10px; background: #EF4444; color: white; border-radius: 50%; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;">0</span>
+            </a>
             <?php endif; ?>
         </div>
 

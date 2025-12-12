@@ -45,6 +45,7 @@ services:
     volumes:
       - ./node:/app
       - /app/node_modules
+      - ./uploads:/app/uploads
     ports:
       - "3000:3000"
     environment:

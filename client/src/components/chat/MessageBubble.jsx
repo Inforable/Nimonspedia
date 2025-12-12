@@ -60,13 +60,27 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
               imageUrl = content;
             }
 
+            // Validate imageUrl exists
+            if (!imageUrl) {
+              return null;
+            }
+
+            // Add base URL if the image URL is relative
+            const fullImageUrl = imageUrl.startsWith('http')
+              ? imageUrl
+              : `${window.location.origin}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+
             return (
               <div>
                 <img
-                  src={imageUrl}
+                  src={fullImageUrl}
                   alt="Chat image"
                   className="rounded-xl max-w-full h-auto cursor-pointer hover:opacity-90 mb-2"
-                  onClick={() => window.open(imageUrl, '_blank')}
+                  onClick={() => window.open(fullImageUrl, '_blank')}
+                  onError={(e) => {
+                    console.error('Failed to load image:', fullImageUrl);
+                    e.target.style.display = 'none';
+                  }}
                 />
                 {imageCaption && (
                   <p className="text-sm mt-2 whitespace-pre-wrap break-words leading-relaxed">
@@ -77,29 +91,42 @@ const MessageBubble = ({ message, isOwnMessage, showTimestamp }) => {
             );
           })()}
 
-          {message_type === 'item_preview' && (
-            <div className={`border ${isOwnMessage ? 'border-[#03AC0E]' : 'border-gray-200'} rounded-xl p-3 bg-white`}>
-              <div className="flex items-center space-x-3">
-                {product_image && (
-                  <img
-                    src={product_image}
-                    alt={product_name}
-                    className="w-16 h-16 object-cover rounded-lg"
-                  />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate text-gray-900">
-                    {product_name || 'Produk'}
-                  </p>
-                  {product_price && (
-                    <p className="text-sm text-[#03AC0E] font-semibold">
-                      Rp {product_price.toLocaleString('id-ID')}
-                    </p>
+          {message_type === 'item_preview' && (() => {
+            // Add base URL if the product image URL is relative
+            const fullProductImageUrl = product_image && product_image.startsWith('http')
+              ? product_image
+              : product_image
+              ? `${window.location.origin}${product_image.startsWith('/') ? '' : '/'}${product_image}`
+              : null;
+
+            return (
+              <div className={`border ${isOwnMessage ? 'border-[#03AC0E]' : 'border-gray-200'} rounded-xl p-3 bg-white`}>
+                <div className="flex items-center space-x-3">
+                  {fullProductImageUrl && (
+                    <img
+                      src={fullProductImageUrl}
+                      alt={product_name}
+                      className="w-16 h-16 object-cover rounded-lg"
+                      onError={(e) => {
+                        console.error('Failed to load product image:', fullProductImageUrl);
+                        e.target.style.display = 'none';
+                      }}
+                    />
                   )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm truncate text-gray-900">
+                      {product_name || 'Produk'}
+                    </p>
+                    {product_price && (
+                      <p className="text-sm text-[#03AC0E] font-semibold">
+                        Rp {product_price.toLocaleString('id-ID')}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           <div className={`flex items-center justify-end space-x-1 mt-1 ${isOwnMessage ? 'text-gray-600' : 'text-gray-500'} chat-timestamp text-xs`}>
             <span>{formatTime(created_at)}</span>

@@ -49,6 +49,9 @@ $router->get('/api/validate-session', 'AuthController@validateSession');
 // API for Validate Session (nginx rewrites /api/php/validate-session to /validate-session)
 $router->get('/validate-session', 'AuthController@validateSession');
 
+// API for Validate Session (direct path from React app)
+$router->get('/api/php/validate-session', 'AuthController@validateSession');
+
 // Home / Product Discovery Page
 $router->get('/', 'ProductDiscoveryController@index');
 
@@ -63,6 +66,10 @@ $router->get('/api/user/balance', 'Controller\BalanceController@getCurrentBalanc
 // API for Get Current User Data (nginx rewrites /api/php/auth/current-user to /auth/current-user)
 // NO middleware - method checks session internally
 $router->get('/auth/current-user', 'AuthController@getCurrentUser');
+
+// API for Get Current User Data - RESTful endpoint (nginx rewrites /api/php/user/me to /user/me)
+// NO middleware - method checks session internally
+$router->get('/user/me', 'AuthController@getCurrentUser');
 
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');

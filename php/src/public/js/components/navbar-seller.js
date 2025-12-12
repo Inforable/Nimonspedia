@@ -44,6 +44,9 @@ document.addEventListener('DOMContentLoaded', function() {
             updateNotificationBadge();
         }
     }, 500);
+
+    // Initialize chat unread count
+    initializeChatUnreadCount();
 });
 
 // Function untuk request notification permission
@@ -149,5 +152,103 @@ function updateNotificationBadge() {
         badge.style.display = 'flex';
         badge.textContent = '✓';
         badge.style.background = '#03AC0E';
+    }
+}
+
+// ============================================
+// Chat Unread Count Functions
+// ============================================
+
+// Initialize chat unread count
+function initializeChatUnreadCount() {
+    // Fetch initial unread count
+    fetchChatUnreadCount();
+
+    // Setup WebSocket listener for real-time updates
+    setupChatWebSocket();
+
+    // Refresh unread count when window regains focus
+    window.addEventListener('focus', function() {
+        fetchChatUnreadCount();
+    });
+
+    // Refresh periodically (every 30 seconds as fallback)
+    setInterval(fetchChatUnreadCount, 30000);
+}
+
+// Fetch chat unread count from API
+function fetchChatUnreadCount() {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/node/chat/unread-count', true);
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.withCredentials = true;
+
+    xhr.onload = function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+                const data = JSON.parse(xhr.responseText);
+                if (data.success && data.data && data.data.unread_count !== undefined) {
+                    updateChatUnreadBadge(data.data.unread_count);
+                }
+            } catch (e) {
+                console.log('[Chat Unread] Failed to parse response:', e);
+            }
+        }
+    };
+
+    xhr.onerror = function() {
+        console.log('[Chat Unread] Failed to fetch unread count');
+    };
+
+    xhr.send();
+}
+
+// Update chat unread badge display
+function updateChatUnreadBadge(count) {
+    const badge = document.getElementById('chat-unread-badge');
+    if (!badge) return;
+
+    if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.style.display = 'flex';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// Setup WebSocket for real-time chat updates
+function setupChatWebSocket() {
+    if (typeof io === 'undefined') {
+        console.log('[Chat Unread] Socket.io not loaded, skipping WebSocket setup');
+        return;
+    }
+
+    try {
+        const socket = io(window.location.origin, {
+            withCredentials: true,
+            transports: ['websocket', 'polling']
+        });
+
+        socket.on('connect', function() {
+            console.log('[Chat Unread] WebSocket connected');
+        });
+
+        // Listen for new chat messages
+        socket.on('chat:new_message', function(data) {
+            console.log('[Chat Unread] New message received:', data);
+
+            // Only update if not on chat page
+            const currentPath = window.location.pathname;
+            if (!currentPath.startsWith('/chat')) {
+                fetchChatUnreadCount();
+            }
+        });
+
+        socket.on('disconnect', function() {
+            console.log('[Chat Unread] WebSocket disconnected');
+        });
+
+    } catch (error) {
+        console.log('[Chat Unread] Error setting up WebSocket:', error);
     }
 }
