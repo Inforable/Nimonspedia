@@ -7,8 +7,8 @@ class FeatureFlagController {
         try {
             const { user_id } = sanitizeData(req.query);
             let data;
-            if (user_id) {
-                data = await FeatureFlagService.getUserFlags(user_id);
+            if (user_id && user_id !== 'undefined' && !isNaN(parseInt(user_id))) {
+                data = await FeatureFlagService.getUserFlags(parseInt(user_id));
             } else {
                 data = await FeatureFlagService.getGlobalFlags();
             }

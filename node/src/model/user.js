@@ -20,10 +20,12 @@ class User {
     toJSON() {
         return {
             id: this.userId,
+            user_id: this.userId, // Add user_id for backward compatibility
             email: this.email,
             role: this.role,
             name: this.name,
             balance: this.balance,
+            created_at: this.registeredAt, // Add created_at for backward compatibility
             registeredAt: this.registeredAt,
             features: this.features
         };
