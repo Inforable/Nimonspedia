@@ -1,10 +1,15 @@
 # Nimonspedia - E-Commerce Platform
 
-## Deskripsi Aplikasi Web
+
+# -------------------------------------------------------------
+# **Milestone 1**
+# -------------------------------------------------------------
+
+## Deskripsi Aplikasi Web (Milestone 1)
 
 Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna untuk berbelanja produk dari berbagai seller dan memungkinkan seller untuk mengelola toko online mereka. Aplikasi ini dibangun menggunakan arsitektur MVC (Model-View-Controller) dengan PHP native dan PostgreSQL sebagai database.
 
-### Fitur Utama:
+### Fitur Utama (Milestone 1):
 - **Autentikasi**: Sistem login dan registrasi untuk Buyer dan Seller
 - **Manajemen Produk**: Seller dapat menambah, mengedit, dan menghapus produk
 - **Shopping Cart**: Buyer dapat menambahkan produk ke keranjang belanja
@@ -194,6 +199,140 @@ docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
 - **Navbar (Guest/Buyer/Seller)**: 13523136, 13523156
 - **Profile Page**: 13523156, 13523136
 - **Base Styles**: 13523153, 13523156
+
+# -------------------------------------------------------------
+# **Milestone 2**
+# -------------------------------------------------------------
+
+## Deskripsi Aplikasi Web (Milestone 2)
+Milestone 2 merupakan lanjutan dari pengembangan Nimonspedia di Milestone 1.  
+Jika sebelumnya aplikasi hanya berupa platform e-commerce berbasis PHP dengan arsitektur MVC, pada Milestone 2 sistem diperluas menjadi aplikasi hybrid dengan fitur real-time (Auction dan Chat) dan admin dashboard berbasis Node.js Backend dan React SPA.
+
+### Fitur Utama (Milestone 2):
+- **Auction System (Real-time)**
+- **Real-time Chat (Buyer–Seller)**
+- **WebSocket Integration (Node.js)**
+- **React SPA Pages: Auction List & Detail, Chat, Admin Dashboard, dan Admin Login**  
+- **JWT Authentication untuk Admin**
+- **Feature Flags (Global & User-specific)**
+- **Push Notifications (Service Worker)**
+
+## Daftar Requirement
+
+### Software Requirements
+- Docker Desktop (Versi terbaru)
+- Docker Compose
+- Node.js 20+
+- Git
+- Web Browser (Chrome, Firefox, Edge, atau Safari)
+
+### Technology Stack
+- **Frontend:**  
+  React SPA (Vite), JavaScript, HTML5, CSS3
+
+- **Backend:**  
+  PHP 8.1 (session-based auth),  
+  Node.js (Socket.io, JWT, REST API)
+
+- **Database:**  
+  PostgreSQL (shared by PHP & Node)
+
+- **Server:**  
+  Nginx Reverse Proxy
+
+- **Containerization**: 
+  Docker & Docker Compose
+
+- **Rich Text Editor**: 
+  Quill.js 2.0.3
+
+## Cara Instalasi
+
+### 1. Clone Repository
+```bash
+git clone https://github.com/Labpro-22/milestone-1-tugas-besar-if-3110-web-based-development-k03-06.git
+cd milestone-1-tugas-besar-if-3110-web-based-development-k03-06
+```
+
+### 2. Pastikan Docker Desktop Berjalan
+Pastikan Docker Desktop sudah terinstall dan berjalan di komputer Anda.
+
+### 3. Build dan Jalankan Container
+```bash
+docker-compose up -d --build
+```
+
+### 4. Setup Database (Jika belum otomatis)
+Jika database belum ter-setup otomatis, jalankan:
+```bash
+docker exec -it nimonspedia-app php /var/www/html/database/setup.php
+```
+
+### 5. Verifikasi Instalasi
+Buka browser dan akses: `http://localhost:8080/`
+
+Jika berhasil, Anda akan melihat halaman home Nimonspedia.
+
+## Cara Menjalankan Server
+
+### Menjalankan Server
+```bash
+docker-compose up -d
+```
+
+### Menghentikan Server
+```bash
+docker-compose down
+```
+### Akses Database (PostgreSQL)
+```bash
+docker exec -it nimonspedia-db psql -U nimonspedia_user -d nimonspedia_db
+```
+
+## Tangkapan Layar Aplikasi
+
+### 1. Halaman Auction List
+![Auction List](document/screenshots/auction-list.png)
+*Halaman untuk melihat list produk yang dilelang*
+
+### 2. Halaman Auction Detail
+![Auction Detail](document/screenshots/auction-detail.png)
+*Halaman untuk melihat detail dari produk yang dilelang*
+
+### 3. Halaman Create Auction
+![Create Auction](document/screenshots/create-auction.png)
+*Halaman untuk membuat lelang baru oleh seller*
+
+### 4. Halaman Chat
+![Chat](document/screenshots/chat.png)
+*Halaman untuk melakukan chat antara buyer dengan seller*
+
+### 5. Halaman Admin Dashboard
+![Admin Dashboard](document/screenshots/admin-dashboard.png)
+*Halaman utama untuk Admin*
+
+### 6. Halaman Admin Login
+![Admin Login](document/screenshots/admin-login.png)
+*Form login untuk Admin*
+
+## Pembagian Tugas
+
+### Server-side
+- **Login (Admin)**: 13523156
+- **JWT Admin Auth**: 13523156
+- **Auction WebSocket Logic**: 13523153
+- **Chat WebSocket Logic**: 13523136
+- **Feature Flags (API)**: 13523156
+- **Push Notifications**: 13523153, 13523136
+- **PHP Legacy Integration**: 13523156, 13523153, 13523136
+
+### Client-side
+- **Auction List**: 13523153
+- **Auction Detail**: 13523153
+- **Create Auction**: 13523153
+- **Chat Page**: 13523136
+- **Admin Dashboard**: 13523156
+- **Admin Login**: 13523156
 
 ## Team
 
