@@ -41,4 +41,39 @@ apiPhp.interceptors.request.use((config) => {
   return config;
 });
 
+// Handle feature disabled errors (403 from feature flags)
+const handleFeatureDisabledError = (error) => {
+  if (error.response?.status === 403) {
+    const errorMessage = error.response?.data?.message || '';
+    
+    // Check if it's a feature disabled error
+    if (errorMessage.includes('tidak tersedia') || 
+        errorMessage.includes('checkout') || 
+        errorMessage.includes('chat') || 
+        errorMessage.includes('auction')) {
+      
+      // Extract feature name from error message
+      let feature = 'unknown';
+      if (errorMessage.includes('checkout')) feature = 'checkout_enabled';
+      else if (errorMessage.includes('chat')) feature = 'chat_enabled';
+      else if (errorMessage.includes('lelang') || errorMessage.includes('auction')) feature = 'auction_enabled';
+      
+      // Redirect to disabled page
+      window.location.href = `/disabled?feature=${feature}`;
+    }
+  }
+  return Promise.reject(error);
+};
+
+// Apply to both axios instances
+apiPhp.interceptors.response.use(
+  (response) => response,
+  handleFeatureDisabledError
+);
+
+apiNode.interceptors.response.use(
+  (response) => response,
+  handleFeatureDisabledError
+);
+
 export default apiNode;

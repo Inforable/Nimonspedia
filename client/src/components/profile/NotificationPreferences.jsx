@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { nodeApi } from '../../api/axios';
+import { useToast } from '../../context/ToastContext';
 import { usePushNotification } from '../../hooks/usePushNotification';
 
 const NotificationPreferences = () => {
@@ -14,6 +15,8 @@ const NotificationPreferences = () => {
     requestPermission,
     sendTestNotification
   } = usePushNotification();
+  
+  const { success: showSuccess, error: showError } = useToast();
 
   const [preferences, setPreferences] = useState({
     chat_enabled: true,
@@ -45,7 +48,9 @@ const NotificationPreferences = () => {
         });
       } catch (err) {
         console.error('Error fetching preferences:', err);
-        setError('Gagal memuat preferensi notifikasi');
+        const errorMsg = 'Gagal memuat preferensi notifikasi';
+        setError(errorMsg);
+        showError(errorMsg);
       } finally {
         setLoading(false);
       }
@@ -78,10 +83,13 @@ const NotificationPreferences = () => {
       await nodeApi.put('/push/preferences', preferences);
 
       setSuccess(true);
+      showSuccess('Preferensi notifikasi berhasil disimpan');
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       console.error('Error saving preferences:', err);
-      setError('Gagal menyimpan preferensi');
+      const errorMsg = 'Gagal menyimpan preferensi';
+      setError(errorMsg);
+      showError(errorMsg);
     } finally {
       setSaving(false);
     }
@@ -167,7 +175,7 @@ const NotificationPreferences = () => {
 
         {permission === 'denied' && (
           <div className="mt-2 bg-red-50 border border-red-200 rounded p-2 text-sm text-red-600">
-            ❌ Notifikasi diblokir. Silakan aktifkan di pengaturan browser Anda.
+            Notifikasi diblokir. Silakan aktifkan di pengaturan browser Anda.
           </div>
         )}
       </div>
@@ -320,7 +328,7 @@ const NotificationPreferences = () => {
 
           {success && (
             <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-600">
-              ✓ Preferensi berhasil disimpan
+              Preferensi berhasil disimpan
             </div>
           )}
         </>

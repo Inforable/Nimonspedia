@@ -4,6 +4,8 @@ import { UserProvider } from './context/UserContext';
 import { AuthProvider } from './context/AdminAuthContext.jsx';
 import { FeatureFlagProvider } from './context/FeatureFlagContext';
 import { SocketProvider } from './context/SocketContext';
+import { ToastProvider } from './context/ToastContext';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import AuctionList from './pages/auctionList.jsx';
 import AuctionDetail from './pages/auctionDetail.jsx';
 import CreateAuction from './pages/createAuction.jsx';
@@ -79,80 +81,84 @@ function App() {
 
 
   return (
-    <Router>
-      <AuthProvider>
-        <FeatureFlagProvider>
-          <UserProvider>
-            <SocketProvider>
-              <Routes>
-                {/* Home Route */}
-                <Route path="/" element={<div className="p-10 text-center text-xl">Selamat Datang di Nimonspedia!</div>} />
-                
-                {/* Admin Routes */}
-                <Route path="/admin/login" element={<LoginAdmin />} />
-                <Route path="/admin" element={
-                  <ProtectedRoute>
-                    <DashboardAdmin />
-                  </ProtectedRoute>
-                } />
+    <ToastProvider>
+      <ErrorBoundary>
+        <Router>
+          <AuthProvider>
+            <FeatureFlagProvider>
+              <UserProvider>
+                <SocketProvider>
+                  <Routes>
+                    {/* Home Route */}
+                    <Route path="/" element={<div className="p-10 text-center text-xl">Selamat Datang di Nimonspedia!</div>} />
+                    
+                    {/* Admin Routes */}
+                    <Route path="/admin/login" element={<LoginAdmin />} />
+                    <Route path="/admin" element={
+                      <ProtectedRoute>
+                        <DashboardAdmin />
+                      </ProtectedRoute>
+                    } />
 
-                {/* Disabled Feature Route */}
-                <Route path="/disabled" element={<DisabledPage />} />
+                    {/* Disabled Feature Route */}
+                    <Route path="/disabled" element={<DisabledPage />} />
 
-                {/* Auction Routes */}
-                <Route path="/auction" element={
-                  <ProtectedRoute>
-                    <FeatureGuard feature="auction">
-                      <AuctionList />
-                    </FeatureGuard>
-                  </ProtectedRoute>
-                } />
-                <Route path="/auction/create/:productId" element={
-                  <ProtectedRoute>
-                    <FeatureGuard feature="auction">
-                      <CreateAuction />
-                    </FeatureGuard>
-                  </ProtectedRoute>
-                } />
-                <Route path="/auction/:id" element={
-                  <ProtectedRoute>
-                    <FeatureGuard feature="auction">
-                      <AuctionDetail />
-                    </FeatureGuard>
-                  </ProtectedRoute>
-                } />
+                    {/* Auction Routes */}
+                    <Route path="/auction" element={
+                      <ProtectedRoute>
+                        <FeatureGuard feature="auction">
+                          <AuctionList />
+                        </FeatureGuard>
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/auction/create/:productId" element={
+                      <ProtectedRoute>
+                        <FeatureGuard feature="auction">
+                          <CreateAuction />
+                        </FeatureGuard>
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/auction/:id" element={
+                      <ProtectedRoute>
+                        <FeatureGuard feature="auction">
+                          <AuctionDetail />
+                        </FeatureGuard>
+                      </ProtectedRoute>
+                    } />
 
-                {/* Chat Routes */}
-                <Route path="/chat" element={
-                  <ProtectedRoute>
-                    <FeatureGuard feature="chat">
-                      <ChatPage />
-                    </FeatureGuard>
-                  </ProtectedRoute>
-                } />
-                <Route path="/chat/:roomId" element={
-                  <ProtectedRoute>
-                    <FeatureGuard feature="chat">
-                      <ChatPage />
-                    </FeatureGuard>
-                  </ProtectedRoute>
-                } />
+                    {/* Chat Routes */}
+                    <Route path="/chat" element={
+                      <ProtectedRoute>
+                        <FeatureGuard feature="chat">
+                          <ChatPage />
+                        </FeatureGuard>
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/chat/:roomId" element={
+                      <ProtectedRoute>
+                        <FeatureGuard feature="chat">
+                          <ChatPage />
+                        </FeatureGuard>
+                      </ProtectedRoute>
+                    } />
 
-                {/* Profile Route */}
-                <Route path="/profile" element={
-                  <ProtectedRoute>
-                    <ProfilePage />
-                  </ProtectedRoute>
-                } />
+                    {/* Profile Route */}
+                    <Route path="/profile" element={
+                      <ProtectedRoute>
+                        <ProfilePage />
+                      </ProtectedRoute>
+                    } />
 
-                {/* 404 Route */}
-                <Route path="*" element={<div className="p-10 text-red-500">404 - Halaman Tidak Ditemukan</div>} />
-              </Routes>
-            </SocketProvider>
-          </UserProvider>
-        </FeatureFlagProvider>
-      </AuthProvider>
-    </Router>
+                    {/* 404 Route */}
+                    <Route path="*" element={<div className="p-10 text-red-500">404 - Halaman Tidak Ditemukan</div>} />
+                  </Routes>
+                </SocketProvider>
+              </UserProvider>
+            </FeatureFlagProvider>
+          </AuthProvider>
+        </Router>
+      </ErrorBoundary>
+    </ToastProvider>
   );
 }
 

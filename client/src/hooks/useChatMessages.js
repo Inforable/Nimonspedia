@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { nodeApi } from '../api/axios';
 import { useSocketEvent, useChatRoom } from './useSocket';
+import { useToast } from '../context/ToastContext';
 
 export const useChatMessages = (roomId) => {
   const [messages, setMessages] = useState([]);
@@ -9,9 +10,11 @@ export const useChatMessages = (roomId) => {
   const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(true);
   const [cursor, setCursor] = useState(null);
+  const [optimisticMessages, setOptimisticMessages] = useState([]); // Track optimistic messages
 
   const messagesEndRef = useRef(null);
   const { sendMessage: sendSocketMessage, markAsRead } = useChatRoom(roomId);
+  const { error: showError } = useToast();
 
   const fetchMessages = useCallback(async (loadMore = false) => {
     if (!roomId) return;
@@ -41,7 +44,9 @@ export const useChatMessages = (roomId) => {
       setHasMore(moreAvailable);
       setCursor(nextCursor);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load messages');
+      const errorMsg = err.response?.data?.message || 'Gagal memuat pesan';
+      setError(errorMsg);
+      showError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -60,6 +65,22 @@ export const useChatMessages = (roomId) => {
 
     setSending(true);
     setError(null);
+    
+    // Create optimistic message
+    const optimisticId = `optimistic_${Date.now()}_${Math.random()}`;
+    const optimisticMessage = {
+      message_id: optimisticId,
+      room_id: roomId,
+      message_type: 'text',
+      content: text.trim(),
+      created_at: new Date().toISOString(),
+      is_read: false,
+      sender_id: null,
+      _optimistic: true
+    };
+    
+    // Add optimistic message to state
+    setMessages(prev => [...prev, optimisticMessage]);
 
     try {
       const success = sendSocketMessage('text', text.trim());
@@ -71,14 +92,24 @@ export const useChatMessages = (roomId) => {
           content: text.trim()
         });
       }
+      
+      // Remove optimistic message after successful send
+      setTimeout(() => {
+        setMessages(prev => prev.filter(m => m.message_id !== optimisticId));
+      }, 1000);
 
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to send message');
+      // Rollback: Remove optimistic message on error
+      setMessages(prev => prev.filter(m => m.message_id !== optimisticId));
+      
+      const errorMsg = err.response?.data?.message || 'Gagal mengirim pesan';
+      setError(errorMsg);
+      showError(errorMsg);
       throw err;
     } finally {
       setSending(false);
     }
-  }, [roomId, sendSocketMessage]);
+  }, [roomId, sendSocketMessage, showError]);
 
   const sendImageMessage = useCallback(async (imageFile, caption = '') => {
     if (!imageFile) {
@@ -119,7 +150,9 @@ export const useChatMessages = (roomId) => {
       }
 
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to send image');
+      const errorMsg = err.response?.data?.message || 'Gagal mengirim gambar';
+      setError(errorMsg);
+      showError(errorMsg);
       throw err;
     } finally {
       setSending(false);

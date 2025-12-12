@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { apiNode, apiPhp } from '../api/axios';
+import { useToast } from '../context/ToastContext';
 import useSocket from '../hooks/useSocket';
 import CountdownTimer from '../components/auction/CountdownTimer';
 import ConfirmationModal from '../components/ConfirmationModal';
@@ -29,11 +30,15 @@ export default function AuctionDetail() {
   const [bids, setBids] = useState([]);
   const [currentUser, setCurrentUser] = useState(null); 
   const [isLoading, setIsLoading] = useState(true);
+  const [isBidding, setIsBidding] = useState(false);
   
   // Form State
   const [bidAmount, setBidAmount] = useState("");
   const [bidError, setBidError] = useState("");
   const [modalConfig, setModalConfig] = useState({ isOpen: false, type: 'cancel', title: '', message: '', confirmText: '', variant: 'danger' });
+  
+  // Toast notifications
+  const { success: showSuccess, error: showError, info: showInfo } = useToast();
 
   // 1. Fetch Data Awal (Auction Detail + User Profile) & Sync Interval
   const fetchAuctionData = useCallback(async (isBackground = false) => {
@@ -79,6 +84,9 @@ export default function AuctionDetail() {
 
     } catch (error) {
       console.error("Error fetching auction data:", error);
+      if (!isBackground) {
+        showError('Gagal memuat data lelang. Silakan coba lagi.');
+      }
     } finally {
       if (!isBackground) setIsLoading(false);
     }
@@ -141,17 +149,23 @@ export default function AuctionDetail() {
     const handleBidSuccess = (data) => {
         console.log(" Bid Success:", data);
         setBidError(""); // Clear any previous errors
+        setIsBidding(false);
+        showSuccess('Bid berhasil ditempatkan!');
     };
 
     // Listen Event: Bid Error
     const handleBidError = (data) => {
         console.error("Bid Error:", data);
-        setBidError(data.message || "Bid gagal. Silakan coba lagi.");
+        const errorMsg = data.message || "Bid gagal. Silakan coba lagi.";
+        setBidError(errorMsg);
+        setIsBidding(false);
+        showError(errorMsg);
     };
 
     // Listen Event: Auction Ended (auto close by timer)
     const handleAuctionEnded = (data) => {
         console.log("🏁 Auction Ended:", data);
+        showInfo('Lelang telah berakhir!');
         
         // Update auction status to ended
         setAuction(prev => {
@@ -214,6 +228,7 @@ export default function AuctionDetail() {
               
               if (response.data.success) {
                   console.log('✅ Auction cancelled successfully');
+                  showSuccess('Lelang berhasil dibatalkan');
                   // Update auction status locally
                   setAuction(prev => ({
                       ...prev,
@@ -233,6 +248,7 @@ export default function AuctionDetail() {
               
               if (response.data.success) {
                   console.log('✅ Auction stopped successfully');
+                  showSuccess('Lelang berhasil dihentikan');
                   // Update auction status locally
                   setAuction(prev => ({
                       ...prev,
@@ -246,18 +262,20 @@ export default function AuctionDetail() {
           }
       } catch (error) {
           console.error('❌ Error in seller action:', error);
-          alert(error.response?.data?.message || 'Gagal melakukan aksi. Silakan coba lagi.');
+          const errorMsg = error.response?.data?.message || 'Gagal melakukan aksi. Silakan coba lagi.';
+          showError(errorMsg);
       } finally {
           setModalConfig({ ...modalConfig, isOpen: false });
       }
   };
 
   const handlePlaceBid = useCallback(() => {
-    if (!auction || !bidAmount || !socket) return;
+    if (!auction || !bidAmount || !socket || isBidding) return;
     
     // Validasi User Login
     if (!currentUser || !currentUser.id) {
         setBidError("Harap login terlebih dahulu untuk melakukan bid");
+        showError("Harap login terlebih dahulu");
         return;
     }
 
@@ -265,16 +283,20 @@ export default function AuctionDetail() {
     
     // Validasi Client Side
     if (amount < minBid) {
-        setBidError(`Minimal bid ${formatCurrency(minBid)}`);
+        const errorMsg = `Minimal bid ${formatCurrency(minBid)}`;
+        setBidError(errorMsg);
+        showError(errorMsg);
         return;
     }
     if (amount > (currentUser?.balance || 0)) {
         setBidError("Saldo tidak cukup");
+        showError("Saldo tidak cukup untuk melakukan bid");
         return;
     }
 
     console.log('📤 Sending bid:', { auctionId: id, bidAmount: amount, userId: currentUser.id });
 
+    setIsBidding(true);
     // EMIT SOCKET EVENT (Kirim ke Node.js)
     socket.emit('place_bid', {
         auctionId: Number(id),
@@ -283,7 +305,7 @@ export default function AuctionDetail() {
 
     setBidError("");
 
-  }, [auction, bidAmount, currentUser, id, minBid, socket]);
+  }, [auction, bidAmount, currentUser, id, minBid, socket, isBidding, showError]);
 
   // --- RENDER UI ---
 
@@ -449,14 +471,23 @@ export default function AuctionDetail() {
                         
                         <button 
                             onClick={handlePlaceBid}
-                            disabled={Number(bidAmount) < minBid || Number(bidAmount) > (currentUser?.balance || 0)}
+                            disabled={isBidding || Number(bidAmount) < minBid || Number(bidAmount) > (currentUser?.balance || 0)}
                             className={`w-full py-3 font-bold rounded-lg transition-colors shadow-md flex items-center justify-center gap-2 ${
-                                Number(bidAmount) < minBid || Number(bidAmount) > (currentUser?.balance || 0)
+                                isBidding || Number(bidAmount) < minBid || Number(bidAmount) > (currentUser?.balance || 0)
                                 ? "bg-gray-300 text-gray-500 cursor-not-allowed shadow-none"
                                 : "bg-[#03AC0E] text-white hover:bg-[#02920C] active:bg-[#01790A] shadow-green-100"
                             }`}
                         >
-                            <GavelIcon /> Pasang Penawaran
+                            {isBidding ? (
+                                <>
+                                    <div className="inline-block animate-spin rounded-full h-5 w-5 border-2 border-gray-400 border-t-white"></div>
+                                    <span>Memproses...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <GavelIcon /> Pasang Penawaran
+                                </>
+                            )}
                         </button>
                     </div>
                 )}

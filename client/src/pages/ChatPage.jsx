@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext';
 import ChatRoomList from '../components/chat/ChatRoomList';
 import ChatRoom from '../components/chat/ChatRoom';
 import DisabledFeaturePage from '../components/DisabledFeaturePage';
@@ -17,6 +18,7 @@ const ChatPage = () => {
   const { rooms, loading, error } = useChat();
   const { loading: userLoading } = useUserContext();
   const { isEnabled: chatEnabled, loading: featureLoading, reason } = useFeatureFlag('chat');
+  const { error: showError, warning: showWarning } = useToast();
 
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -99,6 +101,7 @@ const ChatPage = () => {
             }
           } catch (error) {
             console.error('[ChatPage] Failed to fetch room data:', error);
+            showError('Gagal memuat data chat. Silakan coba lagi.');
             setSelectedRoom(null);
           } finally {
             fetchingRoomRef.current = null;
@@ -145,7 +148,18 @@ const ChatPage = () => {
   }
 
   return (
-    <div className="chat-container chat-page-container flex h-screen bg-[#F8F9FA]">
+    <div className="chat-container chat-page-container flex flex-col h-screen bg-[#F8F9FA]">
+      {/* WebSocket Connection Status Banner */}
+      {!isConnected && (
+        <div className="bg-yellow-50 border-b border-yellow-200 px-4 py-2 flex items-center gap-2 text-sm text-yellow-800 font-medium">
+          <svg className="w-5 h-5 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          </svg>
+          <span>Koneksi terputus - Chat real-time tidak tersedia</span>
+        </div>
+      )}
+      
+      <div className="flex flex-1 overflow-hidden">
       <div
         className={`${
           isSidebarOpen ? 'block' : 'hidden'
@@ -217,6 +231,7 @@ const ChatPage = () => {
             </div>
           </div>
         )}
+      </div>
       </div>
 
       {isMobile && !isSidebarOpen && (

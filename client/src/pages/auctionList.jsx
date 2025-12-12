@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { apiNode } from '../api/axios';
+import { useToast } from '../context/ToastContext';
 import AuctionCard from '../components/AuctionCard';
+import { AuctionGridSkeleton } from '../components/auction/AuctionCardSkeleton';
 import Pagination from '../components/common/Pagination';
 import useDebounce from '../hooks/useDebounce';
 import useSocket from '../hooks/useSocket';
@@ -32,6 +34,9 @@ const AuctionList = () => {
 
   // WebSocket connection
   const { socket, isConnected, connectionError } = useSocket();
+  
+  // Toast notifications
+  const { error: showErrorToast, info: showInfoToast } = useToast();
 
   // Fetch auctions from API
   const fetchAuctions = useCallback(async () => {
@@ -54,11 +59,13 @@ const AuctionList = () => {
       }
     } catch (err) {
       console.error('Error fetching auctions:', err);
-      setError('Gagal memuat data lelang. Silakan coba lagi.');
+      const errorMsg = 'Gagal memuat data lelang. Silakan coba lagi.';
+      setError(errorMsg);
+      showErrorToast(errorMsg);
     } finally {
       setLoading(false);
     }
-  }, [activeTab, pagination.currentPage, debouncedSearchQuery, limit]);
+  }, [activeTab, pagination.currentPage, debouncedSearchQuery, limit, showErrorToast]);
 
   // Initial fetch and refetch on dependencies change
   useEffect(() => {
@@ -77,6 +84,7 @@ const AuctionList = () => {
     // Listen for auction status changes (scheduled -> active)
     socket.on('auction_started', (data) => {
       console.log('Auction started:', data);
+      showInfoToast(`Lelang "${data.product_name || 'Produk'}" telah dimulai!`);
       
       // Optimistic UI update: Move auction from scheduled to active
       setAuctions((prevAuctions) => {
@@ -97,6 +105,7 @@ const AuctionList = () => {
     // Listen for auction status changes (active -> ended)
     socket.on('auction_ended', (data) => {
       console.log(' Auction ended:', data);
+      showInfoToast(`Lelang "${data.product_name || 'Produk'}" telah berakhir!`);
       
       // Remove ended auction from list
       setAuctions((prevAuctions) =>
@@ -108,7 +117,7 @@ const AuctionList = () => {
     socket.on('bid_update', (data) => {
       console.log(' Bid update received:', data);
       
-      // Update the specific auction with new bid data
+      // Optimistic update: Update the specific auction with new bid data
       setAuctions((prevAuctions) =>
         prevAuctions.map((auction) =>
           auction.auctionId === data.auction_id
@@ -229,10 +238,7 @@ const AuctionList = () => {
 
         {/* Loading State */}
         {loading && (
-          <div className="text-center py-20 bg-white rounded-lg border border-gray-100 shadow-sm">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-gray-200 border-t-[#03AC0E]"></div>
-            <p className="mt-4 text-gray-500 font-medium">Memuat data lelang...</p>
-          </div>
+          <AuctionGridSkeleton count={limit} />
         )}
 
         {/* Error State */}
