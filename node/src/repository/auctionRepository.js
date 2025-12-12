@@ -165,6 +165,31 @@ class AuctionRepository {
         const result = await client.query(query);
         return result.rows; 
     }
+
+    static async findOverlappingAuctions(client, storeId, startTime, endTime, excludeAuctionId = null) {
+        let query = `
+            SELECT a.auction_id, a.start_time, a.end_time, a.status, p.product_name
+            FROM auctions a
+            JOIN products p ON a.product_id = p.product_id
+            WHERE p.store_id = $1
+            AND a.status IN ('active', 'scheduled')
+            AND (
+                (a.start_time < $3 AND a.end_time > $2)
+                OR (a.start_time >= $2 AND a.start_time < $3)
+                OR (a.end_time > $2 AND a.end_time <= $3)
+            )
+        `;
+        
+        const params = [storeId, startTime, endTime];
+        
+        if (excludeAuctionId) {
+            params.push(excludeAuctionId);
+            query += ` AND a.auction_id != $4`;
+        }
+        
+        const result = await client.query(query, params);
+        return result.rows;
+    }
 }
 
 export default AuctionRepository;
