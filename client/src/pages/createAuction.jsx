@@ -212,9 +212,9 @@ export default function CreateAuction() {
           <div className="text-red-500 flex items-center gap-2 mb-4">
             <AlertIcon /> {error}
           </div>
-          <Link to="/" className="text-[#03AC0E] hover:underline">
+          <button onClick={() => window.location.href = '/dashboard'} className="text-[#03AC0E] hover:underline">
             Kembali ke Beranda
-          </Link>
+          </button>
         </div>
       </div>
     );

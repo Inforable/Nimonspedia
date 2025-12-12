@@ -271,6 +271,27 @@ class AuctionService {
                 throw new Error('End time must be after start time');
             }
 
+            // Validasi product dan ambil store_id
+            const product = await ProductRepository.findById(product_id);
+            if (!product) {
+                throw new Error('Product not found');
+            }
+
+            // Cek apakah ada auction yang overlap dari store yang sama
+            const overlappingAuctions = await AuctionRepository.findOverlappingAuctions(
+                conn,
+                product.storeId,
+                start_time,
+                end_time
+            );
+
+            if (overlappingAuctions.length > 0) {
+                const overlappingAuction = overlappingAuctions[0];
+                throw new Error(
+                    `Cannot create auction. Your store already has an ${overlappingAuction.status} auction (${overlappingAuction.product_name}) scheduled from ${new Date(overlappingAuction.start_time).toLocaleString()} to ${new Date(overlappingAuction.end_time).toLocaleString()}. Please choose a different time slot.`
+                );
+            }
+
             const newAuction = await AuctionRepository.create(conn, {
                 product_id,
                 starting_price,
