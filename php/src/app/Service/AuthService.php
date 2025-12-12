@@ -2,32 +2,47 @@
 
 namespace Service;
 
-use Model\User;
-use Model\Store;
+use Repository\UserRepository;
+use Repository\StoreRepository;
 use Service\FileService;
+use Entity\User;
+use Entity\Store;
 use Exception;
+use Exception\DatabaseException;
+use Exception\NotFoundException;
 
 class AuthService
 {
-    private User $userModel;
-    private Store $storeModel;
+    private UserRepository $userRepo;
+    private StoreRepository $storeRepo;
     private FileService $fileService;
 
     // Ctor
-    public function __construct(User $userModel = null, Store $storeModel = null, FileService $fileService = null) {
-        $this->userModel = $userModel;
-        $this->storeModel = $storeModel;
+    public function __construct(
+        UserRepository $userRepo,
+        StoreRepository $storeRepo,
+        FileService $fileService
+    ) {
+        $this->userRepo = $userRepo;
+        $this->storeRepo = $storeRepo;
         $this->fileService = $fileService;
     }
 
-    // Saveuser data to session
+    // Save user data to session
     public function loginUser($user) {
-        $_SESSION['user_id'] = $user['user_id'];
-        $_SESSION['user_email'] = $user['email'];
-        $_SESSION['user_name'] = $user['name'];
-        $_SESSION['user_role'] = $user['role'];
-        $_SESSION['user_balance'] = $user['balance'] ?? 0;
-        $_SESSION['user_address'] = $user['address'] ?? '';
+        // Support both array dan Entity
+        if ($user instanceof User) {
+            $userData = $user->toArray();
+        } else {
+            $userData = $user;
+        }
+        
+        $_SESSION['user_id'] = $userData['user_id'];
+        $_SESSION['user_email'] = $userData['email'];
+        $_SESSION['user_name'] = $userData['name'];
+        $_SESSION['user_role'] = $userData['role'];
+        $_SESSION['user_balance'] = $userData['balance'] ?? 0;
+        $_SESSION['user_address'] = $userData['address'] ?? '';
         $_SESSION['logged_in'] = true;
 
         session_regenerate_id(true);
@@ -65,44 +80,59 @@ class AuthService
         ];
     }
 
-    // Register user baru
+    // Register user baru (buyer atau seller dengan store)
     public function registerUser(array $userData, ?array $fileData = null) {
+        error_log("=== REGISTER USER START ===");
+        error_log("Role: " . ($userData['role'] ?? 'unknown'));
+
         $logoPath = null;
-        
-        // upload logo jika role seller
+
+        // Upload logo jika role seller
         if ($userData['role'] === 'SELLER' && $fileData && $fileData['error'] === UPLOAD_ERR_OK) {
+            error_log("Uploading logo for seller...");
             $logoPath = $this->fileService->upload($fileData, 'logos');
+            error_log("Logo uploaded: " . $logoPath);
         }
 
-        // buat user baru
-        $newUser = $this->userModel->createUser($userData);
+        // Buat user baru via repository
+        error_log("Creating user...");
+        $newUser = $this->userRepo->createUser($userData);
         if (!$newUser) {
-            throw new Exception('Failed to create user account.');
+            error_log("ERROR: Failed to create user");
+            throw new DatabaseException('Failed to create user account.');
         }
+        error_log("User created successfully. User ID: " . $newUser->getId());
 
-        // jika seller, buat store baru
-        if ($newUser['role'] === 'SELLER') {
-            $storeCreated = $this->storeModel->createStore([
-                'user_id' => $newUser['user_id'],
+        // Jika seller, buat store baru
+        if ($newUser->isSeller()) {
+            error_log("User is SELLER, creating store...");
+            error_log("Store name: " . ($userData['store_name'] ?? 'not provided'));
+
+            $storeEntity = new Store([
+                'user_id' => $newUser->getId(),
                 'store_name' => $userData['store_name'],
                 'store_description' => $userData['store_description'],
-                'store_logo_path' => $logoPath,
-                'balance' => 0.00
+                'store_logo_path' => $logoPath
             ]);
-            
-            if (!$storeCreated) {
-                $this->userModel->delete($newUser['user_id']);
-                throw new Exception('Failed to create store for seller account.');
+
+            error_log("Calling storeRepo->create()...");
+            $createdStore = $this->storeRepo->create($storeEntity);
+
+            if (!$createdStore) {
+                error_log("ERROR: Failed to create store, rolling back user...");
+                // Rollback: delete user jika gagal buat store
+                $this->userRepo->delete($newUser->getId());
+                throw new DatabaseException('Failed to create store for seller account.');
             }
+            error_log("Store created successfully. Store ID: " . $createdStore->getId());
         }
 
-        // remove password
-        unset($newUser['password']);
-        
-        // login user baru
+        // Login user baru
+        error_log("Logging in new user...");
         $this->loginUser($newUser);
-        
-        return $newUser;
+        error_log("=== REGISTER USER END ===");
+
+        return $newUser->toArray();
     }
 
     // Update user session data

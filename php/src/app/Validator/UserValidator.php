@@ -2,39 +2,22 @@
 
 namespace Validator;
 
-use Model\User;
+use Repository\UserRepository;
 use Exception\ValidationException;
 use Exception;
 
 class UserValidator
 {
-    private User $userModel;
+    private UserRepository $userRepo;
 
     // Ctor
-    public function __construct(User $userModel) {
-        $this->userModel = $userModel;
+    public function __construct(UserRepository $userRepo) {
+        $this->userRepo = $userRepo;
     }
 
     // Validate Login Data
     public function validateLogin($data) {
-        $errors = [];
-
-        if (empty($data['email'])) {
-            $errors['email'] = 'Email is required';
-        }
-
-        if (empty($data['password'])) {
-            $errors['password'] = 'Password is required';
-        }
-
-        if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Invalid email format';
-        }
-
-        if (!empty($errors)) {
-            throw new ValidationException('Login validation failed', $errors);
-        }
-
+        // Basic validation sudah di LoginDTO
         return true;
     }
 
@@ -42,59 +25,29 @@ class UserValidator
     public function validateRegistration($data, ?array $fileData) {
         $errors = [];
 
-        // Required fields
-        $required = ['name', 'email', 'password', 'address'];
-        foreach ($required as $field) {
-            if (empty(trim($data[$field] ?? ''))) {
-                $errors[$field] = ucfirst($field) . ' is required';
-            }
-        }
-
-        // Email format
-        if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Invalid email format';
-        }
-
-        // Check if email already exists
-        if (empty($errors['email']) && !empty($data['email'])) {
-            if ($this->userModel->findByEmail($data['email'])) {
+        // Business Rule: Check if email already exists (database check)
+        if (!empty($data['email'])) {
+            $existingUser = $this->userRepo->findByEmail($data['email']);
+            if ($existingUser) {
                 $errors['email'] = 'Email is already registered';
             }
         }
 
-        // Password confirmation
-        if (($data['password'] ?? '') !== ($data['password_confirm'] ?? '')) {
-            $errors['password_confirm'] = 'Password confirmation does not match';
-        }
-
-        // Password validation
-        if (!empty($data['password'])) {
-            $passwordErrors = $this->validatePassword($data['password']);
-            if (!empty($passwordErrors)) {
-                $errors['password'] = implode('. ', $passwordErrors);
-            }
-        }
-
-        // Validasi khusus seller
+        // Business Rule: File upload validation for seller
         if (isset($data['role']) && $data['role'] === 'SELLER') {
-            // validasi nama toko
-            if (empty($data['store_name'] ?? '')) {
-                $errors['store_name'] = 'Store name is required for sellers';
-            }
-            
-            // validasi deskripsi toko
-            if (empty($data['store_description'] ?? '')) {
-                $errors['store_description'] = 'Store description is required for sellers';
-            }
-
-            // Validasi file logo toko jika ada
             if ($fileData && $fileData['error'] === UPLOAD_ERR_OK) {
-                // cek tipe file
-                $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                $fileExtension = strtolower(pathinfo($fileData['name'], PATHINFO_EXTENSION));
-
-                if (!in_array($fileExtension, $allowedExtensions)) {
-                    $errors['store_logo'] = 'Invalid store logo format. Allowed formats: ' . implode(', ', $allowedExtensions);
+                // Validate MIME type
+                $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                $fileMimeType = mime_content_type($fileData['tmp_name']);
+                
+                if (!in_array($fileMimeType, $allowedTypes)) {
+                    $errors['store_logo'] = 'Invalid store logo format. Allowed formats: JPG, PNG, WEBP.';
+                }
+                
+                // Validate file size (max 2MB)
+                $maxSize = 2 * 1024 * 1024;
+                if ($fileData['size'] > $maxSize) {
+                    $errors['store_logo'] = 'Store logo size must not exceed 2MB.';
                 }
             } elseif ($fileData && $fileData['error'] !== UPLOAD_ERR_NO_FILE) {
                 $errors['store_logo'] = 'Error uploading store logo. Please try again.';
@@ -133,35 +86,35 @@ class UserValidator
     public function validateChangePassword($data, $userId) {
         $errors = [];
 
-        // Current password is required
+        // Required field validation
         if (empty($data['current_password'])) {
             $errors['current_password'] = 'Current password is required';
-        } 
-
-        // New password is required
+        }
         if (empty($data['new_password'])) {
             $errors['new_password'] = 'New password is required';
         }
-
-        // Confirm new password
-        if (!empty($data['new_password']) && empty($data['new_password_confirm'])) {
+        if (empty($data['new_password_confirm'])) {
             $errors['new_password_confirm'] = 'New password confirmation is required';
         }
 
-        // Verify current password
-        if (empty($errors['current_password']) && !empty($data['current_password'])) {
-            if (!$this->userModel->checkCurrentPassword($userId, $data['current_password'])) {
+        // Business Rule: Verify current password (database check)
+        if (empty($errors['current_password'])) {
+            $user = $this->userRepo->findByEmailWithPassword(
+                $this->userRepo->find($userId)->email
+            );
+            
+            if (!$user || !$this->userRepo->verifyPassword($data['current_password'], $user['password'])) {
                 $errors['current_password'] = 'Current password is incorrect';
             }
         }
 
-        // New password validation
-        if (empty($errors['new_password'])) {
-            // Cek konfirmasi
-            if (($data['new_password']) !== ($data['new_password_confirm'] ?? '')) {
-                $errors['new_password_confirm'] = 'New password confirmation does not match';
-            }
+        // Password confirmation match
+        if (($data['new_password'] ?? '') !== ($data['new_password_confirm'] ?? '')) {
+            $errors['new_password_confirm'] = 'New password confirmation does not match';
+        }
 
+        // Password strength validation
+        if (!empty($data['new_password'])) {
             $passwordErrors = $this->validatePassword($data['new_password']);
             if (!empty($passwordErrors)) {
                 $errors['new_password'] = implode('. ', $passwordErrors);
@@ -175,8 +128,7 @@ class UserValidator
         return true;
     }
 
-    // Password Validation
-    private function validatePassword($password) {
+    public function validatePassword($password) {
         $errors = [];
         
         // Length check

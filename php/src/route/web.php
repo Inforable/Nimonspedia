@@ -16,7 +16,7 @@ $router->get('/register', 'AuthController@registerForm')
 $router->post('/register', 'AuthController@register')
        ->middleware(['guest', 'csrf']);
 
-// Logout 
+// Logout
 $router->post('/logout', 'AuthController@logout')
        ->middleware(['auth', 'csrf']);
 
@@ -43,6 +43,15 @@ $router->get('/dashboard', 'AuthController@dashboard')
 // API for Get CSRF Token
 $router->get('/api/csrf-token', 'AuthController@getCsrfToken');
 
+// API for Validate Session (for Node.js Socket.IO)
+$router->get('/api/validate-session', 'AuthController@validateSession');
+
+// API for Validate Session (nginx rewrites /api/php/validate-session to /validate-session)
+$router->get('/validate-session', 'AuthController@validateSession');
+
+// API for Validate Session (direct path from React app)
+$router->get('/api/php/validate-session', 'AuthController@validateSession');
+
 // Home / Product Discovery Page
 $router->get('/', 'ProductDiscoveryController@index');
 
@@ -53,6 +62,14 @@ $router->post('/api/user/topup', 'Controller\BalanceController@topUp')
 // API for Get Current Balance
 $router->get('/api/user/balance', 'Controller\BalanceController@getCurrentBalance')
        ->middleware(['auth']);
+
+// API for Get Current User Data (nginx rewrites /api/php/auth/current-user to /auth/current-user)
+// NO middleware - method checks session internally
+$router->get('/auth/current-user', 'AuthController@getCurrentUser');
+
+// API for Get Current User Data - RESTful endpoint (nginx rewrites /api/php/user/me to /user/me)
+// NO middleware - method checks session internally
+$router->get('/user/me', 'AuthController@getCurrentUser');
 
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');
@@ -84,11 +101,11 @@ $router->post('/api/cart/remove/{id}', 'CartItemController@removeFromCart')
 
 // Checkout Page (form checkout)
 $router->get('/checkout', 'CheckoutController@index')
-       ->middleware(['auth', 'buyer']);
+       ->middleware(['auth', 'buyer', 'checkout']);
 
-// API Process Checkout
+// API Process Checkout (blocked if checkout_enabled = false)
 $router->post('/api/checkout', 'CheckoutController@process')
-       ->middleware(['auth', 'buyer', 'csrf']);
+       ->middleware(['auth', 'buyer', 'csrf', 'checkout']);
 
 // Order History Page
 $router->get('/orders', 'Controller\OrderController@orderHistory')

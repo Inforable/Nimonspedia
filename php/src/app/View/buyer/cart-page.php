@@ -115,7 +115,7 @@
                                     <!-- Item Actions -->
                                     <div class="item-actions">
                                         <div class="item-subtotal">
-                                            Rp <?= number_format($item['item_subtotal'], 0, ',', '.') ?>
+                                            Rp <?= number_format(($item['price'] * $item['quantity']), 0, ',', '.') ?>
                                         </div>
                                     </div>
                                 </div>
@@ -139,12 +139,12 @@
                 
                 <div class="summary-row">
                     <span>Total Toko:</span>
-                    <span><?= $cartSummary['store_count'] ?> toko</span>
+                    <span><?= count($cartSummary['stores']) ?> toko</span>
                 </div>
                 
                 <div class="summary-row">
                     <span>Total Item:</span>
-                    <span id="totalItemsDisplay"><?= $cartSummary['total_items_quantity'] ?> item</span>
+                    <span id="totalItemsDisplay"><?= $cartSummary['total_items'] ?> item</span>
                 </div>
                 
                 <?php foreach ($cartSummary['stores'] as $storeId => $store): ?>

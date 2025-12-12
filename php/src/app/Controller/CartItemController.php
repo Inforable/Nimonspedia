@@ -7,6 +7,7 @@ use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
 use Service\CartService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -16,14 +17,23 @@ class CartItemController extends Controller
     private CartService $cartService;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
-    public function __construct(AuthService $authService, CartService $cartService, CSRFService $csrfService, LoggerService $logger, Request $request) {
+    public function __construct(
+        AuthService $authService, 
+        CartService $cartService, 
+        CSRFService $csrfService, 
+        LoggerService $logger,
+        FeatureFlagMiddleware $featureFlagMiddleware,
+        Request $request
+    ) {
         $this->authService = $authService;
         $this->cartService = $cartService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -39,11 +49,12 @@ class CartItemController extends Controller
             return $this->view('buyer/cart-page', [
                 'cartSummary' => $cartSummary,
                 'currentUser' => $currentUser,
-                '_token' => $this->csrfService->generate()
+                '_token' => $this->csrfService->generate(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             error_log('Error di CartItemController@index: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -57,19 +68,19 @@ class CartItemController extends Controller
             $quantity = (int)$this->request->post('quantity', 1);
 
             if ($productId <= 0 || $quantity <= 0) {
-                return $this->error('Data produk atau kuantitas tidak valid.', 400);
+                return $this->jsonError('Data produk atau kuantitas tidak valid.', [], 400);
             }
 
             // tambahkan item ke keranjang dengan validasi stok
             $addResult = $this->cartService->addToCartWithValidation($buyerId, $productId, $quantity);
             
-            return $this->success('Produk berhasil ditambahkan ke keranjang.', [
+            return $this->jsonSuccess('Produk berhasil ditambahkan ke keranjang.', [
                 'total_items' => $addResult['total_items']
             ]);
 
         } catch (Exception $e) {
             error_log('Error di CartItemController@addToCart: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -90,7 +101,7 @@ class CartItemController extends Controller
             // Ambil ringkasan keranjang terbaru
             $cartSummary = $this->cartService->getCartSummary($buyerId);
             
-            return $this->success('Kuantitas berhasil diperbarui', [
+            return $this->jsonSuccess('Kuantitas berhasil diperbarui', [
                 'cartSummary' => $cartSummary,
                 'cart_item_id' => $updateResult['cart_item_id'],
                 'item_subtotal' => $updateResult['item_subtotal'],
@@ -99,7 +110,7 @@ class CartItemController extends Controller
 
         } catch (Exception $e) {
             error_log('Error di CartItemController@updateQuantity: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -118,12 +129,12 @@ class CartItemController extends Controller
 
             // Ambil ringkasan keranjang terbaru
             $cartSummary = $this->cartService->getCartSummary($buyerId);
-            return $this->success('Item berhasil dihapus dari keranjang', [
+            return $this->jsonSuccess('Item berhasil dihapus dari keranjang', [
                 'cartSummary' => $cartSummary
             ]);
         } catch (Exception $e) {
             error_log('Error di CartItemController@removeFromCart: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 }

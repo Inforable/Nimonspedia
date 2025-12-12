@@ -3,53 +3,73 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\Product;
-use Model\Category;
+use Repository\ProductRepository;
+use Repository\CategoryRepository;
+use Repository\AuctionRepository;
 use Service\AuthService;
 use Service\CSRFService;
+use Service\CacheService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
 class ProductDiscoveryController extends Controller
 {
-    private Product $productModel;
-    private Category $categoryModel;
+    private ProductRepository $productRepo;
+    private CategoryRepository $categoryRepo;
+    private AuctionRepository $auctionRepo;
     private AuthService $authService;
     private CSRFService $csrfService;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
+    private ?CacheService $cache;
 
     // Ctor
-    public function __construct(Product $productModel, Category $categoryModel, AuthService $authService, CSRFService $csrfService, Request $request) {
-        $this->productModel = $productModel;
-        $this->categoryModel = $categoryModel;
+    public function __construct(
+        ProductRepository $productRepo,
+        CategoryRepository $categoryRepo,
+        AuctionRepository $auctionRepo,
+        AuthService $authService,
+        CSRFService $csrfService,
+        FeatureFlagMiddleware $featureFlagMiddleware,
+        Request $request,
+        CacheService $cache = null
+    ) {
+        $this->productRepo = $productRepo;
+        $this->categoryRepo = $categoryRepo;
+        $this->auctionRepo = $auctionRepo;
         $this->authService = $authService;
         $this->csrfService = $csrfService;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
+        $this->cache = $cache;
     }
 
-    // Home / Produk Discovery Page
+    // Home / Product Discovery Page
     public function index() {
         try {
-            // ambil semua kategori untuk filter
-            $categories = $this->categoryModel->all();
+            // Ambil semua kategori untuk filter
+            $categories = $this->categoryRepo->all();
+            $categoriesData = array_map(fn($cat) => $cat->toArray(), $categories);
             
-            // cek status login
+            // Cek status login
             $isLoggedIn = $this->authService->isLoggedIn();
             $isBuyer = $this->authService->isBuyer();
             $currentUser = $this->authService->getCurrentUser();
 
-            // render view
-            return $this->view('buyer/home', [ // Home/product discovery page
-                'categories' => $categories,
+            // Render view
+            return $this->view('buyer/home', [
+                'categories' => $categoriesData,
                 'isLoggedIn' => $isLoggedIn,
                 'isBuyer'    => $isBuyer,
                 'currentUser'=> $currentUser,
                 '_token'     => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
             
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@index: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -67,12 +87,12 @@ class ProductDiscoveryController extends Controller
                 'limit'         => (int)($this->request->get('limit', 10))
             ];
 
-            $result = $this->productModel->getProductsForDiscovery($filters);
+            $result = $this->productRepo->getProductsForDiscovery($filters);
 
-            return $this->success('Daftar produk berhasil dimuat', $result);
+            return $this->jsonSuccess('Daftar produk berhasil dimuat', $result);
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@getProducts: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan saat memuat produk: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan saat memuat produk: ' . $e->getMessage());
         }
     }
 
@@ -83,14 +103,14 @@ class ProductDiscoveryController extends Controller
             $productId = $id;
 
             if (!$productId || !is_numeric($productId)) {
-                return $this->error('ID produk tidak valid', 400);
+                return $this->jsonError('ID produk tidak valid', [], 400);
             }
 
             // ambil detail produk
-            $product = $this->productModel->getProductWithStore($productId);
+            $product = $this->productRepo->getProductWithStore($productId);
 
             if (!$product) {
-                return $this->error('Produk tidak ditemukan', 404);
+                return $this->jsonNotFound('Produk tidak ditemukan');
             }
 
             // cek status login
@@ -98,6 +118,13 @@ class ProductDiscoveryController extends Controller
             $isBuyer = $this->authService->isBuyer();
             $csrfToken = $this->csrfService->getToken();
             $currentUser = $this->authService->getCurrentUser();
+            
+            // Get feature flags via middleware
+            $featureFlags = $this->featureFlagMiddleware->getFeatureFlagsForView();
+            $checkoutEnabled = $featureFlags['checkout_enabled'] ?? true;
+            
+            // Check if product has active auction
+            $activeAuction = $this->auctionRepo->getActiveAuctionByProductId($productId);
             
             // Debug CSRF token
             error_log('=== ProductDiscoveryController@showProduct DEBUG ===');
@@ -113,15 +140,16 @@ class ProductDiscoveryController extends Controller
                 'isBuyer' => $isBuyer,
                 '_token' => $csrfToken,
                 'csrfToken' => $csrfToken,
-                'currentUser' => $currentUser
+                'currentUser' => $currentUser,
+                'activeAuction' => $activeAuction,
+                'featureFlags' => $featureFlags,
+                'checkoutEnabled' => $checkoutEnabled
             ]);
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@showProduct: ' . $e->getMessage());
-            return $this->error('Terjadi Kesalahan saat memuat detail produk: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan saat memuat detail produk: ' . $e->getMessage());
         }
     }
-
-    // ----------------------------------------------------------------------------------------------------------------------------
 
     // API untuk search suggestions - BONUS
     public function getSearchSuggestions() {
@@ -129,16 +157,16 @@ class ProductDiscoveryController extends Controller
             $keyword = $this->request->get('q', '');
             
             if (strlen($keyword) < 2) {
-                return $this->success('Search Suggestions', ['suggestions' => []]);
+                return $this->jsonSuccess('Search Suggestions', ['suggestions' => []]);
             }
             
-            // ambil suggestions dari model
-            $suggestions = $this->productModel->getProductSuggestions($keyword, 10);
+            // ambil suggestions dari repository
+            $suggestions = $this->productRepo->getProductSuggestions($keyword, 10);
             
-            return $this->success('Search Suggestions', ['suggestions' => $suggestions]);
+            return $this->jsonSuccess('Search Suggestions', ['suggestions' => $suggestions]);
             
         } catch (Exception $e) {
-            return $this->error('Terjadi Kesalahan: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
 }

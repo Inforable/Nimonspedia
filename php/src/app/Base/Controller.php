@@ -3,39 +3,60 @@
 namespace Base;
 
 use Exception;
+use DTO\Response\SuccessResponseDTO;
+use DTO\Response\ErrorResponseDTO;
 
 class Controller
 {
     protected $data = [];
 
-    // Return JSON Response
-    protected function json($data, $statusCode = 200) {
+    // Return success JSON response
+    protected function jsonSuccess(string $message, mixed $data = null, int $statusCode = 200): void {
         http_response_code($statusCode);
         header('Content-Type: application/json');
-        echo json_encode($data);
+        
+        $response = new SuccessResponseDTO($message, $data);
+        echo $response->toJson();
         exit;
     }
 
-    // Return Success JSON Response
-    protected function success($message = 'Success', $data = null) {
-        $response = ['success' => true, 'message' => $message];
-        if ($data !== null) {
-            $response['data'] = $data;
-        }
-        return $this->json($response);
+    // Return error JSON response
+    protected function jsonError(string $message, array $errors = [], int $statusCode = 400): void {
+        http_response_code($statusCode);
+        header('Content-Type: application/json');
+        
+        $response = new ErrorResponseDTO($message, $statusCode, $errors);
+        echo $response->toJson();
+        exit;
     }
 
-    // Return Error JSON Response
-    protected function error($message = 'Error', $status = 400, $data = null) {
-        $response = ['success' => false, 'error' => $message];
-        if ($data !== null) {
-            $response['data'] = $data;
-        }
-        return $this->json($response, $status);
+    // Return validation error response
+    protected function jsonValidationError(string $message, array $errors, int $statusCode = 422): void {
+        $this->jsonError($message, $errors, $statusCode);
+    }
+
+    // Return not found response
+    protected function jsonNotFound(string $message = "Resource not found"): void {
+        $this->jsonError($message, [], 404);
+    }
+
+    // Return unauthorized response
+    protected function jsonUnauthorized(string $message = "Unauthorized"): void {
+        $this->jsonError($message, [], 401);
+    }
+
+    // Return forbidden response
+    protected function jsonForbidden(string $message = "Forbidden"): void {
+        $this->jsonError($message, [], 403);
+    }
+
+    // Return server error response
+    protected function jsonServerError(string $message = "Internal server error"): void {
+        $this->jsonError($message, [], 500);
     }
 
     // Set Data for View
-    protected function set($key, $value = null) {
+    protected function set($key, $value = null): void {
         if (is_array($key)) {
             $this->data = array_merge($this->data, $key);
         } else {
@@ -44,7 +65,7 @@ class Controller
     }
 
     // Render view template
-    protected function view($template, $data = []) {
+    protected function view($template, $data = []): void {
         $viewData = array_merge($this->data, $data);
         
         extract($viewData);
@@ -62,7 +83,7 @@ class Controller
     }
 
     // Get Template Path
-    private function getTemplatePath($template) {
+    private function getTemplatePath($template): string {
         $viewPath = dirname(__DIR__) . '/View';
         
         if (!pathinfo($template, PATHINFO_EXTENSION)) {
@@ -73,15 +94,9 @@ class Controller
     }
 
     // Redirect to URL
-    protected function redirect($url, $status = 302) {
+    protected function redirect($url, $status = 302): void {
         http_response_code($status);
         header("Location: {$url}");
         exit;
-    }
-
-    // check if request is ajax (harusnya di router)
-    protected function isAjax() {
-        return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-               strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
     }
 }

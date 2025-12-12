@@ -100,14 +100,15 @@ function loadOrders() {
             
             if (xhr.status === 200) {
                 try {
-                    const data = JSON.parse(xhr.responseText);
-                    console.log('Received data:', data);
+                    const response = JSON.parse(xhr.responseText);
+                    console.log('Received data:', response);
                     
-                    if (data.success) {
-                        console.log('Rendering', data.orders.length, 'orders');
-                        renderOrders(data.orders);
+                    if (response.success && response.data) {
+                        const orders = response.data.orders || [];
+                        console.log('Rendering', orders.length, 'orders');
+                        renderOrders(orders);
                     } else {
-                        Toast.error('Error!', data.message || 'Gagal memuat data orders');
+                        Toast.error('Error!', response.message || 'Gagal memuat data orders');
                     }
                 } catch (e) {
                     console.error('JSON Parse Error:', e);

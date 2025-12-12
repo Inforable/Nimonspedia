@@ -2,33 +2,43 @@
 
 namespace Service;
 
-use Model\Order;
-use Model\OrderItem;
-use Model\User;
-use Model\Product;
+use Repository\OrderRepository;
+use Repository\OrderItemRepository;
+use Repository\UserRepository;
+use Repository\ProductRepository;
 use Service\CartService;
+use Service\NotificationService;
+use Entity\Order;
+use Exception\InsufficientBalanceException;
+use Exception\InsufficientStockException;
+use Exception\NotFoundException;
+use Exception\ForbiddenException;
+use Exception\DatabaseException;
+use Entity\OrderItem;
 use Exception;
 
 class OrderService
 {
-    private Order $orderModel;
-    private OrderItem $orderItemModel;
-    private User $userModel;
-    private Product $productModel;
+    private OrderRepository $orderRepo;
+    private OrderItemRepository $orderItemRepo;
+    private UserRepository $userRepo;
+    private ProductRepository $productRepo;
     private CartService $cartService;
+    private NotificationService $notificationService;
 
     // Ctor
-    public function __construct(Order $orderModel, OrderItem $orderItemModel, User $userModel, Product $productModel, CartService $cartService) {
-        $this->orderModel = $orderModel;
-        $this->orderItemModel = $orderItemModel;
-        $this->userModel = $userModel;
-        $this->productModel = $productModel;
+    public function __construct(OrderRepository $orderRepo, OrderItemRepository $orderItemRepo, UserRepository $userRepo, ProductRepository $productRepo, CartService $cartService, NotificationService $notificationService) {
+        $this->orderRepo = $orderRepo;
+        $this->orderItemRepo = $orderItemRepo;
+        $this->userRepo = $userRepo;
+        $this->productRepo = $productRepo;
         $this->cartService = $cartService;
+        $this->notificationService = $notificationService;
     }
 
     // Complete order placement process
     public function placeOrder(int $buyerId, string $shippingAddress, int $confirmedTotalPrice): array {
-        $buyer = $this->userModel->find($buyerId);
+        $buyer = $this->userRepo->find($buyerId);
         $cartSummary = $this->cartService->getCartSummary($buyerId);
         $grandTotal = $cartSummary['grand_total'];
 
@@ -37,161 +47,186 @@ class OrderService
             throw new Exception('Keranjang kosong.');
         }
         if ($confirmedTotalPrice != $grandTotal) {
-            throw new Exception('Total harga tidak cocok. Silakan ulangi checkout.');
+            throw new \Exception('Total harga tidak cocok. Silakan ulangi checkout.');
         }
-        if ($buyer['balance'] < $grandTotal) {
-            throw new Exception('Saldo tidak mencukupi. Silakan top up.');
+        if (!$buyer->hasEnoughBalance($grandTotal)) {
+            throw new InsufficientBalanceException($grandTotal, $buyer->getBalance());
         }
         if (!$shippingAddress) {
-            throw new Exception('Alamat pengiriman wajib diisi.');
+            throw new \Exception('Alamat pengiriman wajib diisi.');
         }
 
         // Process transaction atomically
-        $this->userModel->beginTransaction();
+        $this->userRepo->beginTransaction();
         
         try {
             // Deduct buyer balance
-            $this->userModel->deductBalance($buyerId, $grandTotal);
+            $this->userRepo->deductBalance($buyerId, $grandTotal);
 
             // Create orders and reduce stock
-            $this->prosessCheckoutTransaction($buyerId, $cartSummary, $shippingAddress);
+            $this->processCheckoutTransaction($buyerId, $cartSummary, $shippingAddress);
 
             // Clear cart
             $this->cartService->clearCart($buyerId);
             
             // Commit transaction
-            $this->userModel->commit();
+            $this->userRepo->commit();
             
             // Get updated buyer data
-            $updatedBuyer = $this->userModel->find($buyerId);
+            $updatedBuyer = $this->userRepo->find($buyerId);
             
             return [
                 'total_price' => $grandTotal,
-                'new_balance' => $updatedBuyer['balance']
+                'new_balance' => $updatedBuyer->getBalance()
             ];
             
         } catch (Exception $e) {
-            $this->userModel->rollback();
+            $this->userRepo->rollback();
             throw $e;
         }
     }
 
-    // Manage proses checkout (make order, order items, and reduce stok)
-    public function prosessCheckoutTransaction(int $buyerId, array $cartSummary, string $shippingAddress) {
+    // Process checkout transaction: create orders, order items, reduce stock
+    public function processCheckoutTransaction(int $buyerId, array $cartSummary, string $shippingAddress) {
         foreach ($cartSummary['stores'] as $store) {
-            $orderData = [
+            // Create Order entity
+            $orderEntity = new Order([
                 'buyer_id' => $buyerId,
                 'store_id' => $store['store_id'],
                 'total_price' => $store['subtotal'],
                 'shipping_address' => $shippingAddress,
                 'status' => Order::STATUS_WAITING_APPROVAL
-            ];
+            ]);
 
-            // Buat record order
-            $newOrder = $this->orderModel->create($orderData);
+            // Save order
+            $newOrder = $this->orderRepo->create($orderEntity);
             if (!$newOrder) {
                 throw new Exception('Gagal membuat order untuk toko ID: ' . $store['store_id']);
             }
-            $orderId = $newOrder['order_id'];
+            $orderId = $newOrder->getId();
 
-            // Buat order items dan kurangi stok produk
-            $items = $store['items'];
-
+            // Create order items dan reduce stock
             foreach ($store['items'] as $item) {
-                $this->orderItemModel->create([
+                // Create OrderItem entity
+                $orderItemEntity = new OrderItem([
                     'order_id' => $orderId,
                     'product_id' => $item['product_id'],
                     'quantity' => $item['quantity'],
                     'price_at_order' => $item['price'],
-                    'subtotal' => $item['item_subtotal']
+                    'subtotal' => $item['subtotal']
                 ]);
-            }
-
-            foreach ($items as $item) {
-                $productId = $item['product_id'];
-                $quantity = $item['quantity'];
-
-                $success = $this->productModel->updateStock($productId, -$quantity);
+                
+                $this->orderItemRepo->create($orderItemEntity);
+                
+                // Reduce product stock atomically
+                $success = $this->productRepo->updateStock($item['product_id'], $item['quantity']);
                 if (!$success) {
-                    throw new Exception('Gagal mengurangi stok untuk produk ID: ' . $productId);
+                    $product = $this->productRepo->find($item['product_id']);
+                    throw new InsufficientStockException(
+                        $item['product_id'], 
+                        $item['quantity'], 
+                        $product ? $product->getStock() : 0
+                    );
                 }
             }
         }
         return true;
     }
 
-    // Memproses pembatalan order
+    // Process order rejection (refund buyer, restore stock)
     public function rejectOrder(int $orderId, int $storeId, string $rejectReason) {
-        $order = $this->orderModel->find($orderId);
+        $order = $this->orderRepo->find($orderId);
 
-        // validasi kepemilikan dan status order
-        if (!$order || $order['status'] !== Order::STATUS_WAITING_APPROVAL || $order['store_id'] !== $storeId) {
+        // Validasi kepemilikan dan status order
+        if (!$order || !$order->isWaitingApproval() || $order->getStoreId() !== $storeId) {
             throw new Exception("Order tidak valid untuk ditolak.");
         }
         
-        $this->userModel->beginTransaction();
+        $this->userRepo->beginTransaction();
         try {
-            // refund ke buyer
-            $this->userModel->addBalance($order['buyer_id'], $order['total_price']);
+            // Refund ke buyer
+            $this->userRepo->addBalance($order->getBuyerId(), $order->getTotalPrice());
 
-            // kembalikan stok produk
-            $items = $this->orderItemModel->getItemsByOrderId($orderId);
+            // Kembalikan stock produk
+            $items = $this->orderItemRepo->findByOrderId($orderId);
             foreach ($items as $item) {
-                $this->productModel->updateStock($item['product_id'], $item['quantity']);
+                // Return stock
+                $product = $this->productRepo->find($item->getProductId());
+                if ($product) {
+                    $product->stock = $product->getStock() + $item->getQuantity();
+                    $this->productRepo->update($product);
+                }
             }
             
-            // update status order
-            $this->orderModel->update($orderId, [
-                'status' => Order::STATUS_REJECTED, 
-                'reject_reason' => $rejectReason
-            ]);
+            // Update status order
+            $order->reject();
+            $this->orderRepo->updateStatus($orderId, Order::STATUS_REJECTED);
 
-            $this->userModel->commit();
+            $this->userRepo->commit();
+            
+            // Send notification to buyer
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'rejected',
+                ['reject_reason' => $rejectReason]
+            );
+            
             return true;
         } catch (Exception $e) {
-            $this->userModel->rollback();
+            $this->userRepo->rollback();
             throw new Exception("Gagal memproses penolakan order: " . $e->getMessage());
         }
     }
 
-    // Memproses penerimaan order oleh buyer
+    // Mengubah status order menjadi on_delivery oleh seller
     public function completeOrder(int $orderId, int $buyerId) {
-        $order = $this->orderModel->getOrderById($orderId);
+        $order = $this->orderRepo->find($orderId);
 
-        // validasi order exists
+        // Validasi order exists
         if (!$order) {
-            throw new Exception("Order tidak ditemukan.");
+            throw new NotFoundException("Order tidak ditemukan.");
         }
 
-        // validasi kepemilikan
-        if ($order['buyer_id'] !== $buyerId) {
-            throw new Exception("Anda tidak memiliki akses ke order ini.");
+        // Validasi kepemilikan
+        if ($order->getBuyerId() !== $buyerId) {
+            throw new ForbiddenException("Anda tidak memiliki akses ke order ini.");
         }
 
-        // validasi status order
-        if ($order['status'] !== Order::STATUS_ON_DELIVERY) {
-            throw new Exception("Order hanya bisa dikonfirmasi jika status sedang On Delivery. Status saat ini: " . $order['status']);
+        // Validasi status order
+        if ($order->getStatus() !== Order::STATUS_ON_DELIVERY) {
+            throw new Exception("Order hanya bisa dikonfirmasi jika sudah dalam pengiriman.");
         }
 
-        $this->userModel->beginTransaction();
+        $this->userRepo->beginTransaction();
         try {
-            // ambil data seller
-            $seller = $this->userModel->findByStoreId($order['store_id']); // Asumsi ada method ini di UserModel
-            if (!$seller) throw new Exception("Seller tidak ditemukan untuk order ini.");
+            // ambil data seller by store_id from order
+            $seller = $this->userRepo->findByStoreId($order->getStoreId());
+            if (!$seller) throw new NotFoundException("Seller tidak ditemukan untuk order ini.");
 
             // transfer dana ke seller
-            $this->userModel->addBalance($seller['user_id'], $order['total_price']);
+            $this->userRepo->addBalance($seller->getId(), $order->getTotalPrice());
+
+            // Refresh seller data
+            $seller = $this->userRepo->find($seller->getId());
 
             // update status order
-            $this->orderModel->update($orderId, [
-                'status' => Order::STATUS_RECEIVED, 
-                'received_at' => date('Y-m-d H:i:s')
-            ]);
+            $order->setStatus(Order::STATUS_RECEIVED);
+            $order->setReceivedAt(date('Y-m-d H:i:s'));
+            $this->orderRepo->update($order);
             
-            $this->userModel->commit();
+            $this->userRepo->commit();
+            
+            // Send notification to buyer
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'received'
+            );
+            
             return true;
         } catch (Exception $e) {
-            $this->userModel->rollback();
+            $this->userRepo->rollback();
             throw new Exception("Gagal menyelesaikan order: " . $e->getMessage());
         }
 
@@ -200,38 +235,68 @@ class OrderService
 
     // Memproses persetujuan order oleh seller
     public function approveOrder(int $orderId, int $storeId, string $deliveryTime) {
-        $order = $this->orderModel->find($orderId);
+        $order = $this->orderRepo->find($orderId);
 
-        if (!$order || $order['store_id'] != $storeId) {
+        if (!$order || $order->getStoreId() != $storeId) {
             throw new Exception('Pesanan tidak ditemukan atau Anda tidak memiliki akses.');
         }
-        if ($order['status'] !== Order::STATUS_WAITING_APPROVAL) {
+        if ($order->getStatus() !== Order::STATUS_WAITING_APPROVAL) {
             throw new Exception('Pesanan ini tidak bisa disetujui.');
         }
 
         // Convert date string (YYYY-MM-DD) to datetime timestamp
         $deliveryTimestamp = date('Y-m-d H:i:s', strtotime($deliveryTime . ' 23:59:59'));
 
-        return $this->orderModel->update($orderId, [
-            'status' => Order::STATUS_APPROVED,
-            'confirmed_at' => date('Y-m-d H:i:s'),
-            'delivery_time' => $deliveryTimestamp
-        ]);
+        $order->setStatus(Order::STATUS_APPROVED);
+        $order->setConfirmedAt(date('Y-m-d H:i:s'));
+        $order->setDeliveryTime($deliveryTimestamp);
+        
+        $result = $this->orderRepo->update($order);
+        
+        // Send notification to buyer
+        if ($result) {
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'approved',
+                ['delivery_time' => date('d M Y', strtotime($deliveryTime))]
+            );
+        }
+        
+        return $result;
     }
 
     // Mengubah status order menjadi on_delivery oleh seller
     public function setOrderOnDelivery(int $orderId, int $storeId) {
-        $order = $this->orderModel->find($orderId);
+        $order = $this->orderRepo->find($orderId);
 
-        if (!$order || $order['store_id'] !== $storeId) {
-            throw new Exception('Pesanan tidak ditemukan atau Anda tidak memiliki akses.');
+        if (!$order) {
+            throw new NotFoundException('Pesanan tidak ditemukan.');
         }
-        if ($order['status'] !== Order::STATUS_APPROVED) {
+        if ($order->getStoreId() !== $storeId) {
+            throw new ForbiddenException('Anda tidak memiliki akses ke pesanan ini.');
+        }
+        if ($order->getStoreId() !== $storeId) {
+            throw new ForbiddenException('Anda tidak memiliki akses ke pesanan ini.');
+        }
+        if ($order->getStatus() !== Order::STATUS_APPROVED) {
             throw new Exception('Pesanan hanya bisa dikirim jika statusnya sudah disetujui.');
         }
 
-        return $this->orderModel->update($orderId, [
-            'status' => Order::STATUS_ON_DELIVERY
-        ]);
+        $order->setStatus(Order::STATUS_ON_DELIVERY);
+        $result = $this->orderRepo->update($order);
+        
+        // Send notification to buyer
+        if ($result) {
+            $deliveryDate = $order->getDeliveryTime();
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'on_delivery',
+                ['delivery_time' => $deliveryDate ? date('d M Y', strtotime($deliveryDate)) : '-']
+            );
+        }
+        
+        return $result;
     }
 }

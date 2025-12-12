@@ -3,7 +3,7 @@
 namespace Controller;
 
 use Base\Controller;
-use Model\User;
+use Repository\UserRepository;
 use Service\AuthService;
 use Service\LoggerService;
 use Service\CSRFService;
@@ -12,75 +12,82 @@ use Exception;
 
 class BalanceController extends Controller
 {
-    private User $userModel;
+    private UserRepository $userRepo;
     private AuthService $authService;
     private LoggerService $logger;
     private CSRFService $csrfService;
     private Request $request;
 
     // Ctor
-    public function __construct(User $userModel, AuthService $authService, LoggerService $logger, CSRFService $csrfService, Request $request) {
-        $this->userModel = $userModel;
+    public function __construct(
+        UserRepository $userRepo,
+        AuthService $authService,
+        LoggerService $logger,
+        CSRFService $csrfService,
+        Request $request
+    ) {
+        $this->userRepo = $userRepo;
         $this->authService = $authService;
         $this->logger = $logger;
         $this->csrfService = $csrfService;
         $this->request = $request;
     }
 
-    // api untuk top up balance
-    public function topUp()
-    {
+    // API untuk top up balance
+    public function topUp() {
         $buyerId = $this->authService->getCurrentUserId();
 
         try {
             $amount = (int)($this->request->post('amount', 0));
 
-            // validasi jumlah minimum
+            // Validasi jumlah minimum
             if ($amount < 10000) {
-                return $this->error('Minimal top-up adalah Rp 10.000.', 400);
+                return $this->jsonError('Minimal top-up adalah Rp 10.000.', [], 400);
             }
 
-            //validasi jumlah maksimum
+            // Validasi jumlah maksimum
             if ($amount > 100000000) {
-                return $this->error('Maksimal top-up adalah Rp 100.000.000.', 400);
+                return $this->jsonError('Maksimal top-up adalah Rp 100.000.000.', [], 400);
             }
 
-            $this->userModel->addBalance($buyerId, $amount);
-            $user = $this->userModel->find($buyerId);
-            $newBalance = $user['balance'];
+            // Add balance
+            $this->userRepo->addBalance($buyerId, $amount);
+            
+            // Get updated user
+            $userEntity = $this->userRepo->find($buyerId);
+            $newBalance = $userEntity->balance;
             $this->authService->updateUserSession(['balance' => $newBalance]);
 
             $this->logger->logInfo('TopUp success', ['buyer_id' => $buyerId, 'amount' => $amount, 'new_balance' => $newBalance]);
 
-            return $this->success('Top-up berhasil!', [
+            return $this->jsonSuccess('Top-up berhasil!', [
                 'new_balance' => $newBalance
             ]);
 
         } catch (Exception $e) {
             $this->logger->logError('Top-up failed', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
-            return $this->error('Terjadi kesalahan saat top-up: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi kesalahan saat top-up: ' . $e->getMessage());
         }
     }
 
-    // Mendapatkan balance saat ini
-    public function getCurrentBalance()
-    {
+    // API untuk mendapatkan balance saat ini
+    public function getCurrentBalance() {
         $buyerId = $this->authService->getCurrentUserId();
 
         try {
-            $user = $this->userModel->find($buyerId);
+            $userEntity = $this->userRepo->find($buyerId);
             
-            if (!$user) {
-                return $this->error('User tidak ditemukan.', 404);
+            if (!$userEntity) {
+                return $this->jsonNotFound('User tidak ditemukan.');
             }
             
-            return $this->success('Balance retrieved successfully', [
-                'balance' => $user['balance']
+            return $this->jsonSuccess('Balance retrieved successfully', [
+                'balance' => $userEntity->balance
             ]);
 
         } catch (Exception $e) {
             $this->logger->logError('Get balance failed', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
-            return $this->error('Terjadi kesalahan saat mengambil balance: ' . $e->getMessage(), 500);
+            return $this->jsonServerError('Terjadi kesalahan saat mengambil balance: ' . $e->getMessage());
         }
     }
 }

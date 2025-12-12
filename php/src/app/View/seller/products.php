@@ -13,6 +13,7 @@ $categories = $categories ?? [];
     <link rel="stylesheet" href="/css/components/navbar-seller.css">
     <link rel="stylesheet" href="/css/seller/seller-products.css">
     <link rel="stylesheet" href="/css/seller/seller-common.css">
+    <link rel="stylesheet" href="/css/components/topup-modal.css">
 </head>
 <body>
     <!-- navbar seller -->

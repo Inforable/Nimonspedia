@@ -1,10 +1,17 @@
 <?php
-$currentUser = $currentUser ?? ['name' => 'Seller', 'balance' => 0];
+$currentUser = $currentUser ?? ['name' => 'Seller', 'balance' => 0, 'user_id' => null];
 $csrfToken = $_token ?? '';
 $currentPage = $_SERVER['REQUEST_URI'] ?? '/';
 
+// Get user_id from session if not in $currentUser
+$userId = $currentUser['user_id'] ?? $_SESSION['user_id'] ?? null;
 $userName = htmlspecialchars($currentUser['name']);
 $userBalance = (int)($currentUser['balance']);
+
+// Feature flags - passed from controller
+$featureFlags = $featureFlags ?? [];
+$auctionEnabled = $featureFlags['auction_enabled'] ?? true;
+$chatEnabled = $featureFlags['chat_enabled'] ?? true;
 ?>
 
 <nav class="navbar-base">
@@ -39,12 +46,43 @@ $userBalance = (int)($currentUser['balance']);
                     <span>Pesanan</span>
                 </a>
             </li>
+            <?php if ($auctionEnabled): ?>
+            <li>
+                <a href="/auction" class="navbar-link <?= str_starts_with($currentPage, '/auction') ? 'active' : '' ?>">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="navbar-link-icon"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><path d="M20 3v12"/><circle cx="20" cy="18" r="3"/></svg>
+                    <span>Lelang</span>
+                </a>
+            </li>
+            <?php endif; ?>
+            <?php if ($chatEnabled): ?>
+            <li style="position: relative;">
+                <a href="/chat" class="navbar-link <?= str_starts_with($currentPage, '/chat') ? 'active' : '' ?>">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="navbar-link-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Chat</span>
+                </a>
+                <span class="chat-unread-badge" id="chat-unread-badge" style="display: none; position: absolute; top: 8px; right: 8px; background: #EF4444; color: white; border-radius: 50%; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;">0</span>
+            </li>
+            <?php endif; ?>
         </ul>
 
         <div class="navbar-actions">
+            <!-- notification button -->
+            <button class="navbar-notification" id="notificationBtn" style="position: relative; background: none; border: none; cursor: pointer; padding: 8px; color: #374151; transition: color 0.2s;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notification-badge" id="notification-badge" style="display: none; position: absolute; top: 4px; right: 4px; background: #EF4444; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;">0</span>
+            </button>
+
             <div class="navbar-balance">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-                <span>Rp <?= number_format($userBalance) ?></span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                    <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                </svg>
+                <span class="balance-label">Saldo:</span>
+                <span class="balance-amount" id="navbar-balance">Rp <?= number_format($userBalance, 0, ',', '.') ?></span>
             </div>
 
             <!-- user dropdown -->
@@ -68,8 +106,14 @@ $userBalance = (int)($currentUser['balance']);
                         </svg>
                         <span>Profil</span>
                     </a>
+                    <a href="/chat" class="dropdown-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span>Chat</span>
+                    </a>
                     <div class="dropdown-divider"></div>
-                    <form action="/logout" method="POST" style="width: 100%;">
+                    <form action="/logout" method="POST" style="width: 100%;" id="logoutForm">
                         <input type="hidden" name="_token" value="<?= htmlspecialchars($csrfToken) ?>">
                         <button type="submit" class="dropdown-item logout-btn">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -143,6 +187,26 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!userDropdownToggle.contains(e.target) && !userDropdownMenu.contains(e.target)) {
                 userDropdownMenu.style.display = 'none';
             }
+        });
+    }
+
+    // ============================================
+    // Logout Handler - Clear localStorage
+    // ============================================
+    const logoutForm = document.getElementById('logoutForm');
+    if (logoutForm) {
+        logoutForm.addEventListener('submit', function(e) {
+            // Clear admin token jika ada (buyer/seller tidak menggunakan JWT)
+            localStorage.removeItem('admin_token');
+
+            console.log('[Navbar] Cleared localStorage on logout');
+
+            // Dispatch event to notify other components
+            window.dispatchEvent(new CustomEvent('userDataChanged', {
+                detail: { user: null }
+            }));
+
+            // Allow form submission to proceed
         });
     }
 });

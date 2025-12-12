@@ -8,6 +8,7 @@ use Service\CartService;
 use Service\CSRFService;
 use Service\LoggerService;
 use Service\OrderService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -18,15 +19,25 @@ class CheckoutController extends Controller
     private CartService $cartService;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
-    public function __construct(AuthService $authService, OrderService $orderService, CartService $cartService, CSRFService $csrfService, LoggerService $logger, Request $request) {
+    public function __construct(
+        AuthService $authService, 
+        OrderService $orderService, 
+        CartService $cartService, 
+        CSRFService $csrfService, 
+        LoggerService $logger,
+        FeatureFlagMiddleware $featureFlagMiddleware,
+        Request $request
+    ) {
         $this->authService = $authService;
         $this->orderService = $orderService;
         $this->cartService = $cartService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -46,7 +57,8 @@ class CheckoutController extends Controller
             return $this->view('buyer/checkout-page', [
                 'cartSummary' => $cartSummary,
                 'currentUser' => $currentUser,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
 
         } catch (Exception $e) {
@@ -75,7 +87,7 @@ class CheckoutController extends Controller
                 'total_price' => $result['total_price']
             ]);
             
-            return $this->success('Checkout berhasil! Pesanan Anda sedang menunggu konfirmasi.', [
+            return $this->jsonSuccess('Checkout berhasil! Pesanan Anda sedang menunggu konfirmasi.', [
                 'redirect_url' => '/orders',
                 'new_balance' => $result['new_balance']
             ]); 
@@ -85,7 +97,7 @@ class CheckoutController extends Controller
                 'buyer_id' => $buyerId, 
                 'error' => $e->getMessage()
             ]);
-            return $this->error($e->getMessage(), 400);
+            return $this->jsonError($e->getMessage(), [], 400);
         }
     }  
 }

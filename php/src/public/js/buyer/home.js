@@ -190,11 +190,13 @@ function loadProducts() {
                 }
             } catch (e) {
                 console.error('Error parsing JSON:', e);
-                showError('Gagal memproses respons server.');
+                console.error('Response text:', xhr.responseText);
+                showError('Gagal memproses respons server. Silakan periksa console untuk detail.');
             }
         } else {
             // Error
             console.error('Error loading products:', xhr.statusText);
+            console.error('Response text:', xhr.responseText);
             showError('Gagal memuat produk. Status: ' + xhr.status);
         }
         
@@ -290,71 +292,7 @@ function createProductCard(product) {
     return clone;
 }
 
-// Fungsi untuk mengambil data produk dari server sesuai filter dan pagination
-function loadProducts() {
-    if (isLoading) return;
 
-    isLoading = true;
-    showLoadingState(); // Tampilkan animasi loading
-
-    // Siapkan parameter pencarian untuk API
-    const params = new URLSearchParams({
-        page: currentPage,
-        limit: filterState.limit,
-        sort_by: filterState.sortBy,
-        sort_order: filterState.sortOrder
-    });
-
-    // Tambahkan filter jika ada
-    if (filterState.search) params.append('search', filterState.search);
-    if (filterState.categoryId) params.append('category_id', filterState.categoryId);
-    if (filterState.minPrice) params.append('min_price', filterState.minPrice);
-    if (filterState.maxPrice) params.append('max_price', filterState.maxPrice);
-
-    // Update URL di browser agar bisa di-refresh/share
-    const queryString = params.toString();
-    const url = window.location.pathname + '?' + queryString;
-    window.history.pushState({ path: url }, '', url);
-
-    // Request data produk ke API
-    const xhr = new XMLHttpRequest();
-    xhr.open("GET", `/api/products?${queryString}`, true);
-
-    xhr.onload = function() {
-        // Jika request sukses
-        if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-                const data = JSON.parse(xhr.responseText);
-                if (data.success) {
-                    // Tampilkan produk dan update pagination
-                    renderProducts(data.data.products);
-                    updatePagination(data.data.pagination);
-                    updateProductsCount(data.data.pagination.total_items);
-                } else {
-                    throw new Error(data.message || 'Gagal memuat produk');
-                }
-            } catch (e) {
-                // Error parsing JSON
-                console.error('Error parsing JSON:', e);
-                showError('Gagal memproses respons server.');
-            }
-        } else {
-            // Jika error dari server
-            console.error('Error loading products:', xhr.statusText);
-            showError('Gagal memuat produk. Status: ' + xhr.status);
-        }
-        isLoading = false;
-    };
-
-    // Jika gagal koneksi ke server
-    xhr.onerror = function() {
-        console.error('Network error occurred');
-        showError('Gagal terhubung ke server. Periksa koneksi internet Anda.');
-        isLoading = false;
-    };
-
-    xhr.send(); // Kirim request
-}
 
 // Fungsi untuk mengupdate tampilan pagination berdasarkan data dari server
 function updatePagination(paginationData) {
@@ -454,14 +392,18 @@ function hideAllStates() {
     if (emptyState) emptyState.style.display = 'none';
 }
 
-function formatPrice(price) { 
-    return 'Rp ' + parseInt(price).toLocaleString('id-ID'); 
+function showLoadingState() {
+    const loadingState = document.getElementById('loadingState');
+    const productsGrid = document.getElementById('productsGrid');
+    const emptyState = document.getElementById('emptyState');
+    
+    if (loadingState) loadingState.style.display = 'block';
+    if (productsGrid) productsGrid.style.display = 'none';
+    if (emptyState) emptyState.style.display = 'none';
 }
 
-function showLoadingState() {
-    document.getElementById('loadingState').style.display = 'block';
-    document.getElementById('productsGrid').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'none';
+function formatPrice(price) { 
+    return 'Rp ' + parseInt(price).toLocaleString('id-ID'); 
 }
 
 function updateProductsCount(total) {
@@ -489,10 +431,6 @@ function scrollToTop() {
         top: 0,
         behavior: 'smooth'
     });
-}
-
-function formatPrice(price) {
-    return 'Rp ' + parseInt(price).toLocaleString('id-ID');
 }
 
 function escapeHtml(text) {

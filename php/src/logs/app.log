@@ -93,3 +93,63 @@
 [2025-11-12 13:18:56] [INFO]: TopUp success {"buyer_id":6,"amount":35000,"new_balance":235000}
 [2025-11-12 13:19:00] [INFO]: Checkout successful {"buyer_id":6,"total_price":220000}
 [2025-11-12 13:19:00] [ERROR]: Checkout failed {"buyer_id":6,"error":"Keranjang kosong."}
+[2025-11-24 09:10:40] [ERROR]: Login failed {"email":"unknown","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-24 10:31:04] [ERROR]: Login failed {"email":"unknown","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-24 10:32:05] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-11-24 10:45:33] [INFO]: TopUp success {"buyer_id":4,"amount":500000,"new_balance":500000}
+[2025-11-24 10:47:46] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:47:46] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:48:04] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:48:04] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:48:15] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:48:15] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:48:32] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:48:32] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:49:45] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:49:56] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:49:50] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:49:51] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"product_name\" of relation \"order_items\" does not exist\nLINE 1: INSERT INTO order_items (order_id, product_id, product_name,...\n                                                       ^"}
+[2025-11-24 10:52:45] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"price_at_order\" of relation \"order_items\" violates not-null constraint\nDETAIL:  Failing row contains (24, 27, 10002, 1, null, 40000)."}
+[2025-11-24 10:52:45] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"price_at_order\" of relation \"order_items\" violates not-null constraint\nDETAIL:  Failing row contains (25, 28, 10002, 1, null, 40000)."}
+[2025-11-24 10:53:04] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"price_at_order\" of relation \"order_items\" violates not-null constraint\nDETAIL:  Failing row contains (26, 29, 10002, 1, null, 40000)."}
+[2025-11-24 10:53:04] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"price_at_order\" of relation \"order_items\" violates not-null constraint\nDETAIL:  Failing row contains (27, 30, 10002, 1, null, 40000)."}
+[2025-11-24 10:53:10] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"price_at_order\" of relation \"order_items\" violates not-null constraint\nDETAIL:  Failing row contains (28, 31, 10002, 1, null, 40000)."}
+[2025-11-24 10:53:22] [ERROR]: Checkout failed {"buyer_id":4,"error":"SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column \"price_at_order\" of relation \"order_items\" violates not-null constraint\nDETAIL:  Failing row contains (29, 32, 10002, 1, null, 40000)."}
+[2025-11-24 10:54:17] [INFO]: Checkout successful {"buyer_id":4,"total_price":40000}
+[2025-11-24 10:54:18] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-24 12:02:02] [ERROR]: Gagal update produk {"product_id":10001,"error":"SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation \"product_categories\" does not exist\nLINE 1: DELETE FROM product_categories WHERE product_id = $1\n                    ^"}
+[2025-11-24 15:13:09] [ERROR]: Gagal update produk {"product_id":10002,"error":"SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation \"product_categories\" does not exist\nLINE 1: DELETE FROM product_categories WHERE product_id = $1\n                    ^"}
+[2025-11-24 15:13:38] [ERROR]: Gagal update produk {"product_id":10002,"error":"SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation \"product_categories\" does not exist\nLINE 1: DELETE FROM product_categories WHERE product_id = $1\n                    ^"}
+[2025-11-24 15:13:53] [ERROR]: Gagal update produk {"product_id":10002,"error":"SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation \"product_categories\" does not exist\nLINE 1: DELETE FROM product_categories WHERE product_id = $1\n                    ^"}
+[2025-11-24 15:19:16] [ERROR]: Reject order gagal {"order_id":33,"error":"Gagal memproses penolakan order: SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"updated_at\" of relation \"orders\" does not exist\nLINE 2:                 SET status = $1, updated_at = CURRENT_TIMEST...\n                                         ^"}
+[2025-11-24 15:19:43] [ERROR]: Reject order gagal {"order_id":14,"error":"Gagal memproses penolakan order: SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"updated_at\" of relation \"orders\" does not exist\nLINE 2:                 SET status = $1, updated_at = CURRENT_TIMEST...\n                                         ^"}
+[2025-11-24 15:20:24] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-25 03:00:02] [INFO]: Checkout successful {"buyer_id":4,"total_price":180000}
+[2025-11-25 03:00:02] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-29 07:22:42] [INFO]: Checkout successful {"buyer_id":4,"total_price":40000}
+[2025-11-29 07:22:42] [ERROR]: Checkout failed {"buyer_id":4,"error":"Keranjang kosong."}
+[2025-11-29 07:29:17] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-29 07:29:19] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-29 07:29:20] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-11-29 07:29:24] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
+[2025-12-08 16:46:24] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
+[2025-12-11 17:42:25] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.19.0.1"}
+[2025-12-12 02:19:00] [INFO]: TopUp success {"buyer_id":7,"amount":1000000,"new_balance":1000000}
+[2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}
+[2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}
+[2025-12-12 04:21:38] [INFO]: TopUp success {"buyer_id":7,"amount":500000,"new_balance":880000}
+[2025-12-12 04:21:43] [INFO]: TopUp success {"buyer_id":7,"amount":500000,"new_balance":1380000}
+[2025-12-12 08:31:15] [INFO]: Checkout successful {"buyer_id":6,"total_price":15000}
+[2025-12-12 08:31:15] [INFO]: Checkout successful {"buyer_id":6,"total_price":15000}
+[2025-12-12 08:31:39] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":520000}
+[2025-12-12 08:31:56] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:31:56] [ERROR]: Checkout failed {"buyer_id":6,"error":"Insufficient balance. Required: Rp 400.000, Available: Rp 120.000"}
+[2025-12-12 08:36:20] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":620000}
+[2025-12-12 08:36:33] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:36:33] [ERROR]: Checkout failed {"buyer_id":6,"error":"Insufficient balance. Required: Rp 400.000, Available: Rp 220.000"}
+[2025-12-12 08:39:00] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":720000}
+[2025-12-12 08:39:14] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:39:14] [ERROR]: Checkout failed {"buyer_id":6,"error":"Insufficient balance. Required: Rp 400.000, Available: Rp 320.000"}
+[2025-12-12 08:42:15] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":820000}
+[2025-12-12 08:42:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:42:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
