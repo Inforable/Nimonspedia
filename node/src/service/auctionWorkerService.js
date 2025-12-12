@@ -1,6 +1,7 @@
 import db from '../config/database.js';
 import AuctionRepository from '../repository/auctionRepository.js';
 import ProductRepository from '../repository/productRepository.js';
+import OrderRepository from '../repository/orderRepository.js';
 import NotificationService from './notificationService.js';
 
 class AuctionWorkerService {
@@ -23,13 +24,47 @@ class AuctionWorkerService {
             
             this.isRunning = true;
             try {
+                await this.activateScheduledAuctions();
                 await this.processExpiredAuctions();
             } catch (error) {
-                console.error(" Worker Error:", error);
+                console.error("❌ Worker Error:", error);
             } finally {
                 this.isRunning = false;
             }
         }, this.CHECK_INTERVAL);
+    }
+
+    async activateScheduledAuctions() {
+        const conn = await db.connect();
+        
+        try {
+            // Find scheduled auctions yang start_time sudah lewat
+            const query = `
+                UPDATE auctions 
+                SET status = 'active'
+                WHERE status = 'scheduled' 
+                AND start_time <= NOW()
+                RETURNING auction_id
+            `;
+            
+            const result = await conn.query(query);
+            
+            if (result.rows.length > 0) {
+                console.log(`✅ Activated ${result.rows.length} scheduled auction(s)`);
+                
+                // Emit socket event for each activated auction
+                if (this.io) {
+                    result.rows.forEach(row => {
+                        this.io.emit('auction_activated', { auction_id: row.auction_id });
+                        this.io.to(`auction_${row.auction_id}`).emit('auction_activated', { auction_id: row.auction_id });
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error activating scheduled auctions:', error);
+        } finally {
+            if (conn) conn.release();
+        }
     }
 
     async processExpiredAuctions() {
@@ -43,7 +78,7 @@ class AuctionWorkerService {
             console.log(`Found ${expiredAuctions.length} expired auctions. Processing...`);
 
             for (const auction of expiredAuctions) {
-                await this.finalizeAuction(auction.auctionId);
+                await this.finalizeAuction(auction.auction_id);
             }
         } finally {
             if (conn) conn.release(); 
@@ -56,7 +91,7 @@ class AuctionWorkerService {
         await conn.query('BEGIN'); 
 
         try {
-            const auction = await AuctionsRepository.findByIdWithLock(conn, auctionId);
+            const auction = await AuctionRepository.findByIdWithLock(conn, auctionId);
 
             // Double check
             if (!auction || auction.status !== 'active') {
@@ -67,7 +102,7 @@ class AuctionWorkerService {
             console.log(`🔚 Closing Auction #${auctionId}...`);
 
             // Close auction with winner
-            await AuctionsRepository.closeAuction(conn, auctionId, auction.winnerId);
+            await AuctionRepository.closeAuction(conn, auctionId, auction.winnerId);
 
             // Emit Socket.IO event for real-time update
             if (this.io) {
@@ -103,7 +138,7 @@ class AuctionWorkerService {
                 };
 
                 // Create order for winner
-                await OrdersRepository.createOrderFromAuction({
+                await OrderRepository.createOrderFromAuction({
                     winner_id: auction.winnerId,
                     auctionData: auctionData
                 });
@@ -127,17 +162,6 @@ class AuctionWorkerService {
         } finally {
             if (conn) conn.release();
         }
-    }
-
-    //TODO : notification handling 
-    //Outbid Notification
-    //Ending Soon Notification
-    async outbidNotifications() {
-        // Implementation pending
-    }
-
-    async endingSoonNotifications() {
-        // Implementation pending
     }
 }
 

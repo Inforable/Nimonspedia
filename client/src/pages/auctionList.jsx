@@ -13,7 +13,8 @@ import {
   ClockIcon,
   AlertIcon,
   CheckIcon,
-  EmptyIcon
+  EmptyIcon,
+  ArrowLeftIcon
 } from '../components/icons';
 
 const AuctionList = () => {
@@ -156,6 +157,13 @@ const AuctionList = () => {
         {/* Header */}
         <div className="mb-8 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
           <div className="flex items-center gap-3 mb-2">
+             <button
+               onClick={() => window.location.href = '/dashboard'}
+               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+               title="Kembali ke Dashboard"
+             >
+               <ArrowLeftIcon />
+             </button>
              <div className="p-2 bg-green-50 rounded-lg text-[#03AC0E]">
                 <GavelIcon />
              </div>

@@ -14,7 +14,7 @@ class OrderRepository {
             const total_price = auctionData.current_price;
             const user = await UserRepository.findUserById(client, winner_id);
             if (!user) throw new Error("Winner user not found");
-            const shipping_address = user.address;
+            const shipping_address = user.address || 'Address not set';
 
             const items = [{
                 product_id: auctionData.product_id,
