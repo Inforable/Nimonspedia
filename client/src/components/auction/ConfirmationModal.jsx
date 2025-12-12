@@ -1,5 +1,5 @@
 import React from 'react';
-import { XIcon } from './icons';
+import { XIcon } from '../icons';
 
 export default function ConfirmationModal({ 
   isOpen, 

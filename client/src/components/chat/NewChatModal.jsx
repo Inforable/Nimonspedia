@@ -54,7 +54,7 @@ const NewChatModal = ({ isOpen, onClose }) => {
       // Fetch user data from PHP API instead of localStorage
       const userResponse = await apiPhp.get('/user/me');
       const user = userResponse.data.data;
-      const buyerId = user.user_id || user.id;
+      const buyerId = user.id || user.user_id;
 
       const response = await nodeApi.post('/chat/rooms', {
         store_id: selectedStore.store_id,

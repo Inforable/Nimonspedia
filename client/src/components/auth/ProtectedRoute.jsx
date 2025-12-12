@@ -1,9 +1,9 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useUserContext } from '../../context/UserContext';
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
-    const { user: adminUser, loading: adminLoading } = useAuth();
+    const { user: adminUser, loading: adminLoading } = useAdminAuth();
     const { user: regularUser, loading: userLoading } = useUserContext();
     const location = useLocation();
 

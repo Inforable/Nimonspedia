@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { formatCurrency, formatTime } from '../utils/formatters';
+import { formatCurrency, formatTime } from '../../utils/formatters';
 
 export default function BidHistoryTable({ bids, currentUser }) {
   const [visibleCount, setVisibleCount] = useState(10);

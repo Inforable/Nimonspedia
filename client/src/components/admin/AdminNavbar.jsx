@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 
 const AdminNavbar = () => {
-  const { user, logout } = useAuth();
+  const { user, logout } = useAdminAuth();
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 bg-white shadow-sm h-[70px] px-6 flex justify-between items-center">
