@@ -3,13 +3,30 @@ import PushPreference from '../model/pushPreference.js';
 
 class PushRepository {
   async createSubscription(userId, endpoint, p256dhKey, authKey) {
-    const query = `
-      INSERT INTO push_subscriptions (user_id, endpoint, p256dh_key, auth_key, created_at)
-      VALUES ($1, $2, $3, $4, NOW())
-      ON CONFLICT (endpoint) DO UPDATE
-      SET user_id = $1, p256dh_key = $3, auth_key = $4, created_at = NOW()
-      RETURNING subscription_id, user_id, endpoint, p256dh_key, auth_key, created_at
+    // First, check if subscription exists for this user
+    const checkQuery = `
+      SELECT subscription_id FROM push_subscriptions 
+      WHERE user_id = $1 AND endpoint = $2
     `;
+    const checkResult = await pool.query(checkQuery, [userId, endpoint]);
+    
+    let query;
+    if (checkResult.rows.length > 0) {
+      // Update existing
+      query = `
+        UPDATE push_subscriptions 
+        SET p256dh_key = $3, auth_key = $4, created_at = NOW()
+        WHERE user_id = $1 AND endpoint = $2
+        RETURNING subscription_id, user_id, endpoint, p256dh_key, auth_key, created_at
+      `;
+    } else {
+      // Insert new
+      query = `
+        INSERT INTO push_subscriptions (user_id, endpoint, p256dh_key, auth_key, created_at)
+        VALUES ($1, $2, $3, $4, NOW())
+        RETURNING subscription_id, user_id, endpoint, p256dh_key, auth_key, created_at
+      `;
+    }
 
     const result = await pool.query(query, [userId, endpoint, p256dhKey, authKey]);
     return result.rows[0];

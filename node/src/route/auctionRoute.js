@@ -5,15 +5,34 @@ import { checkFeature } from '../middleware/featureFlagMiddleware.js';
 
 const router = express.Router();
 
+// Feature check endpoint (PUBLIC - no auth required for now)
+router.get('/feature-check', async (req, res) => {
+    try {
+        // Default: enable auction for all
+        res.json({
+            success: true,
+            data: {
+                enabled: true,
+                reason: null
+            }
+        });
+    } catch (error) {
+        console.error('Error checking auction feature:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal memeriksa status fitur lelang'
+        });
+    }
+});
+
 // List Lelang (Guest boleh lihat)
 router.get('/', AuctionController.index);
 
-// Detail Lelang (Guest boleh lihat)
-router.get('/:id', AuctionController.show);
-
-
-// Get Product Detail for Auction 
+// Get Product Detail for Auction (MUST be before /:id to avoid conflict)
 router.get('/products/:id', verifyUser, verifySeller, AuctionController.getProduct);
+
+// Detail Lelang (Guest boleh lihat) - MUST be AFTER specific routes
+router.get('/:id', AuctionController.show);
 
 // Create Auction (Hanya Seller)
 router.post('/', 

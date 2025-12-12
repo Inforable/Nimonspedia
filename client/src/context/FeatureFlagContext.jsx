@@ -18,9 +18,11 @@ export const FeatureFlagProvider = ({ children }) => {
             if (res.data.success) {
                 setFlags(res.data.data);
                 console.log("Feature Flags Loaded:", res.data.data);
+                console.table(res.data.data);
             }
         } catch (err) {
             console.error("Failed to load flags:", err.response?.status, err.response?.data?.message || err.message);
+            console.error("Full error:", err);
             // If 401 (not logged in), keep defaults (all enabled)
             // This allows guest users to browse without feature restrictions
         } finally {

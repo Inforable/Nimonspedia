@@ -10,6 +10,7 @@ import auctionRoute from './route/auctionRoute.js';
 import chatRoute from './route/chatRoute.js';
 import notificationRoute from './route/notificationRoute.js';
 import flagRoute from './route/flagRoute.js';
+import authRoute from './route/authRoute.js';
 import auctionWorkerService from './service/auctionWorkerService.js';
 import auctionSocketHandler from './socket/auctionSocketHandler.js';
 import socketAuthMiddleware from './middleware/socketAuthMiddleware.js';
@@ -72,6 +73,7 @@ app.use('/notifications', notificationRoute);
 app.use('/push', notificationRoute); // Alias for backward compatibility
 app.use('/chat', chatRoute);
 app.use('/flags', flagRoute);
+app.use('/auth', authRoute);
 
 // Initialize Socket.IO Handlers
 

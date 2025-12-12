@@ -44,7 +44,7 @@ class FeatureFlagController {
                 if (!data) return { feature_name: defaultName, is_enabled: true, reason: null, type: 'GLOBAL' };
                 return {
                     feature_name: defaultName,
-                    is_enabled: data.isEnabled,
+                    is_enabled: data.is_enabled,
                     reason: data.reason,
                     type: data.type
                 };

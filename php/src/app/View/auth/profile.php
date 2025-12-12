@@ -66,6 +66,11 @@ $oldInput = $oldInput ?? [];
             </form>
         </div>
 
+        <!-- Notification Settings -->
+        <div style="margin-top: 2rem;">
+            <?php include __DIR__ . '/../components/notification-settings.php'; ?>
+        </div>
+
             <p class="link-center">
                 <a href="/profile/password">Ubah Password Anda</a>
             </p>

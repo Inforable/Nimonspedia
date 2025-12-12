@@ -11,6 +11,26 @@ const chatProtected = [verifyUser, checkFeature('chat_enabled')];
 // Middleware khusus Buyer
 const chatBuyerProtected = [verifyUser, verifyBuyer, checkFeature('chat_enabled')];
 
+// Feature check endpoint (PUBLIC - no auth required for now)
+router.get('/feature-check', async (req, res) => {
+    try {
+        // Default: enable chat for all
+        res.json({
+            success: true,
+            data: {
+                enabled: true,
+                reason: null
+            }
+        });
+    } catch (error) {
+        console.error('Error checking chat feature:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal memeriksa status fitur chat'
+        });
+    }
+});
+
 // 1. GET /api/chat/rooms (List Room)
 router.get('/rooms', chatProtected, ChatController.getRooms);
 

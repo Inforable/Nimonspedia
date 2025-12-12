@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
 import { UserProvider } from './context/UserContext';
-import { AuthProvider } from './context/AdminAuthContext.jsx';
+import { AdminAuthProvider } from './context/AdminAuthContext.jsx';
 import { FeatureFlagProvider } from './context/FeatureFlagContext';
 import { SocketProvider } from './context/SocketContext';
 import { ToastProvider } from './context/ToastContext';
@@ -84,7 +84,7 @@ function App() {
     <ToastProvider>
       <ErrorBoundary>
         <Router>
-          <AuthProvider>
+          <AdminAuthProvider>
             <FeatureFlagProvider>
               <UserProvider>
                 <SocketProvider>
@@ -105,48 +105,52 @@ function App() {
 
                     {/* Auction Routes */}
                     <Route path="/auction" element={
-                      <ProtectedRoute>
-                        <FeatureGuard feature="auction">
-                          <AuctionList />
-                        </FeatureGuard>
-                      </ProtectedRoute>
+                      <FeatureGuard feature="auction">
+                        <AuctionList />
+                      </FeatureGuard>
                     } />
+                    {/* Redirect /auction/create without productId */}
+                    <Route path="/auction/create" element={
+                      <FeatureGuard feature="auction">
+                        <div className="min-h-screen flex items-center justify-center">
+                          <div className="text-center">
+                            <h1 className="text-2xl font-bold text-gray-800 mb-4">Product ID Required</h1>
+                            <p className="text-gray-600 mb-6">Please select a product from your store to create an auction.</p>
+                            <a href="/seller/products" className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                              Go to Products
+                            </a>
+                          </div>
+                        </div>
+                      </FeatureGuard>
+                    } />
+                    {/* Specific route with productId */}
                     <Route path="/auction/create/:productId" element={
-                      <ProtectedRoute>
-                        <FeatureGuard feature="auction">
-                          <CreateAuction />
-                        </FeatureGuard>
-                      </ProtectedRoute>
+                      <FeatureGuard feature="auction">
+                        <CreateAuction />
+                      </FeatureGuard>
                     } />
+                    {/* Generic route - MUST be last */}
                     <Route path="/auction/:id" element={
-                      <ProtectedRoute>
-                        <FeatureGuard feature="auction">
-                          <AuctionDetail />
-                        </FeatureGuard>
-                      </ProtectedRoute>
+                      <FeatureGuard feature="auction">
+                        <AuctionDetail />
+                      </FeatureGuard>
                     } />
 
                     {/* Chat Routes */}
                     <Route path="/chat" element={
-                      <ProtectedRoute>
-                        <FeatureGuard feature="chat">
-                          <ChatPage />
-                        </FeatureGuard>
-                      </ProtectedRoute>
+                      <FeatureGuard feature="chat">
+                        <ChatPage />
+                      </FeatureGuard>
                     } />
                     <Route path="/chat/:roomId" element={
-                      <ProtectedRoute>
-                        <FeatureGuard feature="chat">
-                          <ChatPage />
-                        </FeatureGuard>
-                      </ProtectedRoute>
+                      <FeatureGuard feature="chat">
+                        <ChatPage />
+                      </FeatureGuard>
                     } />
 
                     {/* Profile Route */}
                     <Route path="/profile" element={
-                      <ProtectedRoute>
-                        <ProfilePage />
-                      </ProtectedRoute>
+                      <ProfilePage />
                     } />
 
                     {/* 404 Route */}
@@ -155,7 +159,7 @@ function App() {
                 </SocketProvider>
               </UserProvider>
             </FeatureFlagProvider>
-          </AuthProvider>
+          </AdminAuthProvider>
         </Router>
       </ErrorBoundary>
     </ToastProvider>

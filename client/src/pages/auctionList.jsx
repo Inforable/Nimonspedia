@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { apiNode } from '../api/axios';
 import { useToast } from '../context/ToastContext';
-import AuctionCard from '../components/AuctionCard';
+import AuctionCard from '../components/auction/AuctionCard';
 import { AuctionGridSkeleton } from '../components/auction/AuctionCardSkeleton';
 import Pagination from '../components/common/Pagination';
 import useDebounce from '../hooks/useDebounce';

@@ -4,9 +4,9 @@ import { apiNode, apiPhp } from '../api/axios';
 import { useToast } from '../context/ToastContext';
 import useSocket from '../hooks/useSocket';
 import CountdownTimer from '../components/auction/CountdownTimer';
-import ConfirmationModal from '../components/ConfirmationModal';
+import ConfirmationModal from '../components/auction/ConfirmationModal';
 import StatusBadge from '../components/auction/StatusBadge';
-import BidHistoryTable from '../components/BidHistoryTable';
+import BidHistoryTable from '../components/auction/BidHistoryTable';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import {
   ArrowLeftIcon,
@@ -48,19 +48,24 @@ export default function AuctionDetail() {
       // Fetch auction detail and user session in parallel
       const [auctionRes, userRes] = await Promise.all([
         apiNode.get(`/auctions/${id}`),
-        apiPhp.get('/api/validate-session').catch(() => ({ data: { success: false } }))
+        apiNode.get('/auth/validate-session').catch((err) => {
+          console.error('Error fetching user session:', err.response?.status, err.response?.data);
+          return { data: { success: false } };
+        })
       ]);
       
-      // Parse user from PHP session
+      console.log('🔍 User Session Response:', userRes.data);
+      
+      // Parse user from Node.js session
       let userData = null;
       if (userRes.data.success && userRes.data.user) {
         const u = userRes.data.user;
         userData = {
-          id: u.user_id,
-          name: u.user_name,
-          email: u.user_email,
-          role: u.user_role?.toLowerCase() || 'guest',
-          balance: u.user_balance || 0
+          id: u.user_id || u.id,
+          name: u.name,
+          email: u.email,
+          role: u.role?.toLowerCase() || 'guest',
+          balance: u.balance || 0
         };
       }
 

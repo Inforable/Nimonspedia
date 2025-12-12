@@ -29,7 +29,9 @@ class ChatRepository {
         s.store_logo_path as store_logo,
         u.name as buyer_name,
         seller.user_id as seller_id,
-        seller.name as seller_name
+        seller.name as seller_name,
+        s.store_name as chat_partner_name,
+        s.store_logo_path as chat_partner_logo
       FROM chat_rooms cr
       JOIN stores s ON cr.store_id = s.store_id
       JOIN users u ON cr.buyer_id = u.user_id

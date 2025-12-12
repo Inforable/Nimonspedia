@@ -13,6 +13,7 @@ $categories = $categories ?? [];
     <link rel="stylesheet" href="/css/components/navbar-seller.css">
     <link rel="stylesheet" href="/css/seller/seller-products.css">
     <link rel="stylesheet" href="/css/seller/seller-common.css">
+    <link rel="stylesheet" href="/css/components/topup-modal.css">
 </head>
 <body>
     <!-- navbar seller -->
@@ -191,40 +192,43 @@ $categories = $categories ?? [];
     </div>
 
     <!-- Auction Modal -->
-    <div id="auctionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auctionModalTitle">
-        <div class="modal-container" style="max-width: 600px;">
-            <div class="modal-header">
-                <h3 id="auctionModalTitle" class="modal-title">Mulai Lelang</h3>
-                <button onclick="closeAuctionModal()" class="modal-close" aria-label="Tutup modal lelang">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </button>
+    <div id="auctionModal" class="topup-modal">
+        <div class="topup-modal-content" style="max-width: 450px; max-height: 90vh; overflow-y: auto;">
+            <!-- Modal Header -->
+            <div class="topup-modal-header" style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 3v12"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <path d="M20 3v12"/>
+                    <circle cx="20" cy="18" r="3"/>
+                </svg>
+                <span>Mulai Lelang</span>
             </div>
-            <div class="modal-body">
-                <div style="background: #F3F4F6; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
-                    <p style="font-size: 14px; color: #6B7280; margin-bottom: 8px;">Produk yang akan dilelang:</p>
-                    <p style="font-weight: 600; color: #111827; margin-bottom: 4px;" id="auctionProductName">-</p>
-                    <p style="font-size: 14px; color: #6B7280;">Stok tersedia: <span id="auctionProductStock">0</span></p>
+            
+            <!-- Modal Body -->
+            <div class="topup-modal-body" style="padding: 24px;">
+                <div style="background: #FEF3C7; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 2px solid #FDE68A;">
+                    <p style="font-size: 13px; color: #92400E; margin-bottom: 6px; font-weight: 600;">Produk yang akan dilelang:</p>
+                    <p style="font-weight: 600; color: #78350F; margin-bottom: 2px; font-size: 15px;" id="auctionProductName">-</p>
+                    <p style="font-size: 13px; color: #92400E;">Stok tersedia: <span id="auctionProductStock" style="font-weight: 600;">0</span></p>
                 </div>
                 
-                <form id="auctionForm" onsubmit="event.preventDefault(); submitAuction();">
-                    <div style="margin-bottom: 20px;">
-                        <label for="auctionStartTime" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                <form id="auctionForm" onsubmit="event.preventDefault();">
+                    <div style="margin-bottom: 16px;">
+                        <label for="auctionStartTime" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 13px;">
                             Waktu Mulai Lelang <span style="color: #EF4444;">*</span>
                         </label>
                         <input
                             type="datetime-local"
                             id="auctionStartTime"
                             required
-                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            class="topup-input"
                         />
-                        <p style="font-size: 12px; color: #6B7280; margin-top: 4px;">Minimal 1 jam dari sekarang</p>
+                        <p style="font-size: 11px; color: #6B7280; margin-top: 4px;">Minimal 1 jam dari sekarang</p>
                     </div>
 
-                    <div style="margin-bottom: 20px;">
-                        <label for="auctionQuantity" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                    <div style="margin-bottom: 16px;">
+                        <label for="auctionQuantity" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 13px;">
                             Kuantitas <span style="color: #EF4444;">*</span>
                         </label>
                         <input
@@ -232,13 +236,13 @@ $categories = $categories ?? [];
                             id="auctionQuantity"
                             min="1"
                             required
-                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            class="topup-input"
                             placeholder="Masukkan jumlah barang"
                         />
                     </div>
 
-                    <div style="margin-bottom: 20px;">
-                        <label for="auctionStartingPrice" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                    <div style="margin-bottom: 16px;">
+                        <label for="auctionStartingPrice" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 13px;">
                             Harga Awal (Rp) <span style="color: #EF4444;">*</span>
                         </label>
                         <input
@@ -247,14 +251,14 @@ $categories = $categories ?? [];
                             min="1000"
                             step="1000"
                             required
-                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            class="topup-input"
                             placeholder="Contoh: 50000"
                         />
-                        <p style="font-size: 12px; color: #6B7280; margin-top: 4px;">Harga awal untuk memulai bidding</p>
+                        <p style="font-size: 11px; color: #6B7280; margin-top: 4px;">Harga awal untuk memulai bidding</p>
                     </div>
 
-                    <div style="margin-bottom: 20px;">
-                        <label for="auctionMinIncrement" style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                    <div style="margin-bottom: 0;">
+                        <label for="auctionMinIncrement" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 13px;">
                             Minimum Increment (Rp) <span style="color: #EF4444;">*</span>
                         </label>
                         <input
@@ -263,17 +267,21 @@ $categories = $categories ?? [];
                             min="100"
                             step="100"
                             required
-                            style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;"
+                            class="topup-input"
                             placeholder="Contoh: 5000"
                         />
-                        <p style="font-size: 12px; color: #6B7280; margin-top: 4px;">Kenaikan minimal dari bid terakhir</p>
+                        <p style="font-size: 11px; color: #6B7280; margin-top: 4px;">Kenaikan minimal dari bid terakhir</p>
                     </div>
                 </form>
             </div>
-            <div class="modal-actions">
-                <button onclick="closeAuctionModal()" class="btn-secondary">Batal</button>
-                <button onclick="submitAuction()" class="btn-primary" style="background-color: #F59E0B;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+            <!-- Modal Actions -->
+            <div class="topup-modal-actions">
+                <button type="button" onclick="closeAuctionModal()" class="topup-btn topup-btn-cancel">
+                    Batal
+                </button>
+                <button type="button" onclick="submitAuction()" class="topup-btn" style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: white;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline; vertical-align: middle; margin-right: 6px;">
                         <path d="M6 3v12"/>
                         <circle cx="6" cy="18" r="3"/>
                         <path d="M20 3v12"/>

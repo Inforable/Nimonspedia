@@ -5,6 +5,7 @@ namespace Controller;
 use Base\Controller;
 use Repository\UserRepository;
 use Repository\StoreRepository;
+use Repository\NotificationPreferenceRepository;
 use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
@@ -22,6 +23,7 @@ class AuthController extends Controller
 {
     private UserRepository $userRepo;
     private StoreRepository $storeRepo;
+    private NotificationPreferenceRepository $notifRepo;
     private AuthService $authService;
     private UserValidator $validator;
     private CSRFService $csrfService;
@@ -34,6 +36,7 @@ class AuthController extends Controller
     public function __construct(
         UserRepository $userRepo,
         StoreRepository $storeRepo,
+        NotificationPreferenceRepository $notifRepo,
         AuthService $authService,
         UserValidator $validator,
         CSRFService $csrfService,
@@ -44,6 +47,7 @@ class AuthController extends Controller
     ) {
         $this->userRepo = $userRepo;
         $this->storeRepo = $storeRepo;
+        $this->notifRepo = $notifRepo;
         $this->authService = $authService;
         $this->validator = $validator;
         $this->csrfService = $csrfService;
@@ -240,6 +244,9 @@ class AuthController extends Controller
             $cartCount = $this->cartService->getCartItemCount($userId);
         }
 
+        // Get notification preferences
+        $notificationPreferences = $this->notifRepo->getUserPreferences($userId);
+
         $this->view('auth/profile', [
             'user' => $user,
             'currentUser' => $user,
@@ -248,7 +255,8 @@ class AuthController extends Controller
             'successMessage' => $successMessage,
             'errorMessage' => $errorMessage,
             'errors' => $errors,
-            'oldInput' => $oldInput
+            'oldInput' => $oldInput,
+            'notificationPreferences' => $notificationPreferences
         ]);
     }
 
@@ -416,6 +424,34 @@ class AuthController extends Controller
                 'user_name' => $_SESSION['user_name'] ?? null,
                 'user_role' => $_SESSION['user_role'] ?? null,
                 'user_balance' => $_SESSION['user_balance'] ?? 0
+            ]
+        ]);
+        exit;
+    }
+
+    public function getCurrentUser() {
+        header('Content-Type: application/json');
+        
+        // Check if user is logged in
+        if (!isset($_SESSION['logged_in']) || !$_SESSION['logged_in']) {
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Not authenticated'
+            ]);
+            exit;
+        }
+
+        // Return user data from session
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'id' => $_SESSION['user_id'] ?? null,
+                'email' => $_SESSION['user_email'] ?? null,
+                'name' => $_SESSION['user_name'] ?? null,
+                'role' => isset($_SESSION['user_role']) ? strtolower($_SESSION['user_role']) : null,
+                'balance' => $_SESSION['user_balance'] ?? 0,
+                'store_id' => $_SESSION['store_id'] ?? null
             ]
         ]);
         exit;

@@ -52,20 +52,34 @@ const NewChatModal = ({ isOpen, onClose }) => {
 
     try {
       // Fetch user data from PHP API instead of localStorage
+      console.log('[NewChatModal] Fetching user data...');
       const userResponse = await apiPhp.get('/user/me');
+      console.log('[NewChatModal] User response:', userResponse.data);
+      
       const user = userResponse.data.data;
       const buyerId = user.id || user.user_id;
+      
+      console.log('[NewChatModal] Creating chat room with:', {
+        store_id: selectedStore.store_id,
+        buyer_id: buyerId
+      });
 
       const response = await nodeApi.post('/chat/rooms', {
         store_id: selectedStore.store_id,
         buyer_id: buyerId
       });
 
+      console.log('[NewChatModal] Chat room created:', response.data);
       const room = response.data.data;
 
+      console.log('[NewChatModal] Navigating to room:', room.room_id);
+      console.log('[NewChatModal] Full room data:', room);
+      
       navigate(`/chat/${room.room_id}`);
       onClose();
     } catch (err) {
+      console.error('[NewChatModal] Error creating chat:', err);
+      console.error('[NewChatModal] Error response:', err.response?.data);
       setError(
         err.response?.data?.message ||
         'Gagal membuat chat room. Silakan coba lagi.'

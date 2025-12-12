@@ -57,14 +57,14 @@ const ChatPage = () => {
         return;
       }
 
-      // Wait for initial rooms fetch to complete or start
-      // If rooms is empty and not loading, it means useChat hasn't started fetching yet
-      if (rooms.length === 0 && !loading) {
-        console.log('[ChatPage] Waiting for initial rooms fetch...');
+      const roomIdInt = parseInt(roomId);
+      
+      // Check if roomId is valid number
+      if (isNaN(roomIdInt)) {
+        console.log('[ChatPage] Invalid room ID:', roomId);
+        setSelectedRoom(null);
         return;
       }
-
-      const roomIdInt = parseInt(roomId);
 
       // Check if already showing the correct room (prevent unnecessary re-renders)
       if (selectedRoom && selectedRoom.room_id === roomIdInt) {
@@ -75,27 +75,27 @@ const ChatPage = () => {
       const room = rooms.find(r => r.room_id === roomIdInt);
 
       if (room) {
+        console.log('[ChatPage] Found room in list:', roomId);
         setSelectedRoom(room);
         fetchingRoomRef.current = null;
         lastFetchedRoomIdRef.current = roomIdInt;
       } else {
-        // Only fetch from API if:
-        // 1. We're not already fetching this room
-        // 2. We haven't just fetched this room
-        // 3. Rooms have finished loading (to give them a chance to populate)
-        // 4. User context has finished loading
-        // 5. Initial rooms fetch has completed (rooms.length > 0 || loading finished)
-        if (
-          fetchingRoomRef.current !== roomIdInt &&
-          lastFetchedRoomIdRef.current !== roomIdInt &&
-          !loading
-        ) {
+        // If rooms are still loading, wait for them
+        if (loading) {
+          console.log('[ChatPage] Waiting for rooms to load...');
+          return;
+        }
+
+        // Room not in list and rooms finished loading - fetch from API
+        // Only fetch if we're not already fetching this room
+        if (fetchingRoomRef.current !== roomIdInt && lastFetchedRoomIdRef.current !== roomIdInt) {
           try {
             console.log('[ChatPage] Room not found in list, fetching from API:', roomId);
             fetchingRoomRef.current = roomIdInt;
 
             const response = await apiNode.get(`/chat/rooms/${roomId}`);
             if (response.data.success) {
+              console.log('[ChatPage] Successfully fetched room from API');
               setSelectedRoom(response.data.data);
               lastFetchedRoomIdRef.current = roomIdInt;
             }

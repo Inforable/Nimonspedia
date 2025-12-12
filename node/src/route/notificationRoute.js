@@ -25,4 +25,7 @@ router.get('/preferences', verifyUser, NotificationController.getPreferences);
 // 7. PUT /api/notifications/preferences
 router.put('/preferences', verifyUser, NotificationController.updatePreferences);
 
+// 8. POST /api/notifications/preferences (alias for PUT)
+router.post('/preferences', verifyUser, NotificationController.updatePreferences);
+
 export default router;

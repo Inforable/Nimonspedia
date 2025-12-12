@@ -137,3 +137,5 @@
 [2025-12-12 02:19:00] [INFO]: TopUp success {"buyer_id":7,"amount":1000000,"new_balance":1000000}
 [2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}
 [2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}
+[2025-12-12 04:21:38] [INFO]: TopUp success {"buyer_id":7,"amount":500000,"new_balance":880000}
+[2025-12-12 04:21:43] [INFO]: TopUp success {"buyer_id":7,"amount":500000,"new_balance":1380000}

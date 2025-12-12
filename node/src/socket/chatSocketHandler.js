@@ -86,10 +86,12 @@ function setupChatHandlers(io, socket) {
   });
 
   socket.on('chat:send_message', async (data) => {
+    console.log('[CHAT] Received chat:send_message event:', { data, userId, userRole });
     try {
       const { room_id, message_type, content, product_id } = data;
 
       if (!room_id || !message_type || !content) {
+        console.log('[CHAT] Missing required fields:', { room_id, message_type, content });
         socket.emit('chat:error', { message: 'Missing required fields' });
         return;
       }
@@ -102,6 +104,8 @@ function setupChatHandlers(io, socket) {
         content,
         product_id || null
       );
+
+      console.log('[CHAT] Message created:', result.message);
 
       const { message, room } = result;
 
@@ -134,6 +138,7 @@ function setupChatHandlers(io, socket) {
         }
       }
     } catch (error) {
+      console.error('[CHAT] Error sending message:', error);
       socket.emit('chat:error', { message: error.message || 'Failed to send message' });
     }
   });

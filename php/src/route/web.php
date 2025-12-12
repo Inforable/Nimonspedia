@@ -46,6 +46,9 @@ $router->get('/api/csrf-token', 'AuthController@getCsrfToken');
 // API for Validate Session (for Node.js Socket.IO)
 $router->get('/api/validate-session', 'AuthController@validateSession');
 
+// API for Validate Session (nginx rewrites /api/php/validate-session to /validate-session)
+$router->get('/validate-session', 'AuthController@validateSession');
+
 // Home / Product Discovery Page
 $router->get('/', 'ProductDiscoveryController@index');
 
@@ -57,9 +60,9 @@ $router->post('/api/user/topup', 'Controller\BalanceController@topUp')
 $router->get('/api/user/balance', 'Controller\BalanceController@getCurrentBalance')
        ->middleware(['auth']);
 
-// API for Get Current User Data
-$router->get('/api/php/user/me', 'AuthController@getCurrentUser')
-       ->middleware(['auth']);
+// API for Get Current User Data (nginx rewrites /api/php/auth/current-user to /auth/current-user)
+// NO middleware - method checks session internally
+$router->get('/auth/current-user', 'AuthController@getCurrentUser');
 
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');

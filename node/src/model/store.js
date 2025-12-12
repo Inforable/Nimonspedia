@@ -12,13 +12,13 @@ class Store {
 
     toJSON() {
         return {
-            storeId: this.storeId,
-            userId: this.userId,
-            name: this.storeName,
-            description: this.storeDescription,
-            logo: this.storeLogoPath,
-            sellerName: this.sellerName,
-            hasChat: this.hasChat
+            store_id: this.storeId,
+            user_id: this.userId,
+            store_name: this.storeName,
+            store_description: this.storeDescription,
+            store_logo_path: this.storeLogoPath,
+            seller_name: this.sellerName,
+            has_chat: this.hasChat
         };
     }
 }

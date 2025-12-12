@@ -190,7 +190,7 @@ const ChatRoom = ({ room, onBack, showBackButton = false }) => {
 
       <div className="border-t border-gray-200 bg-white">
         <MessageInput
-          onSendText={sendTextMessage}
+          onSendText={(text) => sendTextMessage(text, currentUserId)}
           onSendImage={sendImageMessage}
           onTyping={handleTyping}
           onStopTyping={handleStopTyping}

@@ -158,6 +158,27 @@ class NotificationService {
     async removeSubscription(userId) {
         await PushRepository.deleteAllUserSubscriptions(userId);
     }
+
+    async getUserPreferences(userId) {
+        try {
+            const preferences = await PushRepository.getUserPreferences(userId);
+            return preferences;
+        } catch (error) {
+            console.error('[PREFERENCES] Get Error:', error);
+            throw error;
+        }
+    }
+
+    async updateUserPreferences(userId, preferences) {
+        try {
+            const result = await PushRepository.updateUserPreferences(userId, preferences);
+            console.log(`[PREFERENCES] Updated for user ${userId}:`, preferences);
+            return result;
+        } catch (error) {
+            console.error('[PREFERENCES] Update Error:', error);
+            throw error;
+        }
+    }
 }
 
 export default new NotificationService();

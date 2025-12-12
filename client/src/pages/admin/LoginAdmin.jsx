@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../../context/AdminAuthContext';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const LoginAdmin = () => {
@@ -8,7 +8,7 @@ const LoginAdmin = () => {
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const { login } = useAuth();
+    const { login } = useAdminAuth();
     const navigate = useNavigate();
 
     const validatePassword = (pwd) => {

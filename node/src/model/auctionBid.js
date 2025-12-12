@@ -11,11 +11,17 @@ class AuctionBid {
     toJSON() {
         return {
             bidId: this.bidId,
+            bid_id: this.bidId,  // Backward compatibility
             auctionId: this.auctionId,
+            auction_id: this.auctionId,  // Backward compatibility
             bidderId: this.bidderId,
+            bidder_id: this.bidderId,  // Backward compatibility
             bidderName: this.bidderName,
+            bidder_name: this.bidderName,  // Backward compatibility
             bidAmount: this.bidAmount,
-            bidTime: this.bidTime
+            bid_amount: this.bidAmount,  // Backward compatibility
+            bidTime: this.bidTime,
+            bid_time: this.bidTime  // Backward compatibility
         }
     }
 }

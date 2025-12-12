@@ -36,8 +36,9 @@ class ChatService {
         const room = await chatRepository.getChatRoomById(roomId);
         if (!room) return false;
 
-        if (role === 'BUYER') return room.buyerId === userId;
-        else if (role === 'SELLER') return room.sellerId === userId;
+        const normalizedRole = role?.toUpperCase();
+        if (normalizedRole === 'BUYER') return room.buyerId === userId;
+        else if (normalizedRole === 'SELLER') return room.sellerId === userId;
 
         return false;
     }

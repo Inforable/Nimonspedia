@@ -510,13 +510,15 @@ function showAuctionModal(productId, productName, stock, price) {
     document.getElementById('auctionStartTime').value = minDateTime;
     
     // Show modal
-    document.getElementById('auctionModal').classList.remove('hidden');
-    document.getElementById('auctionModal').classList.add('flex');
+    const modal = document.getElementById('auctionModal');
+    modal.classList.add('show');
+    document.body.classList.add('modal-open');
 }
 
 function closeAuctionModal() {
-    document.getElementById('auctionModal').classList.add('hidden');
-    document.getElementById('auctionModal').classList.remove('flex');
+    const modal = document.getElementById('auctionModal');
+    modal.classList.remove('show');
+    document.body.classList.remove('modal-open');
     currentAuctionProductId = null;
 }
 
@@ -547,18 +549,30 @@ async function submitAuction() {
         return;
     }
     
+    // Find submit button and disable it
     const submitBtn = document.querySelector('#auctionModal button[onclick="submitAuction()"]');
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Memproses...';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        const span = submitBtn.querySelector('span');
+        if (span) {
+            span.textContent = 'Memproses...';
+        }
+    }
     
     try {
-        // Note: Ini akan diroute ke React SPA untuk create auction
-        window.location.href = `/auction/create?product_id=${currentAuctionProductId}&start_time=${encodeURIComponent(startTime)}&quantity=${quantity}&min_increment=${minIncrement}&starting_price=${startingPrice}`;
+        // Redirect to React SPA create auction page with productId as path param
+        // Pass other params as query string for form pre-fill
+        window.location.href = `/auction/create/${currentAuctionProductId}?start_time=${encodeURIComponent(startTime)}&quantity=${quantity}&min_increment=${minIncrement}&starting_price=${startingPrice}`;
     } catch (error) {
         console.error('Error:', error);
         showToast('Gagal membuat lelang', 'error');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Buat Lelang';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            const span = submitBtn.querySelector('span');
+            if (span) {
+                span.textContent = 'Buat Lelang';
+            }
+        }
     }
 }
 

@@ -58,7 +58,7 @@ export const useChatMessages = (roomId) => {
     }
   }, [loading, hasMore, fetchMessages]);
 
-  const sendTextMessage = useCallback(async (text) => {
+  const sendTextMessage = useCallback(async (text, currentUserId) => {
     if (!text || !text.trim()) {
       return;
     }
@@ -75,11 +75,12 @@ export const useChatMessages = (roomId) => {
       content: text.trim(),
       created_at: new Date().toISOString(),
       is_read: false,
-      sender_id: null,
+      sender_id: currentUserId,
       _optimistic: true
     };
     
     // Add optimistic message to state
+    setOptimisticMessages(prev => [...prev, optimisticMessage]);
     setMessages(prev => [...prev, optimisticMessage]);
 
     try {
@@ -93,13 +94,11 @@ export const useChatMessages = (roomId) => {
         });
       }
       
-      // Remove optimistic message after successful send
-      setTimeout(() => {
-        setMessages(prev => prev.filter(m => m.message_id !== optimisticId));
-      }, 1000);
+      // Don't remove optimistic message here - let WebSocket event replace it
 
     } catch (err) {
       // Rollback: Remove optimistic message on error
+      setOptimisticMessages(prev => prev.filter(m => m.message_id !== optimisticId));
       setMessages(prev => prev.filter(m => m.message_id !== optimisticId));
       
       const errorMsg = err.response?.data?.message || 'Gagal mengirim pesan';
@@ -200,12 +199,17 @@ export const useChatMessages = (roomId) => {
   useSocketEvent('chat:new_message', (data) => {
     if (data.room_id === roomId) {
       setMessages(prev => {
-        const exists = prev.find(m => m.message_id === data.message.message_id);
+        // Remove optimistic message if exists and replace with real message
+        const filtered = prev.filter(m => !m._optimistic);
+        const exists = filtered.find(m => m.message_id === data.message.message_id);
         if (exists) {
-          return prev;
+          return filtered;
         }
-        return [...prev, data.message];
+        return [...filtered, data.message];
       });
+      
+      // Remove from optimistic list
+      setOptimisticMessages(prev => prev.filter(m => m.room_id !== roomId));
 
       setTimeout(() => scrollToBottom(true), 100);
 

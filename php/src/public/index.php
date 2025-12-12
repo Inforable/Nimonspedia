@@ -89,6 +89,10 @@ $container->set('OrderItemRepository', function($c) {
     return new Repository\OrderItemRepository($c->get('Database'));
 });
 
+$container->set('NotificationPreferenceRepository', function($c) {
+    return new Repository\NotificationPreferenceRepository($c->get('Database'));
+});
+
 // Binding Services
 $container->set('AuthService', function($c) {
     return new Service\AuthService(
@@ -211,6 +215,7 @@ $container->set('Controller\AuthController', function($c) {
     return new Controller\AuthController(
         $c->get('UserRepository'),
         $c->get('StoreRepository'),
+        $c->get('NotificationPreferenceRepository'),
         $c->get('AuthService'),
         $c->get('UserValidator'),
         $c->get('CSRFService'),

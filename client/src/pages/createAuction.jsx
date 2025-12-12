@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { apiNode, apiPhp } from '../api/axios';
 import { ArrowLeftIcon, GavelIcon, PackageIcon, AlertIcon } from '../components/icons';
 import { formatCurrency } from '../utils/formatters';
 
 export default function CreateAuction() {
   const { productId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   
   const [product, setProduct] = useState(null);
@@ -31,7 +32,7 @@ export default function CreateAuction() {
         setLoading(true);
         
         // Get user session
-        const userRes = await apiPhp.get('/api/validate-session').catch(() => ({ data: { success: false } }));
+        const userRes = await apiPhp.get('/validate-session').catch(() => ({ data: { success: false } }));
         
         if (!userRes.data.success || !userRes.data.user) {
           setError('Anda harus login sebagai seller untuk membuat lelang');
@@ -75,10 +76,18 @@ export default function CreateAuction() {
 
         setProduct(productData);
 
-        // Set default form values based on product
+        // Pre-fill form from query params (from PHP modal)
+        const startTimeParam = searchParams.get('start_time');
+        const quantityParam = searchParams.get('quantity');
+        const minIncrementParam = searchParams.get('min_increment');
+        const startingPriceParam = searchParams.get('starting_price');
+
         setFormData(prev => ({
           ...prev,
-          startingPrice: productData.price || 0
+          startTime: startTimeParam || prev.startTime,
+          quantity: quantityParam ? parseInt(quantityParam) : prev.quantity,
+          minIncrement: minIncrementParam ? parseInt(minIncrementParam) : prev.minIncrement,
+          startingPrice: startingPriceParam ? parseInt(startingPriceParam) : (productData.price || 0)
         }));
 
       } catch (err) {
@@ -92,7 +101,7 @@ export default function CreateAuction() {
     if (productId) {
       fetchData();
     }
-  }, [productId]);
+  }, [productId, searchParams]);
 
   // Handle input change
   const handleChange = (e) => {
