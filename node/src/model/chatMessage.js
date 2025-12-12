@@ -26,18 +26,26 @@ class ChatMessage {
     }
 
     toJSON() {
-        return {
-            messageId: this.messageId,
-            roomId: this.roomId,
-            senderId: this.senderId,
-            senderName: this.senderName,
+        const json = {
+            message_id: this.messageId,
+            room_id: this.roomId,
+            sender_id: this.senderId,
+            sender_name: this.senderName,
             content: this.content,
-            type: this.messageType,
-            productId: this.productId,
-            product: this.product || null,
-            isRead: this.isRead,
-            createdAt: this.createdAt
+            message_type: this.messageType,
+            product_id: this.productId,
+            is_read: this.isRead,
+            created_at: this.createdAt
         };
+
+        // Add flat product properties for frontend compatibility
+        if (this.product) {
+            json.product_name = this.product.name;
+            json.product_image = this.product.image;
+            json.product_price = this.product.price;
+        }
+
+        return json;
     }
 }
 

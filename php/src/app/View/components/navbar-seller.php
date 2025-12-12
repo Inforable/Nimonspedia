@@ -55,11 +55,12 @@ $chatEnabled = $featureFlags['chat_enabled'] ?? true;
             </li>
             <?php endif; ?>
             <?php if ($chatEnabled): ?>
-            <li>
+            <li style="position: relative;">
                 <a href="/chat" class="navbar-link <?= str_starts_with($currentPage, '/chat') ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="navbar-link-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     <span>Chat</span>
                 </a>
+                <span class="chat-unread-badge" id="chat-unread-badge" style="display: none; position: absolute; top: 8px; right: 8px; background: #EF4444; color: white; border-radius: 50%; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;">0</span>
             </li>
             <?php endif; ?>
         </ul>

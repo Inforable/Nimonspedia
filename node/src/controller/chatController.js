@@ -1,5 +1,7 @@
 import chatService from '../service/chatService.js';
 import { sanitizeData } from '../util/sanitizer.js';
+import fs from 'fs';
+import path from 'path';
 
 class ChatController {
     // GET /api/chat/rooms

@@ -6,8 +6,8 @@ import { fileURLToPath } from 'url';
 const currentFileUrl = import.meta.url;
 const currentDir = path.dirname(fileURLToPath(currentFileUrl));
 
-// Menentukan root path proyek (misal 3 level ke atas dari routes/chatRoutes)
-const projectRoot = path.join(currentDir, '..', '..', '..');
+// Menentukan root path proyek (2 level ke atas dari src/config)
+const projectRoot = path.join(currentDir, '..', '..');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {

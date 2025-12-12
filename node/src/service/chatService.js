@@ -60,7 +60,8 @@ class ChatService {
         }
 
         const room = await chatRepository.createChatRoom(storeId, buyerId);
-        return await chatRepository.getChatRoomById(room.roomId);
+        const fullRoom = await chatRepository.getChatRoomById(room.roomId);
+        return fullRoom.toJSON ? fullRoom.toJSON() : fullRoom;
     }
 
     async getUserChatRooms(userId, role, search = '', page = 1, limit = 20) {
@@ -68,13 +69,16 @@ class ChatService {
         if (!featureCheck.enabled) throw new Error(featureCheck.reason);
 
         const offset = (page - 1) * limit;
-        
+
         const rooms = await chatRepository.getUserChatRooms(userId, role, search, limit, offset);
-        
+
         const total = await chatRepository.countUserChatRooms(userId, role, search);
 
+        // Explicitly serialize rooms to ensure toJSON() is called
+        const serializedRooms = rooms.map(room => room.toJSON ? room.toJSON() : room);
+
         return {
-            rooms,
+            rooms: serializedRooms,
             total,
             page,
             limit,
@@ -94,8 +98,20 @@ class ChatService {
         const hasMore = messages.length > limit;
         if (hasMore) messages.pop();
 
+        // Debug logging
+        console.log('[chatService] Got', messages.length, 'messages from repository');
+        if (messages.length > 0) {
+            console.log('[chatService] First message:', messages[0]);
+            console.log('[chatService] Has toJSON?', typeof messages[0].toJSON);
+        }
+
+        // Explicitly serialize messages to ensure toJSON() is called
+        const serializedMessages = messages.map(msg => msg.toJSON ? msg.toJSON() : msg);
+
+        console.log('[chatService] After serialization, first message:', serializedMessages[0]);
+
         return {
-            messages,
+            messages: serializedMessages,
             hasMore,
             nextCursor: messages.length > 0 ? messages[0].messageId : null
         };
@@ -119,7 +135,11 @@ class ChatService {
         const fullMessage = await chatRepository.getMessageById(message.messageId);
         const room = await chatRepository.getChatRoomById(roomId);
 
-        return { message: fullMessage, room };
+        // Explicitly serialize to ensure toJSON() is called
+        return {
+            message: fullMessage.toJSON ? fullMessage.toJSON() : fullMessage,
+            room: room.toJSON ? room.toJSON() : room
+        };
     }
 
     async markMessagesAsRead(userId, role, roomId) {

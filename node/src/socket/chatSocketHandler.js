@@ -16,6 +16,11 @@ function setupChatHandlers(io, socket) {
 
   userRooms.set(socket.id, new Set());
 
+  // Auto-join user ke personal room untuk notifikasi navbar
+  const personalRoom = `user_${userId}`;
+  socket.join(personalRoom);
+  console.log(`[CHAT] User ${userId} (${userName}) joined personal room: ${personalRoom}`);
+
   socket.on('chat:join_room', async (data) => {
     try {
       const { room_id } = data;
@@ -117,11 +122,24 @@ function setupChatHandlers(io, socket) {
         room_id
       });
 
+      // Determine recipient
       const recipientId = userRole === 'buyer' ? room.sellerId : room.buyerId;
 
+      // Always emit to recipient's personal room for navbar notification update
+      const recipientPersonalRoom = `user_${recipientId}`;
+      io.to(recipientPersonalRoom).emit('chat:new_message', {
+        message,
+        room_id,
+        for_notification: true
+      });
+
+      console.log(`[CHAT] Emitted notification to ${recipientPersonalRoom} for room ${room_id}`);
+
+      // Check if recipient is in the chat room
       const recipientSockets = await io.in(roomName).fetchSockets();
       const recipientOnline = recipientSockets.some(s => s.user?.id === recipientId);
 
+      // Only send push notification if recipient is not online in the chat room
       if (!recipientOnline) {
         try {
           const notificationContent = message_type === 'image' ? 'Gambar' :

@@ -3,8 +3,20 @@ import MessageBubble from './MessageBubble';
 
 const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, currentUserId }) => {
   const containerRef = useRef(null);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
+  const scrollPositionRef = useRef(0);
+  const previousScrollHeightRef = useRef(0);
+
+  // Debug logging
+  useEffect(() => {
+    console.log('[MessageList] Props:', {
+      messagesCount: messages?.length,
+      loading,
+      hasMore,
+      currentUserId,
+      messages: messages?.slice(0, 3) // Log first 3 messages
+    });
+  }, [messages, loading, hasMore, currentUserId]);
 
   // Only show loader after 300ms delay to prevent flickering
   useEffect(() => {
@@ -19,18 +31,30 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
     return () => clearTimeout(timer);
   }, [loading, messages.length]);
 
-  const handleScroll = useCallback(() => {
-    if (!containerRef.current || isLoadingMore || !hasMore) return;
-
-    const { scrollTop } = containerRef.current;
-
-    if (scrollTop < 100) {
-      setIsLoadingMore(true);
-      onLoadMore();
-
-      setTimeout(() => setIsLoadingMore(false), 1000);
+  // Preserve scroll position when loading more messages
+  useEffect(() => {
+    if (!loading && containerRef.current && previousScrollHeightRef.current > 0) {
+      const newScrollHeight = containerRef.current.scrollHeight;
+      const scrollDiff = newScrollHeight - previousScrollHeightRef.current;
+      if (scrollDiff > 0) {
+        containerRef.current.scrollTop = scrollPositionRef.current + scrollDiff;
+      }
+      previousScrollHeightRef.current = 0;
     }
-  }, [hasMore, onLoadMore, isLoadingMore]);
+  }, [loading, messages]);
+
+  const handleScroll = useCallback(() => {
+    if (!containerRef.current || loading || !hasMore) return;
+
+    const { scrollTop, scrollHeight } = containerRef.current;
+
+    // Load more when scrolled near the top
+    if (scrollTop < 100) {
+      scrollPositionRef.current = scrollTop;
+      previousScrollHeightRef.current = scrollHeight;
+      onLoadMore();
+    }
+  }, [hasMore, onLoadMore, loading]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -91,11 +115,13 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
     );
   }
 
+  console.log('[MessageList] Rendering with', messages.length, 'messages');
+
   return (
     <div ref={containerRef} className="h-full overflow-y-auto p-4 space-y-4">
       {hasMore && (
         <div className="text-center py-2">
-          {isLoadingMore ? (
+          {loading ? (
             <div className="flex items-center justify-center space-x-2">
               <div className="w-2 h-2 bg-[#03AC0E] rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
               <div className="w-2 h-2 bg-[#03AC0E] rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
@@ -103,12 +129,9 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
             </div>
           ) : (
             <button
-              onClick={() => {
-                setIsLoadingMore(true);
-                onLoadMore();
-                setTimeout(() => setIsLoadingMore(false), 1000);
-              }}
-              className="text-[#03AC0E] hover:text-[#02850B] text-sm font-semibold transition-colors duration-200"
+              onClick={onLoadMore}
+              disabled={loading}
+              className="text-[#03AC0E] hover:text-[#02850B] text-sm font-semibold transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Muat pesan sebelumnya
             </button>
@@ -116,7 +139,10 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
         </div>
       )}
 
+      {console.log('[MessageList] About to map', messages.length, 'messages')}
       {messages.map((message, index) => {
+        console.log('[MessageList] Mapping message', index, message.message_id);
+
         const isOwnMessage = message.sender_id === currentUserId;
         const showTimestamp =
           index === 0 ||
@@ -124,7 +150,7 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
             new Date(messages[index - 1].created_at).getTime() >
             5 * 60 * 1000;
 
-        return (
+        const bubble = (
           <MessageBubble
             key={message.message_id}
             message={message}
@@ -132,6 +158,8 @@ const MessageList = ({ messages, loading, hasMore, onLoadMore, messagesEndRef, c
             showTimestamp={showTimestamp}
           />
         );
+        console.log('[MessageList] Rendered bubble for message', index);
+        return bubble;
       })}
 
       <div ref={messagesEndRef} />
