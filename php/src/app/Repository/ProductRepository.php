@@ -5,6 +5,7 @@ namespace Repository;
 use Base\Repository;
 use Entity\Product;
 use Repository\Interface\ProductRepositoryInterface;
+use Service\CacheService;
 use PDO;
 use Exception;
 
@@ -13,6 +14,13 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
     protected string $table = 'products';
     protected string $primaryKey = 'product_id';
     protected string $entityClass = Product::class;
+    private ?CacheService $cache;
+
+    public function __construct(\PDO $db, CacheService $cache = null)
+    {
+        parent::__construct($db);
+        $this->cache = $cache;
+    }
 
     // Find products by store ID
     public function findByStoreId(int $storeId): array {
@@ -119,6 +127,20 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
 
     // Get products untuk discovery page dengan filter lengkap
     public function getProductsForDiscovery(array $filters): array {
+        // Try to get from cache first
+        if ($this->cache && $this->cache->isEnabled()) {
+            $cacheKey = CacheService::productListKey($filters);
+            $cached = $this->cache->get($cacheKey);
+            
+            if ($cached !== null) {
+                error_log('[ProductRepository] Cache HIT for key: ' . $cacheKey);
+                return $cached;
+            }
+            
+            error_log('[ProductRepository] Cache MISS for key: ' . $cacheKey);
+        }
+        
+        // Cache miss - query database
         $sql = "SELECT 
                     p.*,
                     s.store_name,
@@ -222,7 +244,7 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
             }
         }
         
-        return [
+        $result = [
             'products' => $products,
             'pagination' => [
                 'current_page' => $page,
@@ -231,6 +253,15 @@ class ProductRepository extends Repository implements ProductRepositoryInterface
                 'total_pages' => ceil($totalItems / $limit)
             ]
         ];
+        
+        // Store in cache with 5 minute TTL
+        if ($this->cache && $this->cache->isEnabled()) {
+            $cacheKey = CacheService::productListKey($filters);
+            $this->cache->set($cacheKey, $result, 300); // 5 minutes
+            error_log('[ProductRepository] Cached result for key: ' . $cacheKey);
+        }
+        
+        return $result;
     }
 
     // Search products untuk discovery/public dengan filter

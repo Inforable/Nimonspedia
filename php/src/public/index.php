@@ -61,8 +61,15 @@ $container->set('StoreRepository', function($c) {
     return new Repository\StoreRepository($c->get('Database'));
 });
 
+$container->set('CacheService', function($c) {
+    return new Service\CacheService();
+});
+
 $container->set('ProductRepository', function($c) {
-    return new Repository\ProductRepository($c->get('Database'));
+    return new Repository\ProductRepository(
+        $c->get('Database'),
+        $c->get('CacheService')
+    );
 });
 
 $container->set('CategoryRepository', function($c) {
@@ -239,7 +246,8 @@ $container->set('Controller\ProductDiscoveryController', function($c) {
         $c->get('AuthService'),
         $c->get('CSRFService'),
         $c->get('FeatureFlagMiddleware'),
-        $c->get('Request')
+        $c->get('Request'),
+        $c->get('CacheService')
     );
 });
 

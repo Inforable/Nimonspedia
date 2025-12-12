@@ -310,6 +310,28 @@ CREATE TABLE IF NOT EXISTS search_log (
 CREATE INDEX IF NOT EXISTS idx_search_query ON search_log (search_query);
 CREATE INDEX IF NOT EXISTS idx_created_at ON search_log (created_at);
 
--- Note: Keywords will be auto-extracted via PHP when product is created/updated
+-- 9. Index for category filtering (JOIN optimization)
+CREATE INDEX IF NOT EXISTS idx_category_items_category_id ON category_items(category_id);
+CREATE INDEX IF NOT EXISTS idx_category_items_product_id ON category_items(product_id);
+CREATE INDEX IF NOT EXISTS idx_category_items_lookup ON category_items(product_id, category_id);
+
+-- 10. Index for price range filtering
+CREATE INDEX IF NOT EXISTS idx_products_price ON products(price) WHERE deleted_at IS NULL;
+
+-- 11. Composite indexes for common query patterns
+CREATE INDEX IF NOT EXISTS idx_products_active ON products(deleted_at, created_at DESC) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_products_price_range ON products(price, created_at DESC) WHERE deleted_at IS NULL;
+
+-- 12. Index for store_id lookup optimization
+CREATE INDEX IF NOT EXISTS idx_products_store_id_active ON products(store_id) WHERE deleted_at IS NULL;
+
+-- 13. Index for sorting by name (case-insensitive)
+CREATE INDEX IF NOT EXISTS idx_products_name_lower ON products(LOWER(product_name)) WHERE deleted_at IS NULL;
+
+-- 14. Index for stock availability
+CREATE INDEX IF NOT EXISTS idx_products_stock ON products(stock) WHERE deleted_at IS NULL AND stock > 0;
+
+-- 15. Composite index for category + price (common filter combination)
+CREATE INDEX IF NOT EXISTS idx_category_items_category_product ON category_items(category_id, product_id);
 
 COMMIT;

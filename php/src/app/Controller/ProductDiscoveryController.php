@@ -8,6 +8,7 @@ use Repository\CategoryRepository;
 use Repository\AuctionRepository;
 use Service\AuthService;
 use Service\CSRFService;
+use Service\CacheService;
 use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
@@ -21,6 +22,7 @@ class ProductDiscoveryController extends Controller
     private CSRFService $csrfService;
     private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
+    private ?CacheService $cache;
 
     // Ctor
     public function __construct(
@@ -30,7 +32,8 @@ class ProductDiscoveryController extends Controller
         AuthService $authService,
         CSRFService $csrfService,
         FeatureFlagMiddleware $featureFlagMiddleware,
-        Request $request
+        Request $request,
+        CacheService $cache = null
     ) {
         $this->productRepo = $productRepo;
         $this->categoryRepo = $categoryRepo;
@@ -39,6 +42,7 @@ class ProductDiscoveryController extends Controller
         $this->csrfService = $csrfService;
         $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
+        $this->cache = $cache;
     }
 
     // Home / Product Discovery Page
