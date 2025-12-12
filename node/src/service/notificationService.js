@@ -171,8 +171,14 @@ class NotificationService {
 
     async updateUserPreferences(userId, preferences) {
         try {
-            const result = await PushRepository.updateUserPreferences(userId, preferences);
-            console.log(`[PREFERENCES] Updated for user ${userId}:`, preferences);
+            const dbPreferences = {
+                chat_enabled: preferences.chat_enabled !== undefined ? preferences.chat_enabled : preferences.chat,
+                auction_enabled: preferences.auction_enabled !== undefined ? preferences.auction_enabled : preferences.auction,
+                order_enabled: preferences.order_enabled !== undefined ? preferences.order_enabled : preferences.order
+            };
+            
+            const result = await PushRepository.updateUserPreferences(userId, dbPreferences);
+            console.log(`[PREFERENCES] Updated for user ${userId}:`, dbPreferences);
             return result;
         } catch (error) {
             console.error('[PREFERENCES] Update Error:', error);
