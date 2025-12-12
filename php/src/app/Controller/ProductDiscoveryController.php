@@ -8,6 +8,7 @@ use Repository\CategoryRepository;
 use Repository\AuctionRepository;
 use Service\AuthService;
 use Service\CSRFService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -18,6 +19,7 @@ class ProductDiscoveryController extends Controller
     private AuctionRepository $auctionRepo;
     private AuthService $authService;
     private CSRFService $csrfService;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -27,6 +29,7 @@ class ProductDiscoveryController extends Controller
         AuctionRepository $auctionRepo,
         AuthService $authService,
         CSRFService $csrfService,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->productRepo = $productRepo;
@@ -34,6 +37,7 @@ class ProductDiscoveryController extends Controller
         $this->auctionRepo = $auctionRepo;
         $this->authService = $authService;
         $this->csrfService = $csrfService;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -56,6 +60,7 @@ class ProductDiscoveryController extends Controller
                 'isBuyer'    => $isBuyer,
                 'currentUser'=> $currentUser,
                 '_token'     => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
             
         } catch (Exception $e) {
@@ -110,6 +115,10 @@ class ProductDiscoveryController extends Controller
             $csrfToken = $this->csrfService->getToken();
             $currentUser = $this->authService->getCurrentUser();
             
+            // Get feature flags via middleware
+            $featureFlags = $this->featureFlagMiddleware->getFeatureFlagsForView();
+            $checkoutEnabled = $featureFlags['checkout_enabled'] ?? true;
+            
             // Check if product has active auction
             $activeAuction = $this->auctionRepo->getActiveAuctionByProductId($productId);
             
@@ -128,7 +137,9 @@ class ProductDiscoveryController extends Controller
                 '_token' => $csrfToken,
                 'csrfToken' => $csrfToken,
                 'currentUser' => $currentUser,
-                'activeAuction' => $activeAuction
+                'activeAuction' => $activeAuction,
+                'featureFlags' => $featureFlags,
+                'checkoutEnabled' => $checkoutEnabled
             ]);
         } catch (Exception $e) {
             error_log('Error di ProductDiscoveryController@showProduct: ' . $e->getMessage());

@@ -134,3 +134,6 @@
 [2025-11-29 07:29:24] [ERROR]: Gagal menghapus produk {"error":"Cannot delete product with pending orders"}
 [2025-12-08 16:46:24] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.20.0.1"}
 [2025-12-11 17:42:25] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.19.0.1"}
+[2025-12-12 02:19:00] [INFO]: TopUp success {"buyer_id":7,"amount":1000000,"new_balance":1000000}
+[2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}
+[2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}

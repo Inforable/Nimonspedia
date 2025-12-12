@@ -7,6 +7,9 @@ $_token = $csrfToken ?? $_token ?? '';
 $currentUser = $currentUser ?? null;
 $activeAuction = $activeAuction ?? null;
 
+// Check checkout feature flag - passed from controller
+$checkoutEnabled = $checkoutEnabled ?? true;
+
 $imagePath = $product['main_image_path'] 
     ? '/uploads/products/' . htmlspecialchars($product['main_image_path']) 
     : '/asset/placeholder-product.jpg';
@@ -64,6 +67,16 @@ $imagePath = $product['main_image_path']
                 </div>
 
                 <div class="add-to-cart-section">
+                    <?php if (!$checkoutEnabled): ?>
+                        <!-- Checkout disabled message - still allow add to cart -->
+                        <div class="alert alert-warning" style="padding: 12px; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 8px; color: #92400E; text-align: center; font-weight: 500; margin-bottom: 16px;">
+                            <svg width="20" height="20" style="display: inline-block; vertical-align: middle; margin-right: 8px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            Fitur checkout sedang tidak tersedia. Anda masih bisa menambahkan ke keranjang.
+                        </div>
+                    <?php endif; ?>
+                    
                     <?php if ($product['stock'] > 0): ?>
                         <form id="addToCartForm">
                             <input type="hidden" name="product_id" value="<?php echo $product['product_id']; ?>">

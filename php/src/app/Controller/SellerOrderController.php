@@ -10,6 +10,7 @@ use Service\OrderService;
 use Service\CSRFService;
 use Service\LoggerService;
 use Service\CSVExportService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -22,6 +23,7 @@ class SellerOrderController extends Controller
     private CSRFService $csrfService;
     private LoggerService $logger;
     private CSVExportService $csvExportService;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -33,6 +35,7 @@ class SellerOrderController extends Controller
         CSRFService $csrfService,
         LoggerService $logger,
         CSVExportService $csvExportService,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->orderRepo = $orderRepo;
@@ -42,6 +45,7 @@ class SellerOrderController extends Controller
         $this->csrfService = $csrfService;
         $this->logger = $logger;
         $this->csvExportService = $csvExportService;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -88,7 +92,8 @@ class SellerOrderController extends Controller
                 'totalOrders' => $orderData['pagination']['total_items'] ?? 0,
                 'currentPage' => $orderData['pagination']['current_page'] ?? 1,
                 'totalPages' => $orderData['pagination']['total_pages'] ?? 1,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             $this->logger->logError('Gagal memuat halaman daftar pesanan', ['error' => $e->getMessage()]);

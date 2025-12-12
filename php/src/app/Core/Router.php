@@ -221,7 +221,11 @@ class Router
             $middlewareKey = $parts[0];
             $params = array_slice($parts, 1);
 
-            $middlewareInstance = $this->container->get('AuthMiddleware');
+            // Determine which middleware instance to use
+            $middlewareInstance = match($middlewareKey) {
+                'auction', 'chat', 'checkout' => $this->container->get('RequireFeatureMiddleware'),
+                default => $this->container->get('AuthMiddleware')
+            };
             
             $middlewareMap = [
                 'auth' => 'handleAuth',
@@ -230,7 +234,10 @@ class Router
                 'buyer' => 'handleBuyer',
                 'csrf' => 'handleCSRF',
                 'rate-limit' => 'handleRateLimit',
-                'security-headers' => 'handleSecurityHeaders'
+                'security-headers' => 'handleSecurityHeaders',
+                'auction' => 'handleAuction',
+                'chat' => 'handleChat',
+                'checkout' => 'handleCheckout'
             ];
             
             $handlerMethod = $middlewareMap[$middlewareKey] ?? null;

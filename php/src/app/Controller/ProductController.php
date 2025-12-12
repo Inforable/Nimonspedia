@@ -15,6 +15,7 @@ use Service\AdvancedSearchService;
 use Service\CSVExportService;
 use Service\ProductService;
 use Repository\OrderRepository;
+use Middleware\FeatureFlagMiddleware;
 use Validator\ProductValidator;
 use DTO\Request\CreateProductDTO;
 use DTO\Request\UpdateProductDTO;
@@ -37,6 +38,7 @@ class ProductController extends Controller
     private AdvancedSearchService $searchService;
     private CSVExportService $csvExportService;
     private ProductService $productService;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -54,6 +56,7 @@ class ProductController extends Controller
         AdvancedSearchService $searchService,
         CSVExportService $csvExportService,
         ProductService $productService,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->productRepo = $productRepo;
@@ -69,6 +72,7 @@ class ProductController extends Controller
         $this->searchService = $searchService;
         $this->csvExportService = $csvExportService;
         $this->productService = $productService;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -82,7 +86,8 @@ class ProductController extends Controller
 
             return $this->view('seller/products', [
                 'categories' => $categoriesData,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             $this->logger->logError('Gagal memuat halaman Kelola Produk', ['error' => $e->getMessage()]);
@@ -128,7 +133,8 @@ class ProductController extends Controller
             $categoriesData = array_map(fn($cat) => $cat->toArray(), $categories);
             return $this->view('seller/add-product', [
                 'categories' => $categoriesData,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             $this->logger->logError('Gagal memuat form tambah produk', ['error' => $e->getMessage()]);
@@ -245,7 +251,8 @@ class ProductController extends Controller
                 'product' => $product->toArray(),
                 'categories' => $categoriesData,
                 'productCategories' => $productCategories,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             $this->logger->logError('Gagal memuat form edit produk', ['error' => $e->getMessage()]);

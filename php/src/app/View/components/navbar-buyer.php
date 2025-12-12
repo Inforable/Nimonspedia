@@ -7,6 +7,12 @@ $csrfToken = $_token ?? '';
 $userId = $currentUser['user_id'] ?? $_SESSION['user_id'] ?? null;
 $userName = htmlspecialchars($currentUser['name']);
 $userBalance = (int)($currentUser['balance']);
+
+// Feature flags - passed from controller
+$featureFlags = $featureFlags ?? [];
+$auctionEnabled = $featureFlags['auction_enabled'] ?? true;
+$chatEnabled = $featureFlags['chat_enabled'] ?? true;
+$checkoutEnabled = $featureFlags['checkout_enabled'] ?? true;
 ?>
 
 <nav class="navbar-base">
@@ -26,13 +32,18 @@ $userBalance = (int)($currentUser['balance']);
         <!-- navigation links -->
         <div class="navbar-links">
             <a href="/" class="navbar-link">Beranda</a>
+            <?php if ($auctionEnabled): ?>
             <a href="/auction" class="navbar-link">Lelang</a>
+            <?php endif; ?>
+            <?php if ($chatEnabled): ?>
             <a href="/chat" class="navbar-link">Chat</a>
+            <?php endif; ?>
         </div>
 
         <!-- navbar actions -->
         <div class="navbar-actions">
             <!-- cart button -->
+            <?php if ($checkoutEnabled): ?>
             <a href="/cart" class="navbar-cart">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="8" cy="21" r="1"/>
@@ -43,6 +54,7 @@ $userBalance = (int)($currentUser['balance']);
                     <?= min($cartCount, 99) ?>
                 </span>
             </a>
+            <?php endif; ?>
 
             <!-- notification button -->
             <button class="navbar-notification" id="notificationBtn" style="position: relative; background: none; border: none; cursor: pointer; padding: 8px; color: #374151; transition: color 0.2s;">

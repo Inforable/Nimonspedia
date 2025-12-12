@@ -77,6 +77,10 @@ $container->set('CartItemRepository', function($c) {
     return new Repository\CartItemRepository($c->get('Database'));
 });
 
+$container->set('FeatureFlagRepository', function($c) {
+    return new Repository\FeatureFlagRepository($c->get('Database'));
+});
+
 $container->set('OrderRepository', function($c) {
     return new Repository\OrderRepository($c->get('Database'));
 });
@@ -147,6 +151,12 @@ $container->set('LoggerService', function() {
     return new Service\LoggerService();
 });
 
+$container->set('FeatureFlagService', function($c) {
+    return new Service\FeatureFlagService(
+        $c->get('FeatureFlagRepository')
+    );
+});
+
 $container->set('FileService', function() {
     return new Service\FileService();
 });
@@ -182,6 +192,20 @@ $container->set('AuthMiddleware', function($c) {
     );
 });
 
+$container->set('FeatureFlagMiddleware', function($c) {
+    return new Middleware\FeatureFlagMiddleware(
+        $c->get('FeatureFlagService'),
+        $c->get('AuthService')
+    );
+});
+
+$container->set('RequireFeatureMiddleware', function($c) {
+    return new Middleware\RequireFeatureMiddleware(
+        $c->get('FeatureFlagService'),
+        $c->get('AuthService')
+    );
+});
+
 // Binding Controllers
 $container->set('Controller\AuthController', function($c) {
     return new Controller\AuthController(
@@ -204,6 +228,7 @@ $container->set('Controller\ProductDiscoveryController', function($c) {
         $c->get('AuctionRepository'),
         $c->get('AuthService'),
         $c->get('CSRFService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });
@@ -214,6 +239,7 @@ $container->set('Controller\CartItemController', function($c) {
         $c->get('CartService'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });
@@ -225,6 +251,7 @@ $container->set('Controller\CheckoutController', function($c) {
         $c->get('CartService'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });
@@ -236,6 +263,7 @@ $container->set('Controller\OrderController', function($c) {
         $c->get('OrderService'),
         $c->get('CSRFService'),
         $c->get('LoggerService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });
@@ -252,6 +280,7 @@ $container->set('Controller\StoreController', function($c) {
         $c->get('FileService'),
         $c->get('LoggerService'),
         $c->get('StoreService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });
@@ -271,6 +300,7 @@ $container->set('Controller\ProductController', function($c) {
         $c->get('AdvancedSearchService'),
         $c->get('CSVExportService'),
         $c->get('ProductService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });
@@ -284,6 +314,7 @@ $container->set('Controller\SellerOrderController', function($c) {
         $c->get('CSRFService'),
         $c->get('LoggerService'),
         $c->get('CSVExportService'),
+        $c->get('FeatureFlagMiddleware'),
         $c->get('Request')
     );
 });

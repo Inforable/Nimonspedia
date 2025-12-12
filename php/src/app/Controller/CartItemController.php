@@ -7,6 +7,7 @@ use Service\AuthService;
 use Service\CSRFService;
 use Service\LoggerService;
 use Service\CartService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -16,6 +17,7 @@ class CartItemController extends Controller
     private CartService $cartService;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -23,13 +25,15 @@ class CartItemController extends Controller
         AuthService $authService, 
         CartService $cartService, 
         CSRFService $csrfService, 
-        LoggerService $logger, 
+        LoggerService $logger,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->authService = $authService;
         $this->cartService = $cartService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -45,7 +49,8 @@ class CartItemController extends Controller
             return $this->view('buyer/cart-page', [
                 'cartSummary' => $cartSummary,
                 'currentUser' => $currentUser,
-                '_token' => $this->csrfService->generate()
+                '_token' => $this->csrfService->generate(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             error_log('Error di CartItemController@index: ' . $e->getMessage());

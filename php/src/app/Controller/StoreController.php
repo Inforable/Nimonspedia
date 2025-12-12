@@ -12,6 +12,7 @@ use Service\CSRFService;
 use Service\FileService;
 use Service\LoggerService;
 use Service\StoreService;
+use Middleware\FeatureFlagMiddleware;
 use Validator\StoreValidator;
 use Core\Request;
 use Exception;
@@ -28,6 +29,7 @@ class StoreController extends Controller
     private FileService $fileService;
     private LoggerService $logger;
     private StoreService $storeService;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -42,6 +44,7 @@ class StoreController extends Controller
         FileService $fileService,
         LoggerService $logger,
         StoreService $storeService,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->storeRepo = $storeRepo;
@@ -54,6 +57,7 @@ class StoreController extends Controller
         $this->fileService = $fileService;
         $this->logger = $logger;
         $this->storeService = $storeService;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -88,7 +92,8 @@ class StoreController extends Controller
                 'isLoggedIn'    => $isLoggedIn,
                 'isBuyer'       => $isBuyer,
                 '_token'        => $_token,
-                'currentUser'   => $currentUser
+                'currentUser'   => $currentUser,
+                'featureFlags'  => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             error_log('Error di StoreController@show: ' . $e->getMessage());
@@ -149,7 +154,8 @@ class StoreController extends Controller
             return $this->view('seller/dashboard', [
                 'store' => $store->toArray(),
                 'stats' => $stats,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
         } catch (Exception $e) {
             $this->logger->logError('Error loading seller dashboard', ['seller_id' => $sellerId, 'error' => $e->getMessage()]);

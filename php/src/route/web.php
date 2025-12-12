@@ -91,11 +91,11 @@ $router->post('/api/cart/remove/{id}', 'CartItemController@removeFromCart')
 
 // Checkout Page (form checkout)
 $router->get('/checkout', 'CheckoutController@index')
-       ->middleware(['auth', 'buyer']);
+       ->middleware(['auth', 'buyer', 'checkout']);
 
-// API Process Checkout
+// API Process Checkout (blocked if checkout_enabled = false)
 $router->post('/api/checkout', 'CheckoutController@process')
-       ->middleware(['auth', 'buyer', 'csrf']);
+       ->middleware(['auth', 'buyer', 'csrf', 'checkout']);
 
 // Order History Page
 $router->get('/orders', 'Controller\OrderController@orderHistory')

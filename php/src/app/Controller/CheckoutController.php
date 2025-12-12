@@ -8,6 +8,7 @@ use Service\CartService;
 use Service\CSRFService;
 use Service\LoggerService;
 use Service\OrderService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -18,6 +19,7 @@ class CheckoutController extends Controller
     private CartService $cartService;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -26,7 +28,8 @@ class CheckoutController extends Controller
         OrderService $orderService, 
         CartService $cartService, 
         CSRFService $csrfService, 
-        LoggerService $logger, 
+        LoggerService $logger,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->authService = $authService;
@@ -34,6 +37,7 @@ class CheckoutController extends Controller
         $this->cartService = $cartService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -53,7 +57,8 @@ class CheckoutController extends Controller
             return $this->view('buyer/checkout-page', [
                 'cartSummary' => $cartSummary,
                 'currentUser' => $currentUser,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]);
 
         } catch (Exception $e) {

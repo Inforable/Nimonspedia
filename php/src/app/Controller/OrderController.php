@@ -8,6 +8,7 @@ use Service\AuthService;
 use Service\OrderService;
 use Service\CSRFService;
 use Service\LoggerService;
+use Middleware\FeatureFlagMiddleware;
 use Core\Request;
 use Exception;
 
@@ -18,6 +19,7 @@ class OrderController extends Controller
     private OrderService $orderService;
     private CSRFService $csrfService;
     private LoggerService $logger;
+    private FeatureFlagMiddleware $featureFlagMiddleware;
     private Request $request;
 
     // Ctor
@@ -27,6 +29,7 @@ class OrderController extends Controller
         OrderService $orderService,
         CSRFService $csrfService,
         LoggerService $logger,
+        FeatureFlagMiddleware $featureFlagMiddleware,
         Request $request
     ) {
         $this->orderRepo = $orderRepo;
@@ -34,6 +37,7 @@ class OrderController extends Controller
         $this->orderService = $orderService;
         $this->csrfService = $csrfService;
         $this->logger = $logger;
+        $this->featureFlagMiddleware = $featureFlagMiddleware;
         $this->request = $request;
     }
 
@@ -71,7 +75,8 @@ class OrderController extends Controller
                 'statusCounts' => $statusCounts,
                 'currentStatus' => $filters['status'],
                 'currentUser' => $currentUser,
-                '_token' => $this->csrfService->getToken()
+                '_token' => $this->csrfService->getToken(),
+                'featureFlags' => $this->featureFlagMiddleware->getFeatureFlagsForView()
             ]); 
         } catch (Exception $e) {
             $this->logger->logError('Failed to load buyer orders', ['buyer_id' => $buyerId, 'error' => $e->getMessage()]);
