@@ -1,12 +1,9 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { apiNode } from '../api/axios';
-import { useAuth } from './AdminAuthContext';
 
 const FeatureFlagContext = createContext();
 
 export const FeatureFlagProvider = ({ children }) => {
-    const { user } = useAuth();
-  
     // Default state: Semua nyala dulu biar gak nge-flicker
     const [flags, setFlags] = useState({
         auction: { is_enabled: true, reason: '' },
@@ -16,29 +13,25 @@ export const FeatureFlagProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     const fetchFlags = async () => {
-        // Hanya fetch kalau user sudah login (punya token)
-        if (!user) {
-            setLoading(false);
-            return;
-        }
-
         try {
             const res = await apiNode.get('/flags/me');
             if (res.data.success) {
                 setFlags(res.data.data);
-                console.log("Feature Flags Loaded:", res.data.data); // Debugging
+                console.log("Feature Flags Loaded:", res.data.data);
             }
         } catch (err) {
-            console.error("Gagal load flags:", err);
+            console.error("Failed to load flags:", err.response?.status, err.response?.data?.message || err.message);
+            // If 401 (not logged in), keep defaults (all enabled)
+            // This allows guest users to browse without feature restrictions
         } finally {
             setLoading(false);
         }
     };
 
-    // Fetch ulang setiap kali user login/berubah
+    // Fetch flags on mount
     useEffect(() => {
         fetchFlags();
-    }, [user]);
+    }, []);
 
     return (
         <FeatureFlagContext.Provider value={{ flags, loading, refreshFlags: fetchFlags }}>
