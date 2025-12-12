@@ -68,7 +68,7 @@ export default function CreateAuction() {
         const productData = productRes.data.data;
 
         // Check if seller owns this product
-        if (productData.seller_id !== userData.id) {
+        if (productData.sellerId !== userData.id) {
           setError('Anda tidak memiliki akses untuk membuat lelang produk ini');
           setLoading(false);
           return;
