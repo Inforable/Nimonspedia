@@ -1,6 +1,7 @@
 import db from '../config/database.js';
 import AuctionRepository from '../repository/auctionRepository.js';
 import ProductRepository from '../repository/productRepository.js';
+import OrderRepository from '../repository/orderRepository.js';
 import NotificationService from './notificationService.js';
 
 class AuctionWorkerService {
@@ -77,7 +78,7 @@ class AuctionWorkerService {
             console.log(`Found ${expiredAuctions.length} expired auctions. Processing...`);
 
             for (const auction of expiredAuctions) {
-                await this.finalizeAuction(auction.auctionId);
+                await this.finalizeAuction(auction.auction_id);
             }
         } finally {
             if (conn) conn.release(); 
@@ -90,7 +91,7 @@ class AuctionWorkerService {
         await conn.query('BEGIN'); 
 
         try {
-            const auction = await AuctionsRepository.findByIdWithLock(conn, auctionId);
+            const auction = await AuctionRepository.findByIdWithLock(conn, auctionId);
 
             // Double check
             if (!auction || auction.status !== 'active') {
@@ -101,7 +102,7 @@ class AuctionWorkerService {
             console.log(`🔚 Closing Auction #${auctionId}...`);
 
             // Close auction with winner
-            await AuctionsRepository.closeAuction(conn, auctionId, auction.winnerId);
+            await AuctionRepository.closeAuction(conn, auctionId, auction.winnerId);
 
             // Emit Socket.IO event for real-time update
             if (this.io) {
@@ -137,7 +138,7 @@ class AuctionWorkerService {
                 };
 
                 // Create order for winner
-                await OrdersRepository.createOrderFromAuction({
+                await OrderRepository.createOrderFromAuction({
                     winner_id: auction.winnerId,
                     auctionData: auctionData
                 });
