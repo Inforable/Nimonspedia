@@ -23,13 +23,47 @@ class AuctionWorkerService {
             
             this.isRunning = true;
             try {
+                await this.activateScheduledAuctions();
                 await this.processExpiredAuctions();
             } catch (error) {
-                console.error(" Worker Error:", error);
+                console.error("❌ Worker Error:", error);
             } finally {
                 this.isRunning = false;
             }
         }, this.CHECK_INTERVAL);
+    }
+
+    async activateScheduledAuctions() {
+        const conn = await db.connect();
+        
+        try {
+            // Find scheduled auctions yang start_time sudah lewat
+            const query = `
+                UPDATE auctions 
+                SET status = 'active'
+                WHERE status = 'scheduled' 
+                AND start_time <= NOW()
+                RETURNING auction_id
+            `;
+            
+            const result = await conn.query(query);
+            
+            if (result.rows.length > 0) {
+                console.log(`✅ Activated ${result.rows.length} scheduled auction(s)`);
+                
+                // Emit socket event for each activated auction
+                if (this.io) {
+                    result.rows.forEach(row => {
+                        this.io.emit('auction_activated', { auction_id: row.auction_id });
+                        this.io.to(`auction_${row.auction_id}`).emit('auction_activated', { auction_id: row.auction_id });
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error activating scheduled auctions:', error);
+        } finally {
+            if (conn) conn.release();
+        }
     }
 
     async processExpiredAuctions() {
@@ -127,17 +161,6 @@ class AuctionWorkerService {
         } finally {
             if (conn) conn.release();
         }
-    }
-
-    //TODO : notification handling 
-    //Outbid Notification
-    //Ending Soon Notification
-    async outbidNotifications() {
-        // Implementation pending
-    }
-
-    async endingSoonNotifications() {
-        // Implementation pending
     }
 }
 
