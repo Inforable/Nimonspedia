@@ -18,12 +18,22 @@ $oldInput = $oldInput ?? [];
     <link rel="stylesheet" href="/css/auth/profile.css" />
     <link rel="stylesheet" href="/css/buyer/base.css" />
     <link rel="stylesheet" href="/css/components/navbar-base.css" />
-    <link rel="stylesheet" href="/css/components/navbar-buyer.css" />
+    <?php if (isset($user['role']) && $user['role'] === 'seller'): ?>
+        <link rel="stylesheet" href="/css/components/navbar-seller.css" />
+    <?php else: ?>
+        <link rel="stylesheet" href="/css/components/navbar-buyer.css" />
+    <?php endif; ?>
     <link rel="stylesheet" href="/css/components/toast.css" />
     <link rel="stylesheet" href="/css/components/footer.css" />
 </head>
 <body>
-    <?php include __DIR__ . '/../components/navbar-buyer.php'; ?>
+    <?php 
+    if (isset($user['role']) && $user['role'] === 'seller') {
+        include __DIR__ . '/../components/navbar-seller.php';
+    } else {
+        include __DIR__ . '/../components/navbar-buyer.php';
+    }
+    ?>
     
     <div class="main-content" 
          <?php if (!empty($successMessage)): ?>data-success-message="<?php echo htmlspecialchars($successMessage); ?>"<?php endif; ?>

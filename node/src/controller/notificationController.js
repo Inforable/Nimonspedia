@@ -132,6 +132,43 @@ class NotificationController {
             res.status(500).json({ success: false, message: 'Gagal kirim tes.' });
         }
     }
+
+    // POST /api/notifications/send
+    async sendNotification(req, res) {
+        try {
+            // Validate internal request
+            const internalHeader = req.headers['x-internal-request'];
+            if (!internalHeader || internalHeader !== 'true') {
+                return res.status(403).json({ 
+                    success: false, 
+                    message: 'Forbidden: Internal API only' 
+                });
+            }
+
+            const { userId, notification } = req.body;
+
+            if (!userId || !notification) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'userId dan notification wajib diisi.'
+                });
+            }
+
+            await NotificationService.sendToUser(userId, notification);
+
+            res.status(200).json({ 
+                success: true, 
+                message: 'Notification sent successfully' 
+            });
+
+        } catch (error) {
+            console.error('Send Notification Error:', error);
+            res.status(500).json({ 
+                success: false, 
+                message: 'Failed to send notification' 
+            });
+        }
+    }
 }
 
 export default new NotificationController();

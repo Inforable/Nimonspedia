@@ -109,13 +109,18 @@ $container->set('CartService', function($c) {
     );
 });
 
+$container->set('NotificationService', function($c) {
+    return new Service\NotificationService();
+});
+
 $container->set('OrderService', function($c) {
     return new Service\OrderService(
         $c->get('OrderRepository'),
         $c->get('OrderItemRepository'),
         $c->get('UserRepository'),
         $c->get('ProductRepository'),
-        $c->get('CartService')
+        $c->get('CartService'),
+        $c->get('NotificationService')
     );
 });
 

@@ -139,3 +139,17 @@
 [2025-12-12 02:19:05] [INFO]: Checkout successful {"buyer_id":7,"total_price":75000}
 [2025-12-12 04:21:38] [INFO]: TopUp success {"buyer_id":7,"amount":500000,"new_balance":880000}
 [2025-12-12 04:21:43] [INFO]: TopUp success {"buyer_id":7,"amount":500000,"new_balance":1380000}
+[2025-12-12 08:31:15] [INFO]: Checkout successful {"buyer_id":6,"total_price":15000}
+[2025-12-12 08:31:15] [INFO]: Checkout successful {"buyer_id":6,"total_price":15000}
+[2025-12-12 08:31:39] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":520000}
+[2025-12-12 08:31:56] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:31:56] [ERROR]: Checkout failed {"buyer_id":6,"error":"Insufficient balance. Required: Rp 400.000, Available: Rp 120.000"}
+[2025-12-12 08:36:20] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":620000}
+[2025-12-12 08:36:33] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:36:33] [ERROR]: Checkout failed {"buyer_id":6,"error":"Insufficient balance. Required: Rp 400.000, Available: Rp 220.000"}
+[2025-12-12 08:39:00] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":720000}
+[2025-12-12 08:39:14] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:39:14] [ERROR]: Checkout failed {"buyer_id":6,"error":"Insufficient balance. Required: Rp 400.000, Available: Rp 320.000"}
+[2025-12-12 08:42:15] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":820000}
+[2025-12-12 08:42:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2025-12-12 08:42:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}

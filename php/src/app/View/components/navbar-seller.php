@@ -205,3 +205,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
+<!-- Load notification functionality -->
+<script src="/js/components/navbar-seller.js"></script>

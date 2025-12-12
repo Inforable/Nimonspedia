@@ -7,6 +7,7 @@ use Repository\OrderItemRepository;
 use Repository\UserRepository;
 use Repository\ProductRepository;
 use Service\CartService;
+use Service\NotificationService;
 use Entity\Order;
 use Exception\InsufficientBalanceException;
 use Exception\InsufficientStockException;
@@ -23,14 +24,16 @@ class OrderService
     private UserRepository $userRepo;
     private ProductRepository $productRepo;
     private CartService $cartService;
+    private NotificationService $notificationService;
 
     // Ctor
-    public function __construct(OrderRepository $orderRepo, OrderItemRepository $orderItemRepo, UserRepository $userRepo, ProductRepository $productRepo, CartService $cartService) {
+    public function __construct(OrderRepository $orderRepo, OrderItemRepository $orderItemRepo, UserRepository $userRepo, ProductRepository $productRepo, CartService $cartService, NotificationService $notificationService) {
         $this->orderRepo = $orderRepo;
         $this->orderItemRepo = $orderItemRepo;
         $this->userRepo = $userRepo;
         $this->productRepo = $productRepo;
         $this->cartService = $cartService;
+        $this->notificationService = $notificationService;
     }
 
     // Complete order placement process
@@ -160,6 +163,15 @@ class OrderService
             $this->orderRepo->updateStatus($orderId, Order::STATUS_REJECTED);
 
             $this->userRepo->commit();
+            
+            // Send notification to buyer
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'rejected',
+                ['reject_reason' => $rejectReason]
+            );
+            
             return true;
         } catch (Exception $e) {
             $this->userRepo->rollback();
@@ -204,6 +216,14 @@ class OrderService
             $this->orderRepo->update($order);
             
             $this->userRepo->commit();
+            
+            // Send notification to buyer
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'received'
+            );
+            
             return true;
         } catch (Exception $e) {
             $this->userRepo->rollback();
@@ -231,7 +251,19 @@ class OrderService
         $order->setConfirmedAt(date('Y-m-d H:i:s'));
         $order->setDeliveryTime($deliveryTimestamp);
         
-        return $this->orderRepo->update($order);
+        $result = $this->orderRepo->update($order);
+        
+        // Send notification to buyer
+        if ($result) {
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'approved',
+                ['delivery_time' => date('d M Y', strtotime($deliveryTime))]
+            );
+        }
+        
+        return $result;
     }
 
     // Mengubah status order menjadi on_delivery oleh seller
@@ -252,6 +284,19 @@ class OrderService
         }
 
         $order->setStatus(Order::STATUS_ON_DELIVERY);
-        return $this->orderRepo->update($order);
+        $result = $this->orderRepo->update($order);
+        
+        // Send notification to buyer
+        if ($result) {
+            $deliveryDate = $order->getDeliveryTime();
+            $this->notificationService->notifyOrderStatus(
+                $order->getBuyerId(), 
+                $orderId, 
+                'on_delivery',
+                ['delivery_time' => $deliveryDate ? date('d M Y', strtotime($deliveryDate)) : '-']
+            );
+        }
+        
+        return $result;
     }
 }

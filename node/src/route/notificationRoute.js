@@ -28,4 +28,7 @@ router.put('/preferences', verifyUser, NotificationController.updatePreferences)
 // 8. POST /api/notifications/preferences (alias for PUT)
 router.post('/preferences', verifyUser, NotificationController.updatePreferences);
 
+// 9. POST /api/notifications/send (Internal API untuk PHP service)
+router.post('/send', NotificationController.sendNotification);
+
 export default router;
