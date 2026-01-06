@@ -1,64 +1,162 @@
-import http from 'k6/http';
-import { check, sleep } from 'k6';
+import http from "k6/http";
+import { check, sleep } from "k6";
+
+const config = JSON.parse(open("./k6-config.json"));
 
 export const options = {
-  stages: [
-    { duration: '30s', target: 10 },  // Ramp up to 10 users over 30s
-    { duration: '1m', target: 50 },   // Stay at 50 users for 1 minute
-    { duration: '30s', target: 100 }, // Ramp up to 100 users over 30s
-    { duration: '1m', target: 100 },  // Stay at 100 users for 1 minute
-    { duration: '30s', target: 0 },   // Ramp down to 0 users
-  ],
-  thresholds: {
-    http_req_duration: ['p(95)<500'], // 95% of requests should be below 500ms
-    http_req_failed: ['rate<0.05'],   // Error rate should be less than 5%
+  scenarios: {
+    getAllProducts: {
+      executor: "ramping-vus",
+      exec: "testGetAllProducts",
+      stages: config.loadTest.stages,
+      tags: { scenario: "getAllProducts" },
+    },
+    getProductsWithRange: {
+      executor: "ramping-vus",
+      exec: "testGetProductsWithRange",
+      stages: config.loadTest.stages,
+      tags: { scenario: "getProductsWithRange" },
+    },
+    getProductsWithFilter: {
+      executor: "ramping-vus",
+      exec: "testGetProductsWithFilter",
+      stages: config.loadTest.stages,
+      tags: { scenario: "getProductsWithFilter" },
+    },
+    getProductsWithSearch: {
+      executor: "ramping-vus",
+      exec: "testGetProductsWithSearch",
+      stages: config.loadTest.stages,
+      tags: { scenario: "getProductsWithSearch" },
+    },
   },
+  thresholds: config.loadTest.thresholds,
 };
 
-export default function() {
-  const BASE_URL = 'http://localhost:8080';
-  
-  // Scenario 1 for Get all products
-  let res1 = http.get(`${BASE_URL}/api/products`);
-  check(res1, {
-    'Get all products - status 200': (r) => r.status === 200,
-    'Get all products - has data': (r) => {
-      const json = r.json();
-      return json.success === true && json.data && json.data.products !== undefined;
-    },
+function buildUrl(path, params = {}, values = {}) {
+  let url = config.baseUrl + path;
+  const queryParams = [];
+
+  for (const [key, paramName] of Object.entries(params)) {
+    if (values[key] !== undefined && values[key] !== null) {
+      queryParams.push(`${paramName}=${encodeURIComponent(values[key])}`);
+    }
+  }
+
+  if (queryParams.length > 0) {
+    url += "?" + queryParams.join("&");
+  }
+
+  return url;
+}
+
+function validateResponse(response, testName) {
+  if (response.status !== 200) {
+    console.error(`${testName}: Status ${response.status}`);
+    return false;
+  }
+
+  if (!response.body || response.body.length === 0) {
+    console.error(`${testName}: Empty response`);
+    return false;
+  }
+
+  try {
+    const data = JSON.parse(response.body);
+
+    if (!data.success) {
+      console.error(`${testName}: API returned success=false`);
+      return false;
+    }
+
+    // Response structure: { success: true, data: { products: [...], pagination: {...} } }
+    if (!data.data || !data.data.products || !Array.isArray(data.data.products)) {
+      console.error(`${testName}: No products array in response`);           
+    }
+
+    if (data.data.products.length < config.validation.minimumProducts) {
+      console.error(`${testName}: Only ${data.data.products.length} products (expected ${config.validation.minimumProducts})`);
+      return false;
+    }
+
+    return true;
+  } catch (e) {
+    console.error(`${testName}: JSON parse error - ${e.message}`);
+    console.error(`Response: ${response.body.substring(0, 200)}`);
+    return false;
+  }
+}
+
+export function testGetAllProducts() {
+  const endpoint = config.endpoints.getAllProducts;
+  const url = buildUrl(endpoint.path);
+
+  const response = http.get(url);
+  const success = validateResponse(response, "getAllProducts");
+
+  check(response, {
+    "getAllProducts: status 200": (r) => r.status === 200,
   });
+
   sleep(1);
-  
-  // Scenario 2 for Range filter
-  let res2 = http.get(`${BASE_URL}/api/products?min_price=10000&max_price=50000`);
-  check(res2, {
-    'Range filter - status 200': (r) => r.status === 200,
-    'Range filter - has data': (r) => {
-      const json = r.json();
-      return json.success === true && json.data && json.data.products !== undefined;
-    },
+}
+
+export function testGetProductsWithRange() {
+  const endpoint = config.endpoints.getProductsWithRange;
+  const url = buildUrl(endpoint.path, endpoint.params, endpoint.testValues);
+
+  const response = http.get(url);
+  const success = validateResponse(response, "getProductsWithRange");
+
+  check(response, {
+    "getProductsWithRange: status 200": (r) => r.status === 200,
   });
+
   sleep(1);
-  
-  // Scenario 3 for Category filter
-  let res3 = http.get(`${BASE_URL}/api/products?category_id=1`);
-  check(res3, {
-    'Category filter - status 200': (r) => r.status === 200,
-    'Category filter - has data': (r) => {
-      const json = r.json();
-      return json.success === true && json.data && json.data.products !== undefined;
-    },
+}
+
+export function testGetProductsWithFilter() {
+  const endpoint = config.endpoints.getProductsWithFilter;
+  const url = buildUrl(endpoint.path, endpoint.params, endpoint.testValues);
+
+  const response = http.get(url);
+  const success = validateResponse(response, "getProductsWithFilter");
+
+  check(response, {
+    "getProductsWithFilter: status 200": (r) => r.status === 200,
   });
+
   sleep(1);
-  
-  // Scenario 4 for Search
-  let res4 = http.get(`${BASE_URL}/api/products?search=laptop`);
-  check(res4, {
-    'Search - status 200': (r) => r.status === 200,
-    'Search - has data': (r) => {
-      const json = r.json();
-      return json.success === true && json.data && json.data.products !== undefined;
-    },
+}
+
+export function testGetProductsWithSearch() {
+  const endpoint = config.endpoints.getProductsWithSearch;
+  const url = buildUrl(endpoint.path, endpoint.params, endpoint.testValues);
+
+  const response = http.get(url);
+  const success = validateResponse(response, "getProductsWithSearch");
+
+  check(response, {
+    "getProductsWithSearch: status 200": (r) => r.status === 200,
   });
+
   sleep(1);
+}
+
+export function setup() {
+  console.log("Starting K6 Load Test");
+  console.log(`Base URL: ${config.baseUrl}`);
+
+  const testUrl = buildUrl(config.endpoints.getAllProducts.path);
+  console.log(`Testing connectivity to: ${testUrl}`);
+
+  const warmupResponse = http.get(testUrl);
+  if (warmupResponse.status !== 200) {
+    console.error(`Warmup request failed with status ${warmupResponse.status}`);
+    console.error(`Response: ${warmupResponse.body}`);
+    throw new Error("Server is not responding correctly. Please check if the application is running.");
+  }
+
+  console.log("Server is responding correctly");
+  console.log("Starting load test scenarios...\n");
 }

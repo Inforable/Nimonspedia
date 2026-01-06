@@ -69,101 +69,94 @@ class ChatRepository {
   }
 
   async getUserChatRooms(userId, role, search = '', limit = 20, offset = 0) {
-    let query;
-    let params;
+      let query;
+      let params;
 
-    if (role === 'BUYER') {
-      query = `
-        SELECT
-          cr.room_id,
-          cr.store_id,
-          cr.buyer_id,
-          cr.last_message_at,
-          cr.created_at,
-          cr.updated_at,
-          s.store_name as chat_partner_name,
-          s.store_logo_path as chat_partner_logo,
-          seller.user_id as partner_id,
-          (
-            SELECT content
+      if (role === 'BUYER') {
+        query = `
+          SELECT
+            cr.room_id,
+            cr.store_id,
+            cr.buyer_id,
+            cr.last_message_at,
+            cr.created_at,
+            cr.updated_at,
+            s.store_name as chat_partner_name,
+            s.store_logo_path as chat_partner_logo,
+            seller.user_id as partner_id,
+            seller.user_id as seller_id,
+            lm.content as last_message_content,
+            lm.message_type as last_message_type,
+            (
+              SELECT COUNT(*)
+              FROM chat_messages
+              WHERE room_id = cr.room_id
+              AND sender_id != $1
+              AND is_read = false
+            ) as unread_count
+          FROM chat_rooms cr
+          JOIN stores s ON cr.store_id = s.store_id
+          JOIN users seller ON s.user_id = seller.user_id
+          LEFT JOIN LATERAL (
+            SELECT content, message_type
             FROM chat_messages
             WHERE room_id = cr.room_id
             ORDER BY created_at DESC
             LIMIT 1
-          ) as last_message_content,
-          (
-            SELECT message_type
+          ) lm ON true
+          WHERE cr.buyer_id = $1
+          ${search ? 'AND s.store_name ILIKE $4' : ''}
+          ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
+          LIMIT $2 OFFSET $3
+        `;
+        params = search
+          ? [userId, limit, offset, `%${search}%`]
+          : [userId, limit, offset];
+      } else {
+        query = `
+          SELECT
+            cr.room_id,
+            cr.store_id,
+            cr.buyer_id,
+            cr.last_message_at,
+            cr.created_at,
+            cr.updated_at,
+            u.name as chat_partner_name,
+            NULL as chat_partner_logo,
+            u.user_id as partner_id,
+            seller.user_id as seller_id,
+            lm.content as last_message_content,
+            lm.message_type as last_message_type,
+            (
+              SELECT COUNT(*)
+              FROM chat_messages
+              WHERE room_id = cr.room_id
+              AND sender_id != $1
+              AND is_read = false
+            ) as unread_count
+          FROM chat_rooms cr
+          JOIN users u ON cr.buyer_id = u.user_id
+          JOIN stores s ON cr.store_id = s.store_id
+          JOIN users seller ON s.user_id = seller.user_id
+          LEFT JOIN LATERAL (
+            SELECT content, message_type
             FROM chat_messages
             WHERE room_id = cr.room_id
             ORDER BY created_at DESC
             LIMIT 1
-          ) as last_message_type,
-          (
-            SELECT COUNT(*)
-            FROM chat_messages
-            WHERE room_id = cr.room_id
-            AND sender_id != $1
-            AND is_read = false
-          ) as unread_count
-        FROM chat_rooms cr
-        JOIN stores s ON cr.store_id = s.store_id
-        JOIN users seller ON s.user_id = seller.user_id
-        WHERE cr.buyer_id = $1
-        ${search ? 'AND s.store_name ILIKE $4' : ''}
-        ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
-        LIMIT $2 OFFSET $3
-      `;
-      params = search
-        ? [userId, limit, offset, `%${search}%`]
-        : [userId, limit, offset];
-    } else {
-      query = `
-        SELECT
-          cr.room_id,
-          cr.store_id,
-          cr.buyer_id,
-          cr.last_message_at,
-          cr.created_at,
-          cr.updated_at,
-          u.name as chat_partner_name,
-          NULL as chat_partner_logo,
-          u.user_id as partner_id,
-          (
-            SELECT content
-            FROM chat_messages
-            WHERE room_id = cr.room_id
-            ORDER BY created_at DESC
-            LIMIT 1
-          ) as last_message_content,
-          (
-            SELECT message_type
-            FROM chat_messages
-            WHERE room_id = cr.room_id
-            ORDER BY created_at DESC
-            LIMIT 1
-          ) as last_message_type,
-          (
-            SELECT COUNT(*)
-            FROM chat_messages
-            WHERE room_id = cr.room_id
-            AND sender_id != $1
-            AND is_read = false
-          ) as unread_count
-        FROM chat_rooms cr
-        JOIN users u ON cr.buyer_id = u.user_id
-        JOIN stores s ON cr.store_id = s.store_id
-        WHERE s.user_id = $1
-        ${search ? 'AND u.name ILIKE $4' : ''}
-        ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
-        LIMIT $2 OFFSET $3
-      `;
-      params = search
-        ? [userId, limit, offset, `%${search}%`]
-        : [userId, limit, offset];
-    }
+          ) lm ON true
+          WHERE seller.user_id = $1
+          ${search ? 'AND u.name ILIKE $4' : ''}
+          ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
+          LIMIT $2 OFFSET $3
+        `;
+        params = search
+          ? [userId, limit, offset, `%${search}%`]
+          : [userId, limit, offset];
+      }
 
-    const result = await pool.query(query, params);
-    return result.rows.map(row => new ChatRoom(row));
+      const result = await pool.query(query, params);
+      return result.rows.map(row => new ChatRoom(row));
   }
 
   async updateLastMessageAt(roomId) {

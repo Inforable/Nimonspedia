@@ -87,9 +87,6 @@ try {
 
     // buat skema database
     echo $newline . "--- Membuat Skema Database ---" . $newline;
-
-    // buat skema database
-    echo $newline . "--- Membuat Skema Database ---" . $newline;
     $initSqlPath = __DIR__ . '/init.sql';
     if (!file_exists($initSqlPath)) throw new Exception("init.sql tidak ditemukan.");
     
@@ -104,10 +101,6 @@ try {
 
     // verifikasi tabel
     echo $newline . "--- Memverifikasi Tabel ---" . $newline;
-    echo "Skema database berhasil dibuat." . $newline;
-
-    // verifikasi tabel
-    echo $newline . "--- Memverifikasi Tabel ---" . $newline;
     $stmt = $db->query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name");
     $tables = $stmt->fetchAll(PDO::FETCH_COLUMN);
     $expectedTables = ['users', 'stores', 'products', 'cart_items', 'categories', 'category_items', 'orders', 'order_items'];
@@ -116,13 +109,9 @@ try {
 
     if (!empty($missingTables)) {
         throw new Exception("Tabel berikut GAGAL dibuat: " . implode(', ', $missingTables));
-        throw new Exception("Tabel berikut GAGAL dibuat: " . implode(', ', $missingTables));
     }
     echo "Semua tabel berhasil diverifikasi: " . implode(', ', $tables) . $newline;
-    echo "Semua tabel berhasil diverifikasi: " . implode(', ', $tables) . $newline;
     
-    // seeding kategori
-    echo $newline . "--- Seeding Kategori ---" . $newline;
     // seeding kategori
     echo $newline . "--- Seeding Kategori ---" . $newline;
     $seedSqlPath = __DIR__ . '/seed/categories.sql';
@@ -157,7 +146,6 @@ try {
     echo $newline . "[FATAL DATABASE ERROR]: " . $e->getMessage() . $newline;
     exit(1);
 } catch (Exception $e) {
-    echo $newline . "[FATAL SETUP ERROR]: " . $e->getMessage() . $newline;
     echo $newline . "[FATAL SETUP ERROR]: " . $e->getMessage() . $newline;
     exit(1);
 }

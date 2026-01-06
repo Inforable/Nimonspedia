@@ -69,7 +69,7 @@ $router->get('/auth/current-user', 'AuthController@getCurrentUser');
 
 // API for Get Current User Data - RESTful endpoint (nginx rewrites /api/php/user/me to /user/me)
 // NO middleware - method checks session internally
-$router->get('/user/me', 'AuthController@getCurrentUser');
+$router->get('api/php/user/me', 'AuthController@getCurrentUser');
 
 // API for Fetching Products with Filters
 $router->get('/api/products', 'ProductDiscoveryController@getProducts');

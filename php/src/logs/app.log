@@ -153,3 +153,21 @@
 [2025-12-12 08:42:15] [INFO]: TopUp success {"buyer_id":6,"amount":500000,"new_balance":820000}
 [2025-12-12 08:42:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
 [2025-12-12 08:42:43] [INFO]: Checkout successful {"buyer_id":6,"total_price":400000}
+[2026-01-01 11:06:49] [INFO]: TopUp success {"buyer_id":"5","amount":500000,"new_balance":500000}
+[2026-01-01 11:08:27] [INFO]: TopUp success {"buyer_id":"6","amount":5000000,"new_balance":5000000}
+[2026-01-01 12:09:11] [ERROR]: Login failed {"email":"hasri.fayadh@gmail.com","error":"Invalid email or password.","ip":"172.18.0.1"}
+[2026-01-01 12:09:12] [ERROR]: Login failed {"email":"hasri.fayadh@gmail.com","error":"Invalid email or password.","ip":"172.18.0.1"}
+[2026-01-01 13:35:35] [INFO]: TopUp success {"buyer_id":"18","amount":1000000,"new_balance":1000000}
+[2026-01-01 13:36:52] [INFO]: Checkout successful {"buyer_id":"18","total_price":131845}
+[2026-01-01 13:36:52] [INFO]: Checkout successful {"buyer_id":"18","total_price":131845}
+[2026-01-01 13:37:27] [INFO]: TopUp success {"buyer_id":"17","amount":500000,"new_balance":500000}
+[2026-01-01 14:21:57] [ERROR]: Checkout failed {"buyer_id":"18","error":"Insufficient balance. Required: Rp 450.000, Available: Rp 266.310"}
+[2026-01-01 14:21:57] [ERROR]: Checkout failed {"buyer_id":"18","error":"Insufficient balance. Required: Rp 450.000, Available: Rp 266.310"}
+[2026-01-01 14:22:04] [ERROR]: Checkout failed {"buyer_id":"18","error":"Insufficient balance. Required: Rp 450.000, Available: Rp 266.310"}
+[2026-01-01 14:22:04] [ERROR]: Checkout failed {"buyer_id":"18","error":"Insufficient balance. Required: Rp 450.000, Available: Rp 266.310"}
+[2026-01-01 14:22:39] [INFO]: TopUp success {"buyer_id":"17","amount":5000000,"new_balance":5500000}
+[2026-01-01 14:23:08] [INFO]: TopUp success {"buyer_id":"18","amount":5000000,"new_balance":5266310}
+[2026-01-01 14:51:27] [ERROR]: Login failed {"email":"hasri@gmail.com","error":"Invalid email or password.","ip":"172.18.0.1"}
+[2026-01-01 14:54:16] [ERROR]: Login failed {"email":"seller1@test.com","error":"Invalid email or password.","ip":"172.18.0.1"}
+[2026-01-01 14:55:53] [INFO]: TopUp success {"buyer_id":"17","amount":5000000,"new_balance":5000000}
+[2026-01-01 14:57:37] [ERROR]: Set delivery gagal {"order_id":1,"error":"Pesanan hanya bisa dikirim jika statusnya sudah disetujui."}

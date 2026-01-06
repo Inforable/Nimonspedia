@@ -10,8 +10,20 @@ BEGIN;
 INSERT INTO "users" ("user_id", "email", "password", "role", "name", "address", "balance", "created_at") VALUES
 (1, 'buyer@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Test', 'Jl. Pembeli No. 1', 1000000, NOW()),
 (2, 'seller1@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
-(3, 'seller2@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW());
-(4, 'admin@nimonspedia.com', '$2b$10$YixAJLH0rXVzZ4oOSfeun.ceFU2o.vfcibaW.5FX0jsfX3ryojQGW', 'ADMIN', 'Super Admin', 'Headquarters', 0, NOW());
+(3, 'seller2@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW()),
+(4, 'admin@nimonspedia.com', '$2b$10$YixAJLH0rXVzZ4oOSfeun.ceFU2o.vfcibaW.5FX0jsfX3ryojQGW', 'ADMIN', 'Super Admin', 'Headquarters', 0, NOW()),
+(5, 'buyer2@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Test', 'Jl. Pembeli No. 1', 1000000, NOW()),
+(6, 'seller3@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
+(7, 'seller4@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW()),
+(8, 'buyer3@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Test', 'Jl. Pembeli No. 1', 1000000, NOW()),
+(9, 'seller5@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
+(10, 'seller6@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW()),
+(11, 'buyer4@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Test', 'Jl. Pembeli No. 1', 1000000, NOW()),
+(12, 'seller7@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
+(13, 'seller8@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW()),
+(14, 'buyer5@test.com', '$2y$10$3w8X.ZK1iGwriJwYztho/OUGidySQl/vc3CrZCYp3KgRoOeYn.Mv6', 'BUYER', 'Buyer Test', 'Jl. Pembeli No. 1', 1000000, NOW()),
+(15, 'seller9@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Satu', 'Jl. Penjual No. 1A', 500000, NOW()),
+(16, 'seller10@test.com', '$2y$10$xVSx5GwuEyVB2id1RPkxvuE7glUC9pI/JTZZt/KHq7RUscQhnhszq', 'SELLER', 'Seller Dua', 'Jl. Penjual No. 2B', 750000, NOW());
 SELECT setval(pg_get_serial_sequence('users', 'user_id'), COALESCE(MAX(user_id) + 1, 1), false) FROM users;
 
 
