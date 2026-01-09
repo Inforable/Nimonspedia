@@ -41,12 +41,12 @@ ON CONFLICT (store_id) DO NOTHING;
 SELECT setval('stores_store_id_seq', (SELECT MAX(store_id) FROM stores));
 
 -- Seed Manual Products
-INSERT INTO products (product_id, store_id, product_name, description, price, stock, main_image_path, keywords) VALUES
-(1, 1, 'MacBook Pro M2 2023', 'Laptop Apple chip M2 powerfull.', 20000000, 10, 'macbook.jpg', 'laptop, apple, macbook, komputer'),
-(2, 2, 'ASUS ROG Zephyrus', 'Laptop gaming tipis.', 25000000, 5, 'asus.jpg', 'laptop, gaming, asus, rog'),
-(3, 3, 'iPhone 15 Pro Max', 'Titanium body.', 23000000, 15, 'iphone.jpg', 'hp, handphone, apple, iphone'),
-(4, 4, 'Kemeja Flannel Merah', 'Bahan katun adem.', 150000, 50, 'kemeja.jpg', 'baju, pria, kemeja, fashion'),
-(5, 5, 'Panci Anti Lengket', 'Teflon kualitas tinggi.', 250000, 20, 'panci.jpg', 'dapur, masak, panci')
+INSERT INTO products (product_id, store_id, product_name, description, price, stock, keywords) VALUES
+(1, 1, 'MacBook Pro M2 2023', 'Laptop Apple chip M2 powerfull.', 20000000, 10, 'laptop, apple, macbook, komputer'),
+(2, 2, 'ASUS ROG Zephyrus', 'Laptop gaming tipis.', 25000000, 5, 'laptop, gaming, asus, rog'),
+(3, 3, 'iPhone 15 Pro Max', 'Titanium body.', 23000000, 15, 'hp, handphone, apple, iphone'),
+(4, 4, 'Kemeja Flannel Merah', 'Bahan katun adem.', 150000, 50, 'baju, pria, kemeja, fashion'),
+(5, 5, 'Panci Anti Lengket', 'Teflon kualitas tinggi.', 250000, 20, 'dapur, masak, panci')
 ON CONFLICT (product_id) DO NOTHING;
 
 -- Mapping Images & Products
@@ -95,13 +95,19 @@ ON CONFLICT DO NOTHING;
 
 SELECT setval('products_product_id_seq', (SELECT MAX(product_id) FROM products));
 
--- Seed Review
+-- Seed Orders
+INSERT INTO orders (order_id, buyer_id, store_id, total_price, shipping_address, status, received_at) VALUES
+(1, 1, 1, 20000000, 'Alamat Buyer Test', 'received', NOW()),
+(2, 1, 2, 150000, 'Alamat Buyer Test', 'received', NOW())
+ON CONFLICT (order_id) DO NOTHING;
+
+-- Seed Reviews
 INSERT INTO reviews (order_id, product_id, buyer_id, rating, comment, seller_reply) VALUES
 (1, 1, 1, 5, 'Laptopnya kencang banget!', 'Terima kasih reviewnya kak!'),
 (2, 2, 1, 4, 'Bahan bagus tapi pengiriman agak lama.', NULL)
 ON CONFLICT (order_id) DO NOTHING;
 
--- Seed Auction
+-- Seed Auctions
 INSERT INTO auctions (product_id, starting_price, current_price, min_increment, quantity, start_time, end_time, status) VALUES
 (5, 50000, 50000, 10000, 1, NOW(), NOW() + INTERVAL '1 days', 'active');
 

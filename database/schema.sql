@@ -4,7 +4,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- ENUM
-CREATE TYPE user_role AS ENUM ('BUYER', 'SELLER', 'ADMIN')
+CREATE TYPE user_role AS ENUM ('BUYER', 'SELLER', 'ADMIN');
 CREATE TYPE order_status AS ENUM ('waiting_approval', 'approved', 'rejected', 'on_delivery', 'received');
 CREATE TYPE auction_status AS ENUM ('scheduled', 'active', 'ended', 'cancelled');
 CREATE TYPE message_type_enum AS ENUM ('text', 'image', 'item_preview');
