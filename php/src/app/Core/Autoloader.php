@@ -1,29 +1,35 @@
 <?php
 
-namespace Core;
+namespace App\Core;
 
 class Autoloader
 {
-    private $baseDir;
-
-    // Ctor
-    public function __construct() {
-        $this->baseDir = dirname(__DIR__) . '/';
+    public static function register()
+    {
+        spl_autoload_register([__CLASS__, 'loadClass']);
     }
 
-    // Register the autoloader
-    public function register() {
-        spl_autoload_register([$this, 'loadClass']);
-    }
+    public static function loadClass($className)
+    {
+        $prefix = 'App\\';
 
-    // Load class file based on namespace and class name
-    public function loadClass($className) {
-        $className = ltrim($className, '\\');
-        $classPath = str_replace('\\', '/', $className);
-        $filePath = $this->baseDir . $classPath . '.php';
+        // Base directory
+        $base_dir = __DIR__ . '/../';
 
-        if (file_exists($filePath)) {
-            require $filePath;
+        // Cek apakah class menggunakan prefix yang sesuai
+        $len = strlen($prefix);
+        if (strncmp($prefix, $className, $len) !== 0) {
+            return;
+        }
+
+        // Buang prefix
+        $relative_class = substr($className, $len);
+
+        // Arrange path file
+        $file = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+
+        if (file_exists($file)) {
+            require $file;
         }
     }
 }
