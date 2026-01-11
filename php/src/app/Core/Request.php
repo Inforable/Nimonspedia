@@ -1,6 +1,6 @@
 <?php
 
-namespace Core;
+namespace App\Core;
 
 class Request
 {
@@ -8,13 +8,34 @@ class Request
     private array $get;
     private array $files;
     private array $server;
+    private array $jsonBody = [];
 
-    // Ctor
-    public function __construct() {
+    /**
+     * Constructor
+     */
+    public function __construct() 
+    {
         $this->post = $_POST ?? [];
         $this->get = $_GET ?? [];
         $this->files = $_FILES ?? [];
         $this->server = $_SERVER ?? [];
+
+        if ($this->isJsonContentType()) {
+            $input = file_get_contents('php://input');
+            $this->jsonBody = json_decode($input, true) ?? [];
+        }
+    }
+
+    /**
+     * Membersihkan URL dari query string
+     */
+    public function getPath(): string {
+        $path = $this->server['REQUEST_URI'] ?? '/';
+        $position = strpos($path, '?');
+        if ($position !== false) {
+            $path = substr($path, 0, $position);
+        }
+        return $path;
     }
 
     // Get POST data

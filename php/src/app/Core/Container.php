@@ -1,6 +1,6 @@
 <?php
 
-namespace Core;
+namespace App\Core;
 
 use Exception;
 
@@ -9,46 +9,80 @@ class Container
     protected $bindings = [];
     protected $instances = [];
 
-    // set binding untuk dependency
-    public function set($key, $callback) {
-        $this->bindings[$key] = $callback;
+    /**
+     * Bind depedency sebagai transient (dibuat baru tiap dipanggil)
+     */
+    public function bind($key, $callback)
+    {
+        $this->bindings[$key] = [
+            'resolver' => $callback,
+            'shared' => false
+        ];
     }
 
-    // get instance dari dependency
-    public function get($key) {
-        // cek apakah sudah ada instance
+    /**
+     * Bind depedency sebagai singleton (dibuat sekali trus disimpan)
+     */
+    public function singleton($key, $callback)
+    {
+        $this->bindings[$key] = [
+            'resolver' => $callback,
+            'shared' => true
+        ];
+    }
+
+    /**
+     * Get instance dari dependency
+     */
+    public function get($key) 
+    {
+        // Cek apakah sudah ada instance
         if (isset($this->instances[$key])) {
             return $this->instances[$key];
         }
 
-        // cek apakah ada binding untuk key ini
+        // Cek apakah ada binding untuk key ini
         if (!isset($this->bindings[$key])) {
             throw new Exception("No binding found for key: {$key}");
         }
 
-        // eksekusi callback untuk membuat instance
-        $callback = $this->bindings[$key];
-        $newInstance = $callback($this);
+        // Ambil data binding
+        $binding = $this->bindings[$key];
+        $resolver = $binding['resolver'];
+        $isShared = $binding['shared'];
 
-        // simpan instance untuk singleton pattern
-        $this->instances[$key] = $newInstance;
+        $object = $resolver($this);
 
-        return $newInstance;
+        // Jika singleton, save ke array instances
+        if ($isShared) {
+            $this->instances[$key] = $object;
+        }
+
+        return $object;
     }
 
-    // check apakah binding ada
-    public function has($key) {
+    /**
+     * Cek apakah binding ada
+     */
+    public function has($key) 
+    {
         return isset($this->bindings[$key]);
     }
 
-    // hapus binding
-    public function remove($key) {
+    /**
+     * Hapus binding
+     */
+    public function remove($key) 
+    {
         unset($this->bindings[$key]);
         unset($this->instances[$key]);
     }
 
-    // hapus semua binding
-    public function clear() {
+    /**
+     * Reset container
+     */
+    public function clear() 
+    {
         $this->bindings = [];
         $this->instances = [];
     }
